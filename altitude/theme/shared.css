@@ -82,6 +82,8 @@
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='global-nav'].portal-rail {
   isolation: isolate;
+  /* The card ends where the stage does (above the status bar), so the rail's contents end inside it. */
+  padding-block: calc(var(--portal-workspace-inset-top) + 10px) calc(var(--portal-workspace-inset-bottom) + 10px);
 }
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='global-nav'].portal-rail::after {

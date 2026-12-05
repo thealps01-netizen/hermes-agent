@@ -15,6 +15,7 @@ import { useLocation } from 'react-router'
 
 import catalogWingRetro from '@/assets/catalog-wing-retro.svg'
 import figmaRobot from '@/assets/figma-rail-robot.svg'
+import { beginSashDrag, endSashDrag } from '@/components/pane-shell/geometry'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import {
@@ -218,18 +219,34 @@ function RailButton({
   )
 }
 
-/** Blue Hermes wing badge (HADESK-265 §2: 16×28 vertical badge centred on the 16px icon column). */
-function GlobalNavWingBadge() {
+/** Blue Hermes wing badge (HADESK-265 §2: 16×28 vertical badge centred on the 16px icon column). It is
+ *  also the rail's own fold: a click collapses the rail to its icon strip or opens it to its last width,
+ *  the same snap as `[` and the resize edge. */
+function GlobalNavWingBadge({ collapsed, controls, onToggle }: { collapsed: boolean; controls: string; onToggle: () => void }) {
+  const { t } = useI18n()
+  const label = collapsed ? t.titlebar.showSidebar : t.titlebar.hideSidebar
+
   return (
-    <span aria-hidden className="portal-nav-wing-badge" data-slot="global-nav-badge">
-      <span
-        className="portal-nav-wing-glyph"
-        style={{
-          WebkitMaskImage: `url(${catalogWingRetro})`,
-          maskImage: `url(${catalogWingRetro})`
-        }}
-      />
-    </span>
+    <Tip label={label}>
+      <button
+        aria-controls={controls}
+        aria-expanded={!collapsed}
+        aria-label={label}
+        className="portal-nav-wing-badge"
+        data-slot="global-nav-badge"
+        onClick={onToggle}
+        type="button"
+      >
+        <span
+          aria-hidden
+          className="portal-nav-wing-glyph"
+          style={{
+            WebkitMaskImage: `url(${catalogWingRetro})`,
+            maskImage: `url(${catalogWingRetro})`
+          }}
+        />
+      </button>
+    </Tip>
   )
 }
 
@@ -354,6 +371,16 @@ function hasKeyboardFocus(): boolean {
 
 /** Manages global nav sidebar width CSS var sync, `[` keyboard toggle, edge drag-resize/collapse and
  *  the splitter's keyboard/resize contract (HADESK-326). */
+/** Something on screen that is placed by `--portal-rail-width` and must follow the rail while it moves:
+ *  a page beside the rail, an open sheet, a narrow overlay, or the short-viewport drag pill. The chat
+ *  view's own columns follow the rail through layout and need none of it. */
+export function railWidthFollowed(root: HTMLElement): boolean {
+  return (
+    root.matches('[data-portal-sheet], [data-viewport-short]') ||
+    root.querySelector('[data-overlay-surface][data-page-surface], [data-narrow-overlay-side]') !== null
+  )
+}
+
 function useGlobalNavResize() {
   const widthClass = useStore($widthClass)
   const compact = widthClass === 'compact'
@@ -516,17 +543,53 @@ function useGlobalNavResize() {
     }
   }, [cancelSnap, cancelTipTimer])
 
-  // Mirror live sidebar width onto :root so workspace frames, overlays, and status bar stay aligned.
+  // The collapsed flag changes only when the rail settles. Keying it on the width as well removed and
+  // re-set the attribute on <html> on every animation frame, and an attribute on <html> restyles the
+  // whole page (about 17ms a frame, measured on a long chat).
   useLayoutEffect(() => {
     const root = document.documentElement
-    root.style.setProperty('--portal-rail-width', `${effectiveWidth}px`)
     root.dataset.globalNavCollapsed = collapsed ? 'true' : 'false'
 
     return () => {
-      root.style.removeProperty('--portal-rail-width')
       delete root.dataset.globalNavCollapsed
     }
-  }, [collapsed, effectiveWidth])
+  }, [collapsed])
+
+  // Mirror the rail's width onto :root for what is laid out past the rail outside its row: a page, a
+  // sheet, a narrow overlay, the status bar. A custom property on :root restyles every element too, so
+  // while the rail snaps or is dragged the write waits for the settled width, unless something that
+  // follows the rail frame by frame is on screen (railWidthFollowed).
+  useLayoutEffect(() => {
+    const root = document.documentElement
+
+    if (dragWidth !== null && !railWidthFollowed(root)) {
+      return
+    }
+
+    root.style.setProperty('--portal-rail-width', `${effectiveWidth}px`)
+  }, [dragWidth, effectiveWidth])
+
+  useLayoutEffect(
+    () => () => {
+      document.documentElement.style.removeProperty('--portal-rail-width')
+    },
+    []
+  )
+
+  // While the rail snaps or is dragged it resizes the workspace every frame, as a sash drag does: hold
+  // the workspace-edge vars the same way (pane-shell geometry.ts), so they are written once when the
+  // rail settles instead of restyling the whole page every frame.
+  const railMoving = dragWidth !== null
+
+  useLayoutEffect(() => {
+    if (!railMoving) {
+      return
+    }
+
+    beginSashDrag()
+
+    return () => endSashDrag()
+  }, [railMoving])
 
   // `[` toggles the global nav sidebar between collapsed (80px) and remembered expanded width (§4).
   // Capture phase runs ahead of chat type-to-focus in use-keybinds.ts so `[` works on Chat too.
@@ -816,7 +879,8 @@ function useGlobalNavResize() {
     progress,
     resizeHint,
     suppressHover,
-    tipOpen
+    tipOpen,
+    toggleNav
   }
 }
 
@@ -852,7 +916,8 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     progress,
     resizeHint,
     suppressHover,
-    tipOpen
+    tipOpen,
+    toggleNav
   } = useGlobalNavResize()
   const routeView =
     pathname === SETTINGS_ROUTE && new URLSearchParams(search).get('agentProfile')
@@ -1041,7 +1106,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       style={{ ...navProgressStyle(effectiveWidth, direction), width: `${effectiveWidth}px` }}
     >
       <div className="portal-nav-header" data-slot="global-nav-header">
-        <GlobalNavWingBadge />
+        <GlobalNavWingBadge collapsed={collapsed} controls={navId} onToggle={toggleNav} />
         <span className="portal-nav-brand">Hermes Agent</span>
         <Tip label={t.titlebar.search}>
           <Button

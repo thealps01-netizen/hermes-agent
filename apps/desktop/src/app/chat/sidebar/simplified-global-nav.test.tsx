@@ -87,6 +87,60 @@ it('lands Routines on its list, even when a routine is open on Routines already'
   expect($routineSelection.get()).toBeNull()
 })
 
+describe('the wing badge folds and opens the rail', () => {
+  it('collapses the rail and opens it back, naming what a click will do', async () => {
+    mount('/')
+    const badge = () => screen.getByRole('button', { name: /sidebar/i, expanded: !$globalNavCollapsed.get() })
+
+    expect(badge().getAttribute('aria-label')).toBe(en.titlebar.hideSidebar)
+    fireEvent.click(badge())
+    await waitFor(() => expect($globalNavCollapsed.get()).toBe(true))
+    expect(badge().getAttribute('aria-label')).toBe(en.titlebar.showSidebar)
+    expect(badge().getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(badge())
+    await waitFor(() => expect($globalNavCollapsed.get()).toBe(false))
+    expect(badge().getAttribute('aria-expanded')).toBe('true')
+  })
+})
+
+// While the rail moves, a write to <html> restyles the whole page every frame (17ms each, measured).
+describe('the moving rail leaves <html> alone', () => {
+  it('writes the rail width once the rail settles, not on every frame', () => {
+    mount('/')
+    const root = window.document.documentElement
+    const width = () => root.style.getPropertyValue('--portal-rail-width')
+
+    expect(width()).toBe(`${GLOBAL_NAV_DEFAULT_WIDTH}px`)
+    const writes = vi.spyOn(root.style, 'setProperty')
+
+    act(() => $globalNavDragWidth.set(200))
+    act(() => $globalNavDragWidth.set(150))
+    expect(writes.mock.calls.filter(([name]) => name === '--portal-rail-width')).toHaveLength(0)
+    expect(width()).toBe(`${GLOBAL_NAV_DEFAULT_WIDTH}px`)
+    expect(root.dataset.globalNavCollapsed).toBe('false')
+
+    act(() => {
+      $globalNavDragWidth.set(null)
+      setGlobalNavWidth(200)
+    })
+    expect(width()).toBe('200px')
+    writes.mockRestore()
+  })
+
+  it('follows the rail frame by frame while a page beside it is placed by the width', () => {
+    const page = window.document.createElement('div')
+    page.setAttribute('data-overlay-surface', '')
+    page.setAttribute('data-page-surface', '')
+    window.document.body.append(page)
+    mount('/')
+
+    act(() => $globalNavDragWidth.set(180))
+    expect(window.document.documentElement.style.getPropertyValue('--portal-rail-width')).toBe('180px')
+    page.remove()
+  })
+})
+
 it('keeps the six redesign destinations in order, each with its own glyph', () => {
   mount('/')
 
