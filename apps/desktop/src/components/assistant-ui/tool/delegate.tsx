@@ -79,10 +79,18 @@ function DelegateRowView({ row }: { row: DelegateRow }) {
       ? copy.statusError
       : copy.statusDone
 
-  const meta = [
-    row.model ? displayModelName(row.model) : '',
-    !live && row.durationSeconds ? formatDurationSeconds(row.durationSeconds) : ''
-  ].filter(Boolean)
+  const model = row.model ? displayModelName(row.model) : ''
+  const duration = !live && row.durationSeconds ? formatDurationSeconds(row.durationSeconds) : ''
+
+  // What a theme can hang a layout on (Hermes' own look ignores it): the row's state, and each part
+  // of the line in its own slot, the model and the duration apart though they read as one meta.
+  const status = live
+    ? 'live'
+    : row.status === 'failed' || row.status === 'interrupted'
+      ? 'failed'
+      : row.status === 'dispatched'
+        ? 'dispatched'
+        : 'done'
 
   // Only a child that reported its own session id has somewhere to go.
   const open = sessionId ? () => void openSessionInNewWindow(sessionId, { watch: true, parentSessionId }) : undefined
@@ -93,27 +101,49 @@ function DelegateRowView({ row }: { row: DelegateRow }) {
   // and the whole card read as stacked ghosts (#105579). styles.css's own
   // invariant: the mark is per surface and never on a container.
   return (
-    <div className="grid min-w-0 max-w-full gap-0.5 rounded-xl border border-(--ui-stroke-tertiary) px-3 py-2">
-      <div className="flex min-w-0 max-w-full items-center gap-1.5" data-conversation-scaffold="">
-        <span className={SCAFFOLD_GLYPH_CLASS}>{statusGlyph(row.status, statusLabel)}</span>
+    <div
+      className="grid min-w-0 max-w-full gap-0.5 rounded-xl border border-(--ui-stroke-tertiary) px-3 py-2"
+      data-slot="delegate-row"
+      data-status={status}
+    >
+      <div
+        className="flex min-w-0 max-w-full items-center gap-1.5"
+        data-conversation-scaffold=""
+        data-slot="delegate-head"
+      >
+        <span className={SCAFFOLD_GLYPH_CLASS} data-slot="delegate-status">
+          {statusGlyph(row.status, statusLabel)}
+        </span>
         <button
           className={cn(
             SCAFFOLD_LABEL_CLASS,
             'min-w-0 truncate text-left transition-colors',
             open ? 'hover:text-foreground focus-visible:text-foreground' : 'cursor-default'
           )}
+          data-slot="delegate-goal"
           disabled={!open}
           onClick={open}
           type="button"
         >
           {row.goal}
         </button>
-        {meta.length > 0 && <span className={SCAFFOLD_META_CLASS}>{meta.join(' · ')}</span>}
+        {(model || duration) && (
+          <span className={SCAFFOLD_META_CLASS} data-slot="delegate-meta">
+            {model && <span data-slot="delegate-model">{model}</span>}
+            {model && duration && <span data-slot="delegate-meta-sep"> · </span>}
+            {duration && <span data-slot="delegate-duration">{duration}</span>}
+          </span>
+        )}
         {live && <ActivityTimerText className={cn(SCAFFOLD_META_CLASS, 'ml-auto')} seconds={elapsed} />}
-        <Codicon className="ml-auto shrink-0 text-(--conversation-scaffold-text)" name="agent" size="0.625rem" />
+        <Codicon
+          className="ml-auto shrink-0 text-(--conversation-scaffold-text)"
+          data-slot="delegate-icon"
+          name="agent"
+          size="0.625rem"
+        />
       </div>
       {activity.length > 0 && (
-        <div className="min-w-0 max-w-full pl-5">
+        <div className="min-w-0 max-w-full pl-5" data-slot="delegate-activity">
           <ToolRunTicker>
             {activity.map((text, index) => (
               <FadeText
