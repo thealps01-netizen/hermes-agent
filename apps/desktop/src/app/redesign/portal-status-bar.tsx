@@ -28,8 +28,9 @@ import { $statusbarHiddenIds } from '@/store/statusbar-prefs'
 import { usePortalStatusBarCopy } from './portal-status-bar-copy'
 
 /** The classic statusbar's live readouts that belong on the redesign's bar, in bar order:
- *  workspace first, then turn/cache/usage/resource readouts, then approval mode. */
+ *  the routine readout first (it holds the bar's start, portal-status-bar.css), then workspace, then turn/cache/usage/resource readouts, then approval mode. */
 const CHAT_STATUS_IDS: readonly string[] = [
+  'routine-ticker',
   'workspace-cwd',
   'running-timer',
   'context-usage',

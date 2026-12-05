@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router'
 import { ConnectionSwitcher } from '@/app/chat/sidebar/connection-switcher'
 import { ProfileSwitcher } from '@/app/chat/sidebar/profile-dropdown-switcher'
 import type { CommandCenterSection } from '@/app/command-center'
+import { PortalRoutineTicker } from '@/app/redesign/portal-routine-ticker'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
 import { useApprovalModeStatusbarItem } from '@/app/shell/approval-mode-menu'
 import { ContextMeterDetail, ContextUsagePanel } from '@/app/shell/context-usage-panel'
@@ -140,8 +141,11 @@ function freeTierTrialModel(status: FreeTierStatus | null): string | null {
  *  Command Center (its panels moved into Settings ▸ Usage and Settings ▸ System). */
 const RETIRED_IN_REDESIGN = new Set(['cron', 'command-center'])
 
+/** Readouts only the redesign's bar carries (the classic bar keeps its Cron link instead). */
+const REDESIGN_ONLY = new Set(['routine-ticker'])
+
 function withoutRetiredItems(items: readonly StatusbarItem[], redesign: boolean): readonly StatusbarItem[] {
-  return redesign ? items.filter(item => !RETIRED_IN_REDESIGN.has(item.id)) : items
+  return items.filter(item => !(redesign ? RETIRED_IN_REDESIGN : REDESIGN_ONLY).has(item.id))
 }
 
 // health: allow CC FUNC_LINES -- usage-window plans: one status-bar gauge item, hidden for every other account; this hook was over both targets on main
@@ -669,6 +673,12 @@ export function useStatusbarItems({
         title: agentsOpen ? copy.closeAgents : copy.openAgents,
         toggleLabel: copy.agents,
         variant: 'action'
+      },
+      {
+        // The redesign bar's live routine readout: a run in flight, one that just ended, or the next.
+        id: 'routine-ticker',
+        render: () => <PortalRoutineTicker />,
+        toggleLabel: copy.cron
       },
       {
         icon: <Clock className="size-3" />,

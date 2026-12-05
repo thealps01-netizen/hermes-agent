@@ -185,3 +185,48 @@
   background: var(--portal-raw-ink-4);
   color: var(--ui-text-primary);
 }
+
+/* The routine readout (portal-routine-ticker.tsx) holds the bar's start, ahead of the right-aligned
+   chips: a mark, the state, the routine's name (shortened past 18rem), then its time. */
+:root[data-shell='portal'] [data-slot='portal-status-bar-items'] > [data-slot='routine-ticker'] {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-end: auto;
+}
+
+[data-slot='routine-ticker-title'] {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot='routine-ticker-state'],
+[data-slot='routine-ticker-time'],
+[data-slot='routine-ticker-extra'] {
+  color: var(--portal-text-secondary, currentColor);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot='routine-ticker-mark'] {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+[data-slot='routine-ticker'][data-state='running'] > [data-slot='routine-ticker-mark'] {
+  background: var(--portal-text-brand);
+  opacity: 1;
+}
+
+[data-slot='routine-ticker'][data-attention] > [data-slot='routine-ticker-mark'],
+[data-slot='routine-ticker'][data-state='failed'] > [data-slot='routine-ticker-mark'] {
+  background: var(--portal-sidebar-amber);
+  opacity: 1;
+}

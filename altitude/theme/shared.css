@@ -1102,6 +1102,105 @@
   box-shadow: inset 0 0 0 1px var(--alt-card-rule);
 }
 
+/* ── Routines on the status bar (portal-routine-ticker.tsx) ─────────────────────
+   The bar's start says what the routines are doing, in the comp's state language: a satellite
+   circling its ring while a run is in flight, with the run's time ticking in a chip; a filled mark
+   that pops once when a run ends; the warm nodding dot while one needs attention; a quiet open ring
+   and "in 2 hr" otherwise. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='routine-ticker'] {
+  gap: 7px;
+  padding-inline: 8px 4px;
+  border-radius: 8px;
+  color: var(--ui-text-primary);
+  transition: background-color 160ms ease-out;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='routine-ticker']:hover {
+  background: var(--alt-hover);
+}
+
+:root[data-shell='portal'][data-custom-skin] :is([data-slot='routine-ticker-state'], [data-slot='routine-ticker-extra']) {
+  color: var(--ui-text-tertiary);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='routine-ticker-time'] {
+  display: inline-grid;
+  place-items: center;
+  height: 18px;
+  padding-inline: 6px;
+  border-radius: 5px;
+  background: var(--alt-chip);
+  color: var(--ui-text-secondary);
+}
+
+/* The mark: an 11px ring. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='routine-ticker-mark'] {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: var(--ui-text-tertiary);
+  opacity: 1;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-state='running'] > [data-slot='routine-ticker-mark'] {
+  border-color: color-mix(in srgb, var(--alt-live) 35%, transparent);
+  color: var(--alt-live);
+  animation: alt-orbit 1.6s linear infinite;
+}
+
+/* The satellite. */
+:root[data-shell='portal'][data-custom-skin] [data-state='running'] > [data-slot='routine-ticker-mark']::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-state='running'] > [data-slot='routine-ticker-state'] {
+  color: var(--alt-live-text);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-state='finished'] > [data-slot='routine-ticker-mark'] {
+  border-color: var(--alt-live);
+  background: var(--alt-live);
+  animation: alt-pop 420ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-state='finished'] > [data-slot='routine-ticker-state'] {
+  color: var(--alt-live-text);
+}
+
+:root[data-shell='portal'][data-custom-skin] :is([data-state='failed'], [data-attention]:not([data-state='running'])) > [data-slot='routine-ticker-mark'] {
+  width: 7px;
+  height: 7px;
+  margin-inline: 2px;
+  border: 0;
+  background: var(--alt-attn);
+  box-shadow: 0 0 0 3px var(--alt-attn-halo);
+  animation: alt-nod 3.2s var(--alt-ease) infinite;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-state='failed'] > [data-slot='routine-ticker-state'] {
+  color: var(--alt-attn-text);
+}
+
+@keyframes alt-orbit {
+  to { rotate: 360deg; }
+}
+
+@keyframes alt-pop {
+  0% { scale: 0.4; }
+  100% { scale: 1; }
+}
+
 /* ── Opening: the mark through reeded glass (gateway-connecting-overlay.tsx) ──────
    Above CONNECTING, the app mark (badge and upright wing) is cut into 12 vertical slices, each off
    its place and swaying slowly, with a glass ridge down each slice. The slices settle closer as the
