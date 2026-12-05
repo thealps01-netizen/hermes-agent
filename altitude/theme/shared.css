@@ -52,9 +52,14 @@
   --dt-scrollbar-thumb: var(--alt-scrollbar);
   /* The title band (portal-title-band.tsx): where the chat lives, and the command search. */
   --portal-title-band: on;
-  /* A slim band: 40px, the window controls moved to match (store/theme-switches.ts). */
-  --portal-title-band-native: 40;
-  --portal-title-band-height: max(40px, var(--window-native-top, 0px));
+  /* A slim band: 34px (the least main allows), the window controls moved to match
+     (store/theme-switches.ts). */
+  --portal-title-band-native: 34;
+  --portal-title-band-height: max(34px, var(--window-native-top, 0px));
+  /* The floor under the cards holds the status bar: 28px, the bar's 18px centred in it. */
+  --portal-status-bar-open-inset: 28px;
+  --portal-status-bar-height: 18px;
+  --portal-status-bar-floor: 5px;
   /* The run trace (store/theme-switches.ts): a working turn's steps stay open as a list. */
   --portal-run-trace: on;
 }
@@ -164,10 +169,31 @@
 
 /* The command search in the title band is a field on the sky, sized to the slim band. */
 :root[data-shell='portal'][data-custom-skin] .portal-title-band-search {
-  block-size: 1.75rem;
+  block-size: 24px;
   border-color: var(--alt-line);
   background-color: var(--alt-field);
-  font-size: 0.8125rem;
+  font-size: 12.5px;
+}
+
+/* The status bar reads as the comp's status line: 11px mono text in the quiet ink, no chip fills; a
+   chip shows its fill only when in reach. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='portal-status-bar-items'] > * {
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: none;
+  color: var(--ui-text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='portal-status-bar-items'] > :hover {
+  background: var(--alt-hover);
+  color: var(--ui-text-primary);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='portal-status-bar-items'] > * :is(svg, .codicon) {
+  inline-size: 12px;
+  block-size: 12px;
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-title-band-search:hover {
