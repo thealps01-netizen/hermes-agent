@@ -18,6 +18,11 @@
   --alt-chip: rgba(183, 202, 250, 0.12);
   --alt-line: rgba(183, 202, 250, 0.14);
   --alt-menu: #19234f;
+  --alt-menu-shadow: inset 0 0 0 1px rgba(183, 202, 250, 0.1), 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+  --alt-selection: rgba(100, 197, 252, 0.32);
+  --alt-scrollbar: #b7cafa;
+  --alt-switch-knob: #ffffff;
+  --alt-hero-opacity: 0.55;
   --alt-accent: #64c5fc;
   --alt-accent-ink: #02102f;
   --alt-accent-text: #64c5fc;

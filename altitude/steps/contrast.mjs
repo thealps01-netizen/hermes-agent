@@ -15,7 +15,12 @@ export default async ({ page, shot, log }) => {
     'bubble': '[data-slot="aui_user-message-text"]',
     'answer': '[data-slot="aui_assistant-message-content"] p',
     'placeholder': '[data-slot="portal-composer-placeholder"]',
-    'nav item': '[data-slot="global-nav"] a, [data-slot="global-nav"] button'
+    'nav item': '[data-slot="global-nav"] a, [data-slot="global-nav"] button',
+    // Pages: titles, descriptions and rows, including the agent page header that sits on the hero art.
+    'page title': '[data-page-surface] h1, .agent-management h1',
+    'page text': '[data-page-surface] header p, .agent-management header p, .agent-management [data-slot="page-header"] *',
+    'settings row': '[data-slot="settings-row"] span, [data-slot="settings-row"] p, .portal-card button',
+    'page tab': '.agent-management [role="tab"]'
   }
   const items = await page.evaluate(roles => {
     const out = []
@@ -27,6 +32,9 @@ export default async ({ page, shot, log }) => {
         if (!node) continue
         const r = document.createRange(); r.selectNodeContents(node); const b = r.getBoundingClientRect()
         if (b.width < 4 || b.bottom < 0 || b.top > innerHeight) continue
+        // Skip text another surface covers (a page over the sidebar): its ground is not what it sits on.
+        const top = document.elementFromPoint(b.x + Math.min(b.width / 2, 6), b.y + b.height / 2)
+        if (!top || !(el.contains(top) || top.contains(node.parentElement))) continue
         const s = getComputedStyle(node.parentElement)
         out.push({ role, text: node.textContent.trim().slice(0, 24), x: b.x, y: b.y, w: b.width, h: b.height, fg: parse(s.color), opacity: Number(s.opacity) })
       }

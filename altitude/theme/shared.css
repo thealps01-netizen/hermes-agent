@@ -36,6 +36,86 @@
   --portal-sidebar-count-fill: var(--alt-chip);
   --portal-sidebar-count-radius: 5px;
   --portal-sidebar-hover: var(--alt-hover);
+  /* Shape: Hermes' scale, softened to Altitude's (tabs 8, cards 12–14, composer 14), order kept so a
+     radius still says what a thing is: chip < control < card < surface < floating < panel. */
+  --portal-radius-chip: 5px;
+  --portal-radius-control: 7px;
+  --portal-radius-card: 9px;
+  --portal-radius-surface: 10px;
+  --portal-radius-floating: 12px;
+  --portal-radius-panel: 13px;
+  --portal-radius-settings-link: 10px;
+  --portal-radius-settings-nav-row: 10px;
+  /* Floating surfaces (menus, popovers, selects) and the browser's own surfaces take the palette. */
+  --ui-bg-elevated: var(--alt-menu);
+  --ui-selection-background: var(--alt-selection);
+  --dt-scrollbar-thumb: var(--alt-scrollbar);
+}
+
+/* A 16px checkbox keeps a small radius: 7px would make it a dot. */
+:root[data-shell='portal'][data-custom-skin] :is([data-slot='checkbox'], [data-slot='checkbox-mark']) {
+  border-radius: 5px;
+}
+
+/* The rail's popovers (Settings menu, account) set their own surface variable; give them the menu fill. */
+:root[data-shell='portal'][data-custom-skin] .portal-rail-popover {
+  --popover-surface: var(--alt-menu);
+  border-color: var(--alt-line);
+  background-color: var(--alt-menu);
+  box-shadow: var(--alt-menu-shadow);
+}
+
+:root[data-shell='portal'][data-custom-skin]
+  :is(
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='select-content'],
+    [data-slot='popover-content']:not([data-variant='accent']),
+    .hermes-floating-surface
+  ) {
+  box-shadow: var(--alt-menu-shadow);
+}
+
+/* ── Settings and other pages ───────────────────────────────────────────────── */
+/* One selection language for every pick-one control: the segmented control's soft card with a thin
+   accent line. The theme-mode picker (Auto / Light / Dark) otherwise fills with the loud brand colour. */
+:root[data-shell='portal'][data-custom-skin] .discovery-theme-mode:has(:checked) {
+  background: var(--portal-surface-brand-selected);
+  box-shadow: inset 0 0 0 0.5px var(--portal-text-brand), var(--alt-card-shadow);
+  color: var(--ui-text-primary);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-page-surface] [data-slot='segmented-control'] > button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 0.5px var(--portal-text-brand), var(--alt-card-shadow);
+}
+
+/* …and one tray under them: the field fill with a hairline, whichever component draws it. */
+:root[data-shell='portal'][data-custom-skin] :is(.discovery-theme-modes, [data-page-surface] [data-slot='segmented-control']) {
+  border-radius: var(--portal-radius-card);
+  background-color: var(--portal-surface-field);
+  box-shadow: inset 0 0 0 1px var(--alt-line);
+}
+
+:root[data-shell='portal'][data-custom-skin] :is(.discovery-theme-mode, [data-page-surface] [data-slot='segmented-control'] > button) {
+  border-radius: var(--portal-radius-chip);
+}
+
+/* A switch's knob is light on its accent track (Hermes inks it with the on-brand colour). */
+:root[data-shell='portal'][data-custom-skin] [data-slot='switch-thumb'][data-state='checked'] {
+  background: var(--alt-switch-knob);
+}
+/* Settings cards are the sidebar's cards: the same translucent fill, hairline and soft drop. */
+:root[data-shell='portal'][data-custom-skin] .portal-card:not(:is(.portal-card, .global-settings-disclosure-body) .portal-card) {
+  background: var(--alt-card);
+  box-shadow: var(--alt-card-shadow);
+}
+
+/* The open settings page in the settings nav is the open tab's card (pane-tab-glide). */
+:root[data-shell='portal'][data-custom-skin] :is(.portal-settings-menu-item[data-active='true'], [data-page-surface] [data-tour='overlay-nav'] [aria-current='page']) {
+  background: var(--alt-card-hi);
+  box-shadow: var(--alt-card-shadow);
 }
 
 /* ── Surfaces: window, sidebar panel, stage ─────────────────────────────────── */
@@ -263,6 +343,20 @@
   transition:
     transform 320ms var(--alt-ease),
     width 320ms var(--alt-ease);
+}
+
+/* ── Pages: the agent page's hero is the agent's own painting ───────────────── */
+/* Hermes paints its cyanotype tide here; with the agent's cover (PageHero, --agent-cover-hero) the band
+   becomes the card's painting at full size, dimmed at the title side and faded into the stage. */
+:root[data-shell='portal'][data-custom-skin] .portal-page-hero[data-agent-cover] {
+  background: var(--agent-cover-hero) center 30% / cover no-repeat;
+  mix-blend-mode: normal;
+  opacity: var(--alt-hero-opacity);
+  filter: saturate(0.85);
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.4) 30%, #000 62%),
+    linear-gradient(to bottom, #000 30%, transparent 92%);
+  mask-composite: intersect;
 }
 
 /* ── Composer and messages ──────────────────────────────────────────────────── */

@@ -8,6 +8,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 
 import { $apiRequestScope } from '@/api/client'
 import { requestComposerFocus } from '@/app/chat/composer/focus'
+import { $agentCovers } from '@/app/chat/sidebar/portal/agent-covers'
 import { AgentScreenThumbnail, useAgentScreen } from '@/app/chat/sidebar/portal/portal-agent-screen'
 import { useBotModeLoaded } from '@/app/chat/sidebar/simplified-bot-chat-row'
 import { AgentOrb } from '@/components/ui/agent-orb'
@@ -23,10 +24,12 @@ import { sessionTitle } from '@/lib/chat-runtime'
 import { platformStatusTone } from '@/lib/platform-status'
 import { asText } from '@/lib/text'
 import { formatDateTime } from '@/lib/time'
+import { useStoreSelector } from '@/lib/use-session-slice'
 import { withTimeout } from '@/lib/with-timeout'
 import { useBots } from '@/plugins/hermes-bots/i18n'
 import { openRosterBot } from '@/plugins/hermes-bots/roster-actions'
 import { startBotScreen } from '@/plugins/hermes-bots/screen-open'
+import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $activeConnectionId, selectConnection } from '@/store/connections'
 import { $fleetRoster } from '@/store/fleet-roster'
@@ -593,6 +596,8 @@ function AgentSettingsContent({
   const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null)
   const titleCollapsed = usePageStickyTitle(scrollNode, sentinelNode)
   const agentName = settingsScopeLabel(profile ?? { name: owner.profile })
+  // The agent's classical cover, the one its sidebar card shows (a theme paints it in the hero band).
+  const cover = useStoreSelector($agentCovers, covers => covers.get(agentSidebarKey(owner)))
   // A panel that is not the Overview is one of the agent page's sub-pages: its name is the trail's
   // last step (HADESK-387). ``sectionLabels`` names the settings section the URL resolves to.
   const settingsSection = agentPageSection(panel ?? undefined, params)
@@ -618,7 +623,7 @@ function AgentSettingsContent({
       <div className="agent-page-scroll" data-slot="page-scroll" ref={setScrollNode}>
         {/* The tide artwork starts the single scroller, so it leaves with the title instead of
             staying pinned behind a header that does. */}
-        <PageHero art="tide" />
+        <PageHero art="tide" cover={cover} />
         <AgentManagementHeader
           breadcrumb={agentBreadcrumb}
           gateway={machine}

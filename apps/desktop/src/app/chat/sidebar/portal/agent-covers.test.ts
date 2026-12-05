@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { AGENT_COVERS, agentCovers } from './agent-covers'
+import { $agentCovers, AGENT_COVERS, agentCovers, publishAgentCovers } from './agent-covers'
 
 type Agent = { key: string; isDefault?: boolean }
 
@@ -34,5 +34,21 @@ describe('agentCovers', () => {
 
     expect(new Set(first).size).toBe(AGENT_COVERS.length)
     expect(map.get(agents.at(-1)!.key)?.id).toBe(AGENT_COVERS[0]!.id)
+  })
+})
+
+describe('publishAgentCovers', () => {
+  it('shares a deal with the agent page, and keeps the same map when nothing changed', () => {
+    const first = covers([{ key: 'a', isDefault: true }, { key: 'b' }])
+
+    publishAgentCovers(first)
+    expect($agentCovers.get().get('a')?.hero).toBe(AGENT_COVERS[0]!.hero)
+
+    publishAgentCovers(covers([{ key: 'b' }, { key: 'a', isDefault: true }]))
+    expect($agentCovers.get()).toBe(first)
+
+    const grown = covers([{ key: 'a', isDefault: true }, { key: 'b' }, { key: 'c' }])
+    publishAgentCovers(grown)
+    expect($agentCovers.get()).toBe(grown)
   })
 })

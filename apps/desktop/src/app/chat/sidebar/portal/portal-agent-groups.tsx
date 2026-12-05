@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { type CSSProperties, type Dispatch, type DragEvent, type ReactNode, type RefObject, type SetStateAction, useState } from 'react'
+import { type CSSProperties, type Dispatch, type DragEvent, type ReactNode, type RefObject, type SetStateAction, useEffect, useState } from 'react'
 
 import type { AgentSettingsOwner } from '@/app/agent-settings/data'
 import { SIDEBAR_PROFILE_GROUP_HEADER_AREA } from '@/app/routes'
@@ -49,7 +49,7 @@ import { sessionRowKey } from '../simplified-session-identity'
 import { agentKey, agentOwner, type SimplifiedAgent, type useSimplifiedAgents } from '../use-simplified-agents'
 
 import { type AgentChatCount, agentChatCount } from './agent-chat-cap'
-import { type AgentCover, agentCovers } from './agent-covers'
+import { type AgentCover, agentCovers, publishAgentCovers } from './agent-covers'
 import type { NewAgentOffer } from './new-agent-offers'
 import { PortalAgentContextMenu, PortalAgentMenu, PortalMachineContextMenu } from './portal-agent-menu'
 import { AgentScreenRow } from './portal-agent-screen'
@@ -428,6 +428,11 @@ export function PortalAgentGroups(props: PortalAgentGroupsProps) {
 
   // Covers go by the whole list, so searching, hiding, or reordering never moves one to another agent.
   const covers = agentCovers(agents, agentKey, agent => (agent.targetProfile || agent.profile) === 'default')
+
+  // The agent page shows the same painting as the card: share the deal once it is committed.
+  useEffect(() => {
+    publishAgentCovers(covers)
+  })
 
   const hiddenAgents = agents.filter(isHidden)
   const isPinnedAgent = (agent: SimplifiedAgent) => {
