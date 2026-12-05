@@ -53,6 +53,7 @@ import { cn } from '@/lib/utils'
 import { recordPreviewArtifact } from '@/store/preview-status'
 import { sessionCommandApprovalPending } from '@/store/prompts'
 import { usePortalShell } from '@/store/shell-variant'
+import { $themeRunTrace } from '@/store/theme-switches'
 import { $showToolActivity } from '@/store/tool-activity'
 import { $toolRowDismissed, dismissToolRow } from '@/store/tool-dismiss'
 import { $toolProgressFor, formatToolProgress } from '@/store/tool-progress'
@@ -1310,7 +1311,10 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
   const rowOpen = useStore(useMemo(() => $anyToolDisclosureOpen(entryIds), [entryIds]))
   const enterRef = useEnterAnimation(messageRunning, `tool-run:${key}`)
   const representedByApproval = !recordView && approval && currentTurn && approvalActivity
-  const expanded = count < 2 || (persistedOpen ?? rowOpen)
+  // A theme that draws the run as a trace keeps a live run's steps open; once the user opens or closes
+  // the run themselves, their choice wins, and a settled run folds back to its summary as before.
+  const traceOpen = useStore($themeRunTrace) && live
+  const expanded = count < 2 || (persistedOpen ?? (rowOpen || traceOpen))
   const collapsed = representedByApproval && !rowOpen && !persistedOpen
   const reduced = useReducedMotion()
 
@@ -1392,6 +1396,7 @@ function ToolRunFrame({
       data-slot="tool-block"
       data-tool-count={count}
       data-tool-group=""
+      data-tool-group-live={live ? '' : undefined}
       data-tool-group-open={expanded ? '' : undefined}
       inert={collapsed}
       initial={shouldAnimateIn ? { height: 0 } : false}

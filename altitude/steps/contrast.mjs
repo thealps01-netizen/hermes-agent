@@ -18,6 +18,8 @@ export default async ({ page, shot, log }) => {
     'nav item': '[data-slot="global-nav"] a, [data-slot="global-nav"] button',
     // The title band: the chat's agent and project, and the command search's label.
     'band text': '.portal-title-band-agent, .portal-title-band-place, .portal-title-band-search-label',
+    // The run trace: its summary, each step's title and time, and a delegation's goal.
+    'trace text': '[data-tool-group] [data-drawer-summary], [data-tool-group] .tool-summary-count, [data-tool-group] [data-slot="tool-title"], [data-tool-group] [data-slot="activity-timer"], [data-delegate-card] button',
     // Pages: titles, descriptions and rows, including the agent page header that sits on the hero art.
     'page title': '[data-page-surface] h1, .agent-management h1',
     'page text': '[data-page-surface] header p, .agent-management header p, .agent-management [data-slot="page-header"] *',
@@ -45,7 +47,7 @@ export default async ({ page, shot, log }) => {
         const top = document.elementFromPoint(b.x + Math.min(b.width / 2, 6), b.y + b.height / 2)
         if (!top || !(el.contains(top) || top.contains(node.parentElement))) continue
         const s = getComputedStyle(node.parentElement)
-        out.push({ role, text: node.textContent.trim().slice(0, 24), x: b.x, y: b.y, w: b.width, h: b.height, fg: parse(s.color), opacity: Number(s.opacity) })
+        out.push({ role, text: node.textContent.trim().slice(0, 24), x: b.x, y: b.y, w: b.width, h: b.height, fg: parse(s.color), opacity: seen })
       }
     }
     return out

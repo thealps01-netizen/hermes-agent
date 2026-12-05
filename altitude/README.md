@@ -8,7 +8,7 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 
 | Path | What it is |
 |---|---|
-| `theme/shared.css` | Rules both looks share: surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers and the sunrise and sunset passes, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, separate column cards, state marks, tabs, composer, approval deck, message bubbles. Reads only `--alt-*` variables and the app's `--agent-cover`. |
+| `theme/shared.css` | Rules both looks share: surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers and the sunrise and sunset passes, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, the run trace, separate column cards, state marks, tabs, composer, approval deck, message bubbles. Reads only `--alt-*` variables and the app's `--agent-cover`. |
 | `theme/altitude.css`, `theme/altitude-day.css` | Each look's `--alt-*` variables. Night: violet window, navy panels, blue accent. Day: calm grey-blue surfaces, dark ink accent. |
 | `theme/build.mjs` | Builds `theme/dist/<name>.yaml` skins (colours + customCSS). With `--install <dir>` it also copies them into a Hermes home's `skins/` folder. Fails when customCSS passes Hermes' 32 768-character limit, which Hermes would otherwise cut silently. |
 | `sandbox.ts` | Starts the repository's mock model server and this checkout's desktop app in isolation: own `HERMES_HOME`, Electron user data and backend, API keys stripped, no `hermes://` registration, a CDP port for probes. Command approvals stay on (`approvals.mode: manual`), unlike the e2e config it reuses, so the mock's scripted `rm -rf` waits for a click. |
@@ -84,6 +84,18 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   The Altitude themes turn it on and split Hermes' single frame into separate cards: the rail, the chat list and
   the stage each sit in their own rounded card with an 8px gap. The icon-only rail of the design is Hermes' own
   collapsed rail: drag the rail's edge inward to collapse it (Hermes remembers the choice).
+- **Run trace** (`store/theme-switches.ts` `$themeRunTrace`, read by `ToolRun` in
+  `components/assistant-ui/tool/fallback.tsx`). Hermes folds a working turn's tool run into a one-line ticker. A theme
+  that sets `--portal-run-trace: on` on `:root` keeps a live run's steps open instead, so every step is on screen
+  while the turn works; the run folds back to its summary when it settles, and a user who opens or closes the run
+  keeps their choice. The run also carries `data-tool-group-live` while it works. Tests: `store/theme-switches.test.tsx`
+  and the "live tool run drawn as a trace" cases in `tool-group.test.tsx`.
+
+  The Altitude themes turn it on and draw the run as a trace card: a line down the left joins the steps, each step
+  sits on a node, and the running step has a larger node and lifts off the card. A delegation right after the run
+  continues the card, and its lane branches off the main one in a paler colour with a hollow node. Hermes keeps
+  closed tool blocks transparent with `!important`, so the trace card's fill does too; its other rules use
+  `:not(#alt)` to outrank Hermes' long tool-group selectors without `!important`.
 - **Chat tab live mark** (`app/chat/sidebar/portal/portal-live-mark.tsx` `PortalTabLiveMark`, used by
   `app/chat/session-tile.tsx` and `app/contrib/controller.tsx`). A Portal chat tab shows the sidebar row's mark
   for the same chat while it is working, delegating, waiting on an answer, or finished but unread, and the state

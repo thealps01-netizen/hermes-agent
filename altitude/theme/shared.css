@@ -52,6 +52,8 @@
   --dt-scrollbar-thumb: var(--alt-scrollbar);
   /* The title band (portal-title-band.tsx): where the chat lives, and the command search. */
   --portal-title-band: on;
+  /* The run trace (store/theme-switches.ts): a working turn's steps stay open as a list. */
+  --portal-run-trace: on;
 }
 
 /* ── Columns: rail, chats and stage are three separate cards ────────────────── */
@@ -460,9 +462,190 @@
   border-radius: 16px 16px 0 0;
 }
 
-/* A tool run in the transcript ("Ran 1 command, used 1 tool") is a card like the others. */
-:root[data-shell='portal'][data-custom-skin] [data-slot='tool-block'] {
-  background: var(--alt-card);
+/* ── Run trace ──────────────────────────────────────────────────────────────
+   A tool run is a card of steps (store/theme-switches.ts keeps a live run open): a line down the left
+   joins the steps, each step sits on a node, and the step that is running lifts off the card with a
+   larger node. A subagent (the delegation card) branches off onto a second, paler lane.
+   `:not(#alt)` outranks Hermes' tool-group rules, which chain up to ten attribute selectors. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] {
+  gap: 0;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 16px;
+  /* Hermes keeps a closed tool block transparent with !important (styles.css, scaffolding); the
+     trace card keeps its fill open or closed, so only !important can say so. */
+  background: var(--alt-trace-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--alt-trace-line), var(--alt-trace-drop);
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-btn {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.5rem;
+  margin-inline: -0.5rem;
+  border-radius: 10px;
+  background: transparent;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-btn:is(:hover, :focus-visible) {
+  background: var(--alt-hover);
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-btn [data-drawer-summary] {
+  color: var(--ui-text-primary);
+  font-weight: 600;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-steps] {
+  gap: 0;
+  padding: 2px 0;
+  border-top: 0;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] {
+  position: relative;
+  min-height: 34px;
+  padding: 9px 8px 9px 34px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ui-text-secondary);
+}
+
+/* The lane: from the first node down to the last, through every step between. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 11.2px;
+  inline-size: 1.6px;
+  background: var(--alt-trace);
+  pointer-events: none;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:first-child::before {
+  inset-block-start: 17px;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:last-child::before {
+  inset-block-end: calc(100% - 17px);
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:only-child::before {
+  display: none;
+}
+
+/* The node, level with the step's first line. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 13.8px;
+  inset-inline-start: 8.8px;
+  inline-size: 6.4px;
+  block-size: 6.4px;
+  border-radius: 50%;
+  background: var(--alt-trace);
+  pointer-events: none;
+}
+
+/* The running step: a larger node with a soft halo, and the row lifts like a selected card. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner)::after {
+  inset-block-start: 13px;
+  inset-inline-start: 8px;
+  inline-size: 8px;
+  block-size: 8px;
+  box-shadow: 0 0 0 4px var(--alt-trace-halo);
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div {
+  position: relative;
+  isolation: isolate;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -6px -8px -6px -10px;
+  border-radius: 10px;
+  background: var(--alt-trace-lift);
+  box-shadow: var(--alt-card-shadow);
+}
+
+/* A failed step's node is the attention colour. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has([data-tool-error], .text-destructive)::after {
+  background: var(--alt-attn);
+}
+
+/* The subagent lane: the delegation card branches off the main lane onto a second, paler one. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card] {
+  position: relative;
+  max-width: 100%;
+  padding: 6px 14px 6px 62px;
+  border-radius: 16px;
+  background: var(--alt-trace-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--alt-trace-line), var(--alt-trace-drop);
+}
+
+/* Hermes fades scaffolding (data-conversation-scaffold) so prose stays primary; inside the trace card
+   the steps are the content, and the fade drops the delegation's goal under 4.5:1 (3.81 measured). */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) :is([data-tool-group], [data-delegate-card]) [data-conversation-scaffold] {
+  opacity: 1;
+}
+
+/* Hermes' own frame inside the delegation card gives way to the lane. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card] > div {
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* A delegation right after a run continues its card: one card, one lane, branching where the subagent starts. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group]:has(+ [data-delegate-card]) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  box-shadow: inset 1px 0 0 var(--alt-trace-line), inset -1px 0 0 var(--alt-trace-line), inset 0 1px 0 var(--alt-trace-line), var(--alt-trace-drop);
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] + [data-delegate-card] {
+  margin-block-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  box-shadow: inset 1px 0 0 var(--alt-trace-line), inset -1px 0 0 var(--alt-trace-line), inset 0 -1px 0 var(--alt-trace-line), var(--alt-trace-drop);
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group]:has(+ [data-delegate-card]) [data-tool-row]:last-child::before {
+  display: block;
+  inset-block-end: -8px;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0 calc(100% - 17px);
+  inset-inline-start: 25.2px;
+  inline-size: 16.8px;
+  border-block-end: 1.6px solid var(--alt-trace-2);
+  border-inline-start: 1.6px solid var(--alt-trace-2);
+  border-end-start-radius: 12px;
+  pointer-events: none;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 13px;
+  inset-inline-start: 38px;
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1.6px solid var(--alt-trace-2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Hermes' grey dot before the goal is the lane's node now. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card] .rounded-full.size-1\.5 {
+  visibility: hidden;
 }
 
 /* Working marks take the live colour the sidebar uses for a working chat; a finished task is ticked in
