@@ -68,15 +68,16 @@ interface ConnectingOverlayViewProps {
   progress: number
 }
 
-/** How many vertical slices the mark is cut into, and each slice's resting offset (−1..1, x and y). */
-const MARK_SLICES = 12
+/** How many slices the mark is cut into (a theme picks their direction with its clip), and each
+ *  slice's resting offset (−1..1, x and y). */
+const MARK_SLICES = 14
 const SLICE_OFFSETS = Array.from({ length: MARK_SLICES }, (_, i) => ({
   dx: Math.round(Math.sin(i * 2.3 + 0.7) * 100) / 100,
   dy: Math.round(Math.sin(i * 1.7 + 1.1) * 100) / 100
 }))
 
 /**
- * The app mark above CONNECTING, cut into vertical slices. Hermes' own look hides it
+ * The app mark above CONNECTING, cut into slices. Hermes' own look hides it
  * (`[data-slot='connecting-mark']` in styles.css); a theme shows and moves it. It carries what a
  * theme needs: `data-phase` (live while connecting, then the exit phases), `--boot-progress`
  * (0..1) and, per slice, its index (`--i`, `--n`) and resting offset (`--dx`, `--dy`).

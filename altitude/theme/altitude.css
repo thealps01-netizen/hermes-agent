@@ -40,6 +40,8 @@
   --alt-badge: linear-gradient(180deg, #0d1d46, #443784);
   --alt-badge-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.6);
   --alt-wing: linear-gradient(180deg, #fee2ce, #fca3a4 55%, #e78da5);
+  /* The subagent lane, opaque (shared.css): the line colour it had over the sheet. */
+  --alt-lane: #3e486e;
   --alt-selection: rgba(100, 197, 252, 0.32);
   --alt-scrollbar: #b7cafa;
   --alt-switch-knob: #ffffff;

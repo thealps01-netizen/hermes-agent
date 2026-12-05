@@ -16,7 +16,7 @@ export default async ({ page, log, shot }) => {
     if (s.phase === 'live' && n > 3 && Date.now() - (globalThis.lastLive || 0) < 1000) { await page.waitForTimeout(60); continue }
     if (s.phase === 'live') globalThis.lastLive = Date.now()
     const [x, y, w, h] = s.box
-    await shot(`boot-${String(n).padStart(2, '0')}`, { clip: { x: x + w / 2 - 110, y: y - 30, width: 220, height: h + 60 } }).catch(() => {})
+    await shot(`boot-${String(n).padStart(2, '0')}`, { clip: { x: x + w / 2 - 160, y: y - 50, width: 320, height: h + 90 } }).catch(() => {})
     log(`${String(n).padStart(2, '0')} t=${Date.now() - t0}ms phase=${s.phase} progress=${s.p} shown=${s.shown}`)
     n++
     await page.waitForTimeout(s.phase === 'live' ? 90 : 20)

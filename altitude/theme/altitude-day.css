@@ -39,6 +39,10 @@
   --alt-badge: #141c2e;
   --alt-badge-shadow: 0 8px 18px -10px rgba(20, 28, 46, 0.55);
   --alt-wing: #ffffff;
+  /* The opening wing stands on the light ground alone: the badge's ink, not its white. */
+  --alt-boot-wing: linear-gradient(180deg, #2a3f7a, #443784 60%, #6d4a9a);
+  /* The subagent lane, opaque (shared.css): the line colour it had over the sheet. */
+  --alt-lane: #b5bcc3;
   --alt-selection: rgba(47, 125, 225, 0.22);
   --alt-scrollbar: #1b2433;
   --alt-switch-knob: #ffffff;

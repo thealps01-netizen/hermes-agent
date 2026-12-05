@@ -2013,7 +2013,9 @@ button.portal-section-title:hover {
   /* Under the centre of the chat row's mark (.portal-row-mark: the row's padding, then the dot). */
   --sub-lane: calc(var(--portal-sidebar-bleed) + var(--portal-sidebar-dot) / 2);
   --sub-indent: calc(var(--sub-lane) + 1rem);
-  --sub-line: var(--portal-subagent-line, color-mix(in srgb, currentColor 30%, transparent));
+  /* Opaque (mixed into the sidebar's ground, not over it): the trunk and a bend overlap where the
+     bend leaves the trunk, and a translucent line darkens there. */
+  --sub-line: var(--portal-subagent-line, color-mix(in srgb, currentColor 30%, var(--portal-sidebar-background)));
   --sub-line-w: 1.5px;
   --sub-bend: 0.5rem;
   --sub-trunk: linear-gradient(var(--sub-line), var(--sub-line));
