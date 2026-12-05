@@ -186,17 +186,21 @@
   color: var(--alt-attn-text);
 }
 
-/* ── Tabs: the open tab lifts as a card ─────────────────────────────────────── */
+/* ── Tabs: the open tab is a card that glides to the next one (pane-tab-glide) ── */
 :root[data-shell='portal'][data-custom-skin] [data-slot='pane-tab'] {
   border-radius: 8px;
-  transition:
-    background-color 200ms var(--alt-ease),
-    box-shadow 200ms var(--alt-ease);
 }
 
-:root[data-shell='portal'][data-custom-skin] [data-slot='pane-tab'][data-active='true'] {
+:root[data-shell='portal'][data-custom-skin] [data-zone-tabstrip] [data-slot='pane-tab-glide'] {
+  border-radius: 8px;
   background: var(--alt-card-hi);
   box-shadow: var(--alt-card-shadow);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-zone-tabstrip] [data-slot='pane-tab-glide'][data-ready] {
+  transition:
+    transform 320ms var(--alt-ease),
+    width 320ms var(--alt-ease);
 }
 
 /* ── Composer and messages ──────────────────────────────────────────────────── */
@@ -218,6 +222,10 @@
 
 /* ── Motion preference ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'][data-custom-skin] [data-zone-tabstrip] [data-slot='pane-tab-glide'][data-ready] {
+    transition: none;
+  }
+
   :root[data-shell='portal'][data-custom-skin] :is(.portal-indicator-glyph, .portal-indicator-dot--attention, .portal-indicator-done path, [data-slot='agent-heading'][data-active-agent]::after) {
     animation: none;
   }

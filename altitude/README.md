@@ -36,7 +36,7 @@ These need a code change in `apps/desktop`, not CSS:
 
 - Classical paintings on agent cards. Four images are about 80 KB, past the 32 KB customCSS limit, and CSS cannot
   tell agents apart reliably. This needs a per-agent cover setting.
-- A sliding tab underlay, the model pill's letter-by-letter name change, the effort ladder, the approval
+- A model pill's letter-by-letter name change, the effort ladder, the approval
   stack's motion, and one run-trace card per turn. Each adds or moves elements.
 - The red pass on the card being deselected. A CSS animation starts only when its selector begins to match, so
   only the newly selected card plays it.
@@ -50,3 +50,8 @@ These need a code change in `apps/desktop`, not CSS:
   slot is hidden (`app/redesign/portal-shell.css`, `[data-slot='pane-tab-lead']` in
   `components/pane-shell/tree/renderer/tree-group.tsx`), so its title does not move. Tests:
   `app/chat/sidebar/portal/portal-tab-live-mark.test.tsx`.
+- **Sliding tab card** (`components/ui/pane-tab.tsx` `useTabGlide`, styled in `app/redesign/portal-shell.css`). The
+  active tab's fill is one card in the tab strip that glides to the newly selected tab (Hermes' `--portal-motion-tab`,
+  as the page tab bar's underline glides), measured from the active tab's box so it also follows a tab that grows or
+  is dragged. Portal only; hover keeps each tab's own fill so the card always marks the open tab; reduced motion
+  jumps. The Altitude theme paints the card (`[data-slot='pane-tab-glide']`). Tests: `components/ui/pane-tab-glide.test.tsx`.

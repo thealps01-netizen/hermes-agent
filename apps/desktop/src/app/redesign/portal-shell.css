@@ -1082,6 +1082,43 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   font-weight: var(--portal-weight-medium);
 }
 
+/* The active tab's fill as one sliding card (PaneTabStrip's [data-slot='pane-tab-glide']): a
+   selection change glides it to the new tab, as the page tab bar's underline glides. While the card
+   is there it owns the fill, so the active tab's own background steps aside. Hover keeps each tab's
+   own fill, so the card always marks the open tab. Classic strips never show the card. */
+[data-slot='pane-tab-glide'] {
+  display: none;
+}
+
+:root[data-shell='portal'] [data-zone-tabstrip] [data-slot='pane-tab-glide'] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: var(--pane-tab-glide-w);
+  height: var(--pane-tab-glide-h);
+  border-radius: var(--portal-radius-control);
+  background-color: var(--portal-nav-fill-selected);
+  pointer-events: none;
+  transform: translate(var(--pane-tab-glide-x), var(--pane-tab-glide-y));
+}
+
+:root[data-shell='portal'] [data-zone-tabstrip] [data-slot='pane-tab-glide'][data-ready] {
+  transition:
+    transform var(--portal-motion-tab) var(--portal-ease),
+    width var(--portal-motion-tab) var(--portal-ease);
+}
+
+:root[data-shell='portal'] [data-zone-tabstrip] [role='tablist']:has(> [data-slot='pane-tab-glide']) [role='tab'][data-active='true'] {
+  background-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'] [data-zone-tabstrip] [data-slot='pane-tab-glide'][data-ready] {
+    transition: none;
+  }
+}
+
 :root[data-shell='portal'] [data-zone-tabstrip] [role='tab'][data-active='true']:hover {
   background-color: var(--portal-nav-fill-selected);
 }

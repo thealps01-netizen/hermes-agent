@@ -380,12 +380,116 @@ function useTabStripOverflow(scrollerRef: React.RefObject<HTMLDivElement | null>
   return { overflow, scrollByDirection }
 }
 
+type TabGlide = { height: number; left: number; top: number; width: number }
+
+/** Where the strip's sliding selection card sits: the active tab's box in the scroller's content
+ *  coordinates (scroll offset included, so it scrolls with the tabs). Remeasured when a tab
+ *  activates, moves, appears, or resizes. `ready` stays false for the first placement, so the card
+ *  lands without gliding in from the strip's start. */
+function useTabGlide(scrollerRef: React.RefObject<HTMLDivElement | null>) {
+  const [glide, setGlide] = React.useState<TabGlide | null>(null)
+  const [ready, setReady] = React.useState(false)
+
+  const measure = React.useCallback(() => {
+    const el = scrollerRef.current
+    const tab = el?.querySelector<HTMLElement>('[data-slot="pane-tab"][data-active="true"]:not([data-vertical])')
+
+    if (!el || !tab || tab.offsetWidth === 0) {
+      setGlide(null)
+
+      return
+    }
+
+    const box = el.getBoundingClientRect()
+    const rect = tab.getBoundingClientRect()
+
+    const next = {
+      height: Math.round(rect.height),
+      left: Math.round(rect.left - box.left + el.scrollLeft),
+      top: Math.round(rect.top - box.top + el.scrollTop),
+      width: Math.round(rect.width)
+    }
+
+    setGlide(current =>
+      current &&
+      current.left === next.left &&
+      current.top === next.top &&
+      current.width === next.width &&
+      current.height === next.height
+        ? current
+        : next
+    )
+  }, [scrollerRef])
+
+  React.useLayoutEffect(() => {
+    const el = scrollerRef.current
+
+    if (!el) {
+      return
+    }
+
+    measure()
+    let frame = 0
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    }
+
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
+    ro?.observe(el)
+
+    for (const tab of el.querySelectorAll('[data-slot="pane-tab"]')) {
+      ro?.observe(tab)
+    }
+
+    const mo =
+      typeof MutationObserver === 'function'
+        ? new MutationObserver(records => {
+            for (const record of records) {
+              for (const node of record.addedNodes) {
+                if (node instanceof Element && node.matches('[data-slot="pane-tab"]')) {
+                  ro?.observe(node)
+                }
+              }
+            }
+
+            schedule()
+          })
+        : null
+
+    mo?.observe(el, { attributeFilter: ['data-active'], attributes: true, childList: true, subtree: true })
+
+    return () => {
+      cancelAnimationFrame(frame)
+      ro?.disconnect()
+      mo?.disconnect()
+    }
+  }, [measure, scrollerRef])
+
+  // A selection change re-renders the strip: place the card in the same frame, before paint. The
+  // observers above cover what changes without a render (a title growing, a dragged tab).
+  React.useLayoutEffect(() => {
+    measure()
+  })
+
+  React.useEffect(() => {
+    if (glide && !ready) {
+      const frame = requestAnimationFrame(() => setReady(true))
+
+      return () => cancelAnimationFrame(frame)
+    }
+  }, [glide, ready])
+
+  return { glide, ready }
+}
+
 export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(function PaneTabStrip(
   { children, className, listRef, trailing, titlebar = false, ...props },
   ref
 ) {
   const scrollerRef = React.useRef<HTMLDivElement | null>(null)
   const { overflow, scrollByDirection } = useTabStripOverflow(scrollerRef)
+  const { glide, ready } = useTabGlide(scrollerRef)
   const overflows = overflow.left || overflow.right
 
   const bindList = React.useCallback(
@@ -427,7 +531,7 @@ export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(
       <div
         aria-orientation="horizontal"
         className={cn(
-          'flex min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          'relative flex min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           overflows && '[-webkit-app-region:no-drag]'
         )}
         data-overflow-left={overflow.left || undefined}
@@ -435,6 +539,25 @@ export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(
         ref={bindList}
         role="tablist"
       >
+        {glide ? (
+          // The active tab's fill as its own layer, so a selection change slides it to the new
+          // tab instead of blinking. Shells that use it hide the active tab's own fill; it is not
+          // shown elsewhere (portal-shell.css).
+          <span
+            aria-hidden
+            className="pane-tab-glide"
+            data-ready={ready || undefined}
+            data-slot="pane-tab-glide"
+            style={
+              {
+                '--pane-tab-glide-h': `${glide.height}px`,
+                '--pane-tab-glide-w': `${glide.width}px`,
+                '--pane-tab-glide-x': `${glide.left}px`,
+                '--pane-tab-glide-y': `${glide.top}px`
+              } as React.CSSProperties
+            }
+          />
+        ) : null}
         {children}
       </div>
       {overflow.right ? (
