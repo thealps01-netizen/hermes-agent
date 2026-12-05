@@ -1,7 +1,8 @@
 import type { ConnectionState } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
+import catalogWingRetro from '@/assets/catalog-wing-retro.svg'
 import { Button } from '@/components/ui/button'
 import { DecodeText } from '@/components/ui/decode-text'
 import { prefersReducedMotion } from '@/hooks/use-media-query'
@@ -64,6 +65,41 @@ interface ConnectingOverlayViewProps {
   decoding: boolean
   onExit: (() => void) | null
   phase: Phase
+  progress: number
+}
+
+/** How many vertical slices the mark is cut into, and each slice's resting offset (−1..1, x and y). */
+const MARK_SLICES = 12
+const SLICE_OFFSETS = Array.from({ length: MARK_SLICES }, (_, i) => ({
+  dx: Math.round(Math.sin(i * 2.3 + 0.7) * 100) / 100,
+  dy: Math.round(Math.sin(i * 1.7 + 1.1) * 100) / 100
+}))
+
+/**
+ * The app mark above CONNECTING, cut into vertical slices. Hermes' own look hides it
+ * (`[data-slot='connecting-mark']` in styles.css); a theme shows and moves it. It carries what a
+ * theme needs: `data-phase` (live while connecting, then the exit phases), `--boot-progress`
+ * (0..1) and, per slice, its index (`--i`, `--n`) and resting offset (`--dx`, `--dy`).
+ */
+function ConnectingMark({ phase, progress }: { phase: Phase; progress: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-phase={phase}
+      data-slot="connecting-mark"
+      style={{ '--boot-progress': Math.min(1, Math.max(0, progress / 100)) } as CSSProperties}
+    >
+      {SLICE_OFFSETS.map(({ dx, dy }, i) => (
+        <span
+          data-slot="connecting-mark-slice"
+          key={i}
+          style={{ '--dx': dx, '--dy': dy, '--i': i, '--n': MARK_SLICES } as CSSProperties}
+        >
+          <span data-slot="connecting-mark-wing" style={{ maskImage: `url("${catalogWingRetro}")` }} />
+        </span>
+      ))}
+    </span>
+  )
 }
 
 /** The first-run start outlasted the boot budget: it keeps waiting, and the person may go on without setup. */
@@ -81,7 +117,7 @@ function SlowSetupStart({ onExit }: { onExit: () => void }) {
   )
 }
 
-function ConnectingOverlayView({ decoding, onExit, phase }: ConnectingOverlayViewProps) {
+function ConnectingOverlayView({ decoding, onExit, phase, progress }: ConnectingOverlayViewProps) {
   const leaving = phase !== 'live'
   const overlayHidden = phase === 'overlay-out' || phase === 'gone'
 
@@ -99,7 +135,9 @@ function ConnectingOverlayView({ decoding, onExit, phase }: ConnectingOverlayVie
       {onExit ? (
         <SlowSetupStart onExit={onExit} />
       ) : (
-        <DecodeText
+        <div className="grid justify-items-center" data-slot="connecting-stack">
+          <ConnectingMark phase={phase} progress={progress} />
+          <DecodeText
           active={decoding}
           className={cn(
             'pl-[0.4em] text-(--theme-primary) transition duration-300 ease-out',
@@ -109,7 +147,8 @@ function ConnectingOverlayView({ decoding, onExit, phase }: ConnectingOverlayVie
           loop
           prefix={4}
           text={TEXT}
-        />
+          />
+        </div>
       )}
     </div>
   )
@@ -238,6 +277,11 @@ export function GatewayConnectingOverlay() {
   }
 
   return (
-    <ConnectingOverlayView decoding={phase === 'live' && (previewing || connecting)} onExit={onExit} phase={phase} />
+    <ConnectingOverlayView
+      decoding={phase === 'live' && (previewing || connecting)}
+      onExit={onExit}
+      phase={phase}
+      progress={boot.progress}
+    />
   )
 }

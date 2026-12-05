@@ -4459,3 +4459,9 @@ html[data-hermes-desktop-host='browser'] [data-xterm-host] {
   background: none;
   color: var(--err-ink);
 }
+
+/* The sliced app mark above CONNECTING (gateway-connecting-overlay.tsx) is a theme hook: hidden in
+   Hermes' own look, shown and animated by a theme that styles [data-slot='connecting-mark']. */
+[data-slot='connecting-mark'] {
+  display: none;
+}
