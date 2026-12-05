@@ -166,7 +166,7 @@
   z-index: -1;
   border-radius: inherit;
   background:
-    linear-gradient(90deg, var(--alt-cover-veil-0) 0%, var(--alt-cover-veil-1) 38%, var(--alt-cover-veil-2) 62%, transparent 82%),
+    linear-gradient(90deg, var(--alt-cover-veil-0) 0%, var(--alt-cover-veil-1) 52%, var(--alt-cover-veil-2) 72%, transparent 90%),
     var(--agent-cover, var(--alt-sel)) center / cover no-repeat;
   filter: brightness(var(--alt-cover-rest)) saturate(0.7);
   /* The layer replaces Portal's card texture, which blends at a faint opacity. */
@@ -189,7 +189,8 @@
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent]::before {
-  filter: brightness(1) saturate(1);
+  /* Not full brightness: Lorrain's bright sky then lifts the pink "needs you" line under 4.5:1 (4.46 measured). */
+  filter: brightness(var(--alt-cover-open)) saturate(1);
 }
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] :is(.portal-agent-name, .portal-agent-subtitle, button) {
@@ -399,6 +400,13 @@
   border-radius: 14px 14px 4px 14px;
   padding: 8px 14px;
   box-shadow: var(--alt-card-shadow);
+}
+
+/* Code inside the bubble sits on its own darker well, so a fenced block reads as code, not as text. */
+:root[data-shell='portal'][data-custom-skin] .composer-human-message :is(pre, [data-slot='aui_user-fence']) {
+  border-radius: 9px;
+  background: var(--alt-bubble-code);
+  box-shadow: inset 0 0 0 1px var(--alt-card-rule);
 }
 
 /* ── Motion preference ──────────────────────────────────────────────────────── */

@@ -39,16 +39,20 @@
   --alt-dusk-2: rgba(231, 141, 165, 0.45);
   /* Agent covers: resting brightness, and the text-side veil's three stops (left to right). */
   --alt-cover-rest: 0.72;
-  --alt-cover-veil-0: rgba(14, 20, 36, 0.66);
-  --alt-cover-veil-1: rgba(14, 20, 36, 0.52);
-  --alt-cover-veil-2: rgba(14, 20, 36, 0.2);
+  --alt-cover-open: 0.9;
+  --alt-cover-veil-0: rgba(14, 20, 36, 0.76);
+  --alt-cover-veil-1: rgba(14, 20, 36, 0.64);
+  --alt-cover-veil-2: rgba(14, 20, 36, 0.28);
   --alt-composer: #f7f9fb;
   --alt-composer-shadow: 0 1px 0 #fff inset, 0 18px 40px -20px rgba(30, 50, 80, 0.45), 0 0 0 1px rgba(27, 36, 51, 0.06);
   --alt-bubble: #ffffff;
   --alt-bubble-ink: #1b2433;
+  --alt-bubble-code: #eef2f6;
   --alt-ladder-low: #c4556f;
   --alt-ladder-high: #2f7de1;
   /* Hermes' 60% ink floor reads 4.39–4.46:1 on #E6ECF1 (measured); 68% clears 4.5:1. */
   --portal-sidebar-meta: color-mix(in srgb, var(--ui-base) 68%, transparent);
   --portal-sidebar-label: color-mix(in srgb, var(--ui-base) 68%, transparent);
+  /* Chat titles under an agent card rest at 64% in Hermes: 4.37:1 on this sheet (measured); 72% clears 4.5. */
+  --portal-sidebar-chat-ink: color-mix(in srgb, var(--ui-base) 72%, transparent);
 }
