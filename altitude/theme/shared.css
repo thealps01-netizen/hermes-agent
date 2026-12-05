@@ -113,11 +113,13 @@
   border-radius: 5px;
 }
 
-/* The rail's popovers (Settings menu, account) set their own surface variable; give them the menu fill. */
+/* The rail's popovers (Settings menu, account) set their own surface variable; give them the menu fill
+   and corners (the Menus block below), so they read as the same menu as every dropdown. */
 :root[data-shell='portal'][data-custom-skin] .portal-rail-popover {
   --popover-surface: var(--alt-menu);
   border-color: var(--alt-line);
-  background-color: var(--alt-menu);
+  border-radius: 16px;
+  background: var(--alt-menu-fill);
   box-shadow: var(--alt-menu-shadow);
 }
 
@@ -132,6 +134,181 @@
     .hermes-floating-surface
   ) {
   box-shadow: var(--alt-menu-shadow);
+}
+
+/* ── Menus ──────────────────────────────────────────────────────────────────
+   One menu for every dropdown and context menu, as the approved comp draws it: a 16px card with a
+   deep top-lit fill, rows inset 6px with 9px corners, and one soft lift under the row in reach.
+   Searchable menus get a filled field instead of a field ruled off from the list. */
+:root[data-shell='portal'][data-custom-skin]
+  :is(
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content']
+  ) {
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--alt-menu-fill);
+}
+
+:root[data-shell='portal'][data-custom-skin]
+  :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'], [data-slot='context-menu-content'], [data-slot='context-menu-sub-content'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']) {
+  border-radius: 9px;
+}
+
+:root[data-shell='portal'][data-custom-skin]
+  :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'], [data-slot='context-menu-content'], [data-slot='context-menu-sub-content'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'])[data-highlighted] {
+  background: var(--alt-menu-lift);
+  box-shadow: var(--alt-menu-lift-shadow);
+}
+
+:root[data-shell='portal'][data-custom-skin] :is([data-slot='dropdown-menu-search'], [data-slot='portal-settings-menu-search']) {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin-bottom: 4px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  background: var(--alt-chip);
+  box-shadow: none;
+  transition: box-shadow 120ms ease-out;
+}
+
+/* The Settings menu's search is a button that opens settings search; it takes the same filled field,
+   lifting like a row when in reach, and drops the rule under it. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='portal-settings-menu-search']:is(:hover, :focus-visible) {
+  background: var(--alt-menu-lift);
+  box-shadow: var(--alt-menu-lift-shadow);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='portal-settings-menu-search'] + .portal-settings-menu-divider {
+  display: none;
+}
+
+/* Focus rings the whole field; Hermes' focus draws a line under it, a bar down one side of a card. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='dropdown-menu-search']:has(> input:focus) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--alt-live) 55%, transparent);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='dropdown-menu-search'] > input {
+  font-size: 13.5px;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='dropdown-menu-search'] + [role='separator'] {
+  display: none;
+}
+
+/* Group headings (Favorites, a provider, Options, Effort) are quiet labels, not rows: the Portal row
+   size made the model picker's provider headings 14px bold capitals. */
+:root[data-shell='portal'][data-custom-skin]
+  :is(
+    :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']) [data-slot='dropdown-menu-label'],
+    [data-slot='model-catalog-menu'] [role='group'] > [role='menuitem']:not([aria-haspopup])
+  ) {
+  min-height: 0;
+  padding: 10px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ui-text-tertiary);
+}
+
+/* Model rows: the star shows on the row in reach or once it is a favourite (gold); the chevron to a
+   row's options shows on the row in reach; the current model's check is the live colour. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='model-catalog-menu'] [data-slot='dropdown-menu-sub-trigger'] > button[aria-pressed] {
+  transition: opacity 120ms ease-out;
+}
+
+:root[data-shell='portal'][data-custom-skin]
+  [data-slot='model-catalog-menu']
+  [data-slot='dropdown-menu-sub-trigger']:not([data-highlighted], [data-state='open'], :hover)
+  > :is(button[aria-pressed='false'], .codicon-chevron-right) {
+  opacity: 0;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='model-catalog-menu'] [data-slot='dropdown-menu-sub-trigger'] > button[aria-pressed='true'] {
+  color: var(--alt-star);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='model-catalog-menu'] [data-slot='dropdown-menu-sub-trigger'] > .codicon-check {
+  color: var(--alt-live);
+}
+
+/* Effort (model-edit-submenu: data-effort-steps) is the composer's effort ladder at menu size: one
+   bar per level, rising left to right, filled up to the chosen level in the ladder's warm-to-cool
+   colours, with the chosen level's name on the heading row. The names stay the rows' accessible
+   names; only their ink is hidden. */
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 4px;
+  align-items: end;
+  height: 58px;
+  padding: 0 4px 6px;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > [role='menuitemradio'] {
+  --rung: 0;
+
+  position: static;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+  padding: 0 0 6px;
+  border-radius: 8px;
+  font-size: 0;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > [role='menuitemradio'] > * {
+  display: none;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > [role='menuitemradio']::before {
+  content: '';
+  width: 14px;
+  height: calc(10px + var(--rung) * 5px);
+  border-radius: 3px;
+  background: var(--alt-step-track);
+  transition: background-color 220ms ease-out;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > :nth-child(2) { --rung: 1; }
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > :nth-child(3) { --rung: 2; }
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > :nth-child(4) { --rung: 3; }
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > :nth-child(5) { --rung: 4; }
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > :nth-child(6) { --rung: 5; }
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > :nth-child(7) { --rung: 6; }
+
+:root[data-shell='portal'][data-custom-skin]
+  [data-effort-steps]
+  > :is([data-state='checked'], :has(~ [data-state='checked']))::before {
+  background: color-mix(in oklab, var(--alt-ladder-high) calc(var(--rung) / 6 * 100%), var(--alt-ladder-low));
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-effort-steps] > [data-state='checked']::after {
+  content: attr(data-effort-label);
+  position: absolute;
+  inset-block-start: -20px;
+  line-height: 16px;
+  inset-inline-end: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-text-primary);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'][data-custom-skin] [data-effort-steps] > [role='menuitemradio']::before {
+    transition: none;
+  }
 }
 
 /* ── Settings and other pages ───────────────────────────────────────────────── */

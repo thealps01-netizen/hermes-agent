@@ -84,6 +84,17 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   The Altitude themes turn it on and split Hermes' single frame into separate cards: the rail, the chat list and
   the stage each sit in their own rounded card with an 8px gap. The icon-only rail of the design is Hermes' own
   collapsed rail: drag the rail's edge inward to collapse it (Hermes remembers the choice).
+- **Effort ladder in the model picker** (`app/shell/model-edit-submenu.tsx`). The options submenu's Effort radio
+  group carries `data-effort-steps`, and each level carries `data-effort-label` with the name it shows. Hermes' own
+  look ignores both. Altitude draws the levels as the composer's effort ladder at menu size: one bar per level,
+  rising left to right, filled up to the chosen level in the ladder's colours, with the chosen level's name on the
+  Effort heading row. The level names stay the rows' accessible names.
+
+  Altitude also gives every dropdown, context menu and the rail's Settings menu one look, taken from the approved
+  comp: a 16px card with a top-lit fill, rows inset 6px with 9px corners and a soft lift under the row in reach, a
+  filled search field instead of a ruled-off one, and small muted group headings. In the model picker the star
+  shows on the row in reach or on a favourite, and the current model's check takes the live colour.
+
 - **Run trace** (`store/theme-switches.ts` `$themeRunTrace`, read by `ToolRun` in
   `components/assistant-ui/tool/fallback.tsx`). Hermes folds a working turn's tool run into a one-line ticker. A theme
   that sets `--portal-run-trace: on` on `:root` keeps a live run's steps open instead, so every step is on screen

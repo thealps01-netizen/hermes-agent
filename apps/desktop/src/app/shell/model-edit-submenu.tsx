@@ -278,17 +278,29 @@ export function ModelOptionsContent({
         <>
           <DropdownMenuSeparator className="mx-0" />
           <DropdownMenuLabel className={dropdownMenuSectionLabel}>{copy.effort}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup onValueChange={value => onSetOptions({ effort: value })} value={effortValue}>
-            {REASONING_EFFORTS.map(value => (
-              <DropdownMenuRadioItem
-                className={dropdownMenuRow}
-                key={value}
-                onSelect={event => event.preventDefault()}
-                value={value}
-              >
-                {clamp?.effort === value ? `${copy[value]} (${copy.sendsOnRoute(copy[clamp.wire])})` : copy[value]}
-              </DropdownMenuRadioItem>
-            ))}
+          {/* data-effort-steps / data-effort-label let a theme draw the levels as a ladder of bars and
+              print the chosen level's name; Hermes' own look keeps the list. */}
+          <DropdownMenuRadioGroup
+            data-effort-steps=""
+            onValueChange={value => onSetOptions({ effort: value })}
+            value={effortValue}
+          >
+            {REASONING_EFFORTS.map(value => {
+              const label =
+                clamp?.effort === value ? `${copy[value]} (${copy.sendsOnRoute(copy[clamp.wire])})` : copy[value]
+
+              return (
+                <DropdownMenuRadioItem
+                  className={dropdownMenuRow}
+                  data-effort-label={label}
+                  key={value}
+                  onSelect={event => event.preventDefault()}
+                  value={value}
+                >
+                  {label}
+                </DropdownMenuRadioItem>
+              )
+            })}
           </DropdownMenuRadioGroup>
         </>
       ) : null}
