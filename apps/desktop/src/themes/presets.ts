@@ -20,6 +20,7 @@
 
 import { THEME_PRESET_PALETTES } from '@hermes/shared'
 
+import { altitudeTheme } from './altitude'
 import { EMOJI_FALLBACK, THAI_SANS_FALLBACK } from './font-stacks'
 import { portalTheme } from './portal'
 import { skinToDesktopTheme } from './skin'
@@ -514,6 +515,7 @@ export const slateTheme: DesktopTheme = {
 
 export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
   portal: portalTheme,
+  altitude: altitudeTheme,
   nous: nousTheme,
   github: githubTheme,
   catppuccin: catppuccinTheme,
@@ -544,11 +546,15 @@ export function defaultSkinName(portalShell: boolean): string {
   return portalShell ? PORTAL_SKIN_NAME : DEFAULT_SKIN_NAME
 }
 
-/** Whether `name` belongs to this shell's skin set. The Portal skin is the redesign's own
- *  palette: classic neither lists nor paints it (its picker is main's), so a stored Portal pick
- *  reads as "no pick" there — classic paints its default and the pick returns with the redesign. */
+/** Skins made for the redesigned shell only: the Portal palette, and Altitude, whose CSS styles
+ *  nothing outside it. */
+const PORTAL_ONLY_SKINS = new Set([PORTAL_SKIN_NAME, 'altitude'])
+
+/** Whether `name` belongs to this shell's skin set. Classic neither lists nor paints a redesign-only
+ *  skin (its picker is main's), so a stored pick of one reads as "no pick" there — classic paints its
+ *  default and the pick returns with the redesign. */
 export function skinInShell(name: string, portalShell: boolean): boolean {
-  return portalShell || name !== PORTAL_SKIN_NAME
+  return portalShell || !PORTAL_ONLY_SKINS.has(name)
 }
 
 /** Names that no longer resolve to a skin of their own. A stored pick of one

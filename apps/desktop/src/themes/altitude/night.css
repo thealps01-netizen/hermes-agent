@@ -1,7 +1,7 @@
 /* Altitude · Night. Palette from the "altitude" set: Stratosphere violet window (#443784 → #1C1B5A)
    with a Sunrise glow, Andromeda navy panels (#283167 → #061242), Edge of Light stage
    (#0D1D46 → #000B29), Cruising blue accent (#64C5FC), Sunrise rose for "needs you" (#FCA3A4). */
-:root[data-shell='portal'][data-custom-skin] {
+:root.dark[data-shell='portal'][data-custom-skin] {
   --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
   --alt-window-ground: #1c1b5a;
   --alt-window:

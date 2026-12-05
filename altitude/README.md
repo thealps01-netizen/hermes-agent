@@ -8,12 +8,10 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 
 | Path | What it is |
 |---|---|
-| `theme/shared.css` | Rules both looks share: surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers and the sunrise and sunset passes, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, the run trace, separate column cards, state marks, tabs, composer, approval deck, message bubbles. Reads only `--alt-*` variables and the app's `--agent-cover`. |
-| `theme/altitude.css`, `theme/altitude-day.css` | Each look's `--alt-*` variables. Night: violet window, navy panels, blue accent. Day: calm grey-blue surfaces, dark ink accent. |
-| `theme/build.mjs` | Builds `theme/dist/<name>.yaml` skins (colours + customCSS). With `--install <dir>` it also copies them into a Hermes home's `skins/` folder. Fails when customCSS passes Hermes' 32 768-character limit, which Hermes would otherwise cut silently. |
+| `apps/desktop/src/themes/altitude/` | The theme itself, built into the app (see "Built-in theme" below): `altitude.css` holds the rules both modes share (surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers and the sunrise and sunset passes, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, the run trace, separate column cards, state marks, tabs, composer, approval deck, message bubbles) and reads only `--alt-*` variables and the app's `--agent-cover`; `night.css` and `day.css` hold each mode's `--alt-*` variables (Night: violet window, navy panels, blue accent; Day: calm grey-blue surfaces, dark ink accent); `fonts.css` declares the bundled faces; `index.ts` registers the theme. |
 | `sandbox.ts` | Starts the repository's mock model server and this checkout's desktop app in isolation: own `HERMES_HOME`, Electron user data and backend, API keys stripped, no `hermes://` registration, a CDP port for probes. Command approvals stay on (`approvals.mode: manual`), unlike the e2e config it reuses, so the mock's scripted `rm -rf` waits for a click. |
 | `restart.sh` | Stops only processes whose command line names this checkout, then relaunches the sandbox. |
-| `look.sh` | Sets the sandbox's `display.skin` (never the owner's config) and restarts it. |
+| `look.sh` | Sets the sandbox's `display.skin` to `altitude` (never the owner's config) and its colour mode: `night` is dark mode, `day` light mode; then restarts it. |
 | `probe.mjs`, `steps/*.mjs` | Attach to the sandbox over CDP and run one step: screenshots, DOM outlines, seeding chats, motion frames, contrast samples. |
 | `contrast.py` | Turns a `steps/contrast.mjs` capture into a WCAG report, sampling the ground just above each text. Exits 1 when any text is under 4.5:1. |
 
@@ -22,13 +20,12 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 1. Dependencies, once: `uv sync --frozen --python 3.14`, then
    `pnpm install --frozen-lockfile --trust-lockfile --prod=false --filter "{./apps/desktop}..." --filter "{./tests-js}..."`
    (on Windows this can fail with "os error 32" while linking; running it again works), then `pnpm run build` in `apps/desktop`.
-2. Theme: `node altitude/theme/build.mjs --install .altitude-sandbox/hermes-home/skins`
-3. App: `bash altitude/restart.sh`, then `bash altitude/look.sh altitude` (or `altitude-day`).
-4. Contrast: `SHOT=c node altitude/probe.mjs 9333 altitude/steps/contrast.mjs`, then
+2. App: `bash altitude/restart.sh`, then `bash altitude/look.sh night` (or `day`).
+3. Contrast: `SHOT=c node altitude/probe.mjs 9333 altitude/steps/contrast.mjs`, then
    `.venv/Scripts/python.exe altitude/contrast.py .altitude-sandbox/shots/c.png`
 
-`.altitude-sandbox/` (the sandbox's Hermes home, chats and screenshots) and `theme/dist/` are excluded from git
-through `.git/info/exclude`.
+`.altitude-sandbox/` (the sandbox's Hermes home, chats and screenshots) is excluded from git through
+`.git/info/exclude`.
 
 ## What the theme cannot do
 
@@ -42,6 +39,18 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
 
 ## Code changes on this branch
 
+- **Built-in theme** (`themes/altitude/index.ts`, registered in `themes/presets.ts` `BUILTIN_THEMES`). Altitude
+  is one theme with two modes: Hermes' dark mode paints Night, light mode paints Day, so the Appearance mode switch
+  moves between them. Its palette comes from Hermes skin colour seeds through `skinToDesktopTheme`, the same
+  conversion a skin in `$HERMES_HOME/skins` gets. Its three stylesheets are imported as text (`?raw`) and injected
+  as the theme's `customCSS` only while Altitude is chosen; a built-in theme's CSS has no length limit, unlike a
+  skin file's 32 768 characters. Hermes' own Portal look is unchanged and stays in the theme picker. Altitude is
+  listed only in the redesigned shell (`skinInShell`), because its CSS styles nothing in the classic one.
+  Type: Cormorant Garamond for display (page and panel titles, agent names on their covers), Inter for every other
+  line, JetBrains Mono kept for code and the status line. Both faces are bundled under `src/fonts/` with their SIL
+  OFL licences (Cormorant Garamond 1.2 MB, Inter 0.9 MB, full character sets); a font the person picks in
+  Appearance still leads. Tests: `themes/altitude/altitude.test.ts` (the `ui-node` Vitest project keeps the three
+  stylesheets' text, `vitest.config.ts`).
 - **Agent card covers** (`app/chat/sidebar/portal/agent-covers.ts`, used by `portal-agent-groups.tsx`). The app
   ships six public-domain paintings of Hermes (Mercury), cropped to the card's 5:1 strip (`assets/agent-cover-*.avif`,
   63 KB together), and hands each card its own as the `--agent-cover` variable with `data-agent-cover`. The default
@@ -87,7 +96,7 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   native controls to that height. The theme sets `--portal-title-band-height` to match. Hermes' own look sends no
   height and keeps 60px. Tests: `electron/window-chrome-bands.test.ts`, `store/theme-switches.test.tsx`.
 
-  The Altitude themes turn it on at 40px and split Hermes' single frame into separate cards: the rail, the chat list and
+  The Altitude theme turns it on at 36px and splits Hermes' single frame into separate cards: the rail, the chat list and
   the stage each sit in their own rounded card with an 8px gap. The gap is the seam between two cards, so the resize
   sash's hairline is hidden; its grab bar still shows on hover, held inside the cards' corners. The icon-only rail of
   the design is Hermes' own collapsed rail: drag the rail's edge inward to collapse it (Hermes remembers the choice).

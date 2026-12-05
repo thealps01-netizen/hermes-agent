@@ -1,7 +1,7 @@
 /* Altitude · Day (Day·Calm in the mockup). Depth from light and shadow on calm grey-blue surfaces;
    one dark ink accent (#141C2E) for the open agent and the send button; berry (#A33A5F) for
    "needs you", deep Cruising blue (#2F7DE1 → #1F5FBF for text) for live work. */
-:root[data-shell='portal'][data-custom-skin] {
+:root:not(.dark)[data-shell='portal'][data-custom-skin] {
   --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
   --alt-window-ground: #d3dce4;
   --alt-window:
