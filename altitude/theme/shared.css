@@ -433,13 +433,45 @@
   background: transparent;
 }
 
-/* Hermes draws a machine as one card: the group carries the fill and the open header takes only its
-   top corners. Altitude drops the group's fill (the agent cards are painted cards of their own, and a
-   card around them would nest cards), so the header stands alone and takes every corner; with only
-   the top two it read as a tab cut off at the bottom. */
-:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'][data-open='true'] > [data-slot='gateway-heading'] {
-  background: var(--alt-sheet-top);
-  border-radius: var(--portal-sidebar-machine-radius);
+/* The machine heading (dot, "This device", Connected, +) is a section label, as the comp heads its
+   agent list with a small muted capital label: no card, no sticky bar (Hermes pins it over the list
+   with its own fill, which read as a lighter block), the status in the quiet ink (the dot keeps the
+   tone), the new-agent + when the label is in reach. */
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'] > [data-slot='gateway-heading'] {
+  position: static;
+  background: none;
+  border-radius: 8px;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'] > [data-slot='gateway-heading']:hover {
+  background: var(--alt-hover);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-machine-row {
+  min-height: 32px;
+  gap: 8px;
+}
+
+:root[data-shell='portal'][data-custom-skin] :is(.portal-machine-name, .portal-machine-status) {
+  color: var(--ui-text-tertiary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-machine-status {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='gateway-heading'] > .portal-section-action {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='gateway-heading']:is(:hover, :focus-within) > .portal-section-action {
+  opacity: 1;
 }
 
 /* The stage of a chat or a page sits on its own deeper panel. */
@@ -956,7 +988,8 @@
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card] {
   position: relative;
   max-width: 100%;
-  padding: 6px 14px 6px 62px;
+  /* The goal's text starts where a main step's does: 36px gutter, 16px inset, 20px icon, 6px gap. */
+  padding: 6px 14px 6px 74px;
   border-radius: 16px;
   background: var(--alt-trace-bg) !important;
   box-shadow: inset 0 0 0 1px var(--alt-trace-line), var(--alt-trace-drop);
@@ -996,27 +1029,47 @@
 }
 
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card]::before {
+  /* The fork, as the comp draws it: the main lane leaves its last node straight down and bends over
+     to the subagent lane 16px right, arriving straight down into the node (an S, not a corner). */
   content: '';
   position: absolute;
-  inset-block: 0 calc(100% - 17px);
-  inset-inline-start: 25.2px;
-  inline-size: 16.8px;
-  border-block-end: 1.6px solid var(--alt-trace-2);
-  border-inline-start: 1.6px solid var(--alt-trace-2);
-  border-end-start-radius: 12px;
+  inset-block-start: -8px;
+  inset-inline-start: 25px;
+  inline-size: 18px;
+  block-size: 21px;
+  background: var(--alt-trace-2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 21'%3E%3Cpath d='M1 0v2c0 8 16 6 16 15v4' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 100% 100%;
   pointer-events: none;
 }
 
+/* The subagent's node: open, on the second lane, level with the goal. */
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card]::after {
   content: '';
   position: absolute;
-  inset-block-start: 13px;
-  inset-inline-start: 38px;
-  inline-size: 8px;
-  block-size: 8px;
+  inset-block-start: 13.8px;
+  inset-inline-start: 38.6px;
+  inline-size: 6.4px;
+  block-size: 6.4px;
   border: 1.6px solid var(--alt-trace-2);
   border-radius: 50%;
+  box-sizing: border-box;
   pointer-events: none;
+}
+
+/* Steps read at the comp's 13.5px: main steps in the main ink, the subagent's in the second ink
+   (Hermes draws both as faded scaffolding text). */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] {
+  --conversation-tool-font-size: 13.5px;
+  --conversation-scaffold-text: var(--ui-text-primary);
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-slot='tool-title'] > span {
+  font-size: 13.5px;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-delegate-card] {
+  --conversation-tool-font-size: 13.5px;
+  --conversation-scaffold-text: var(--ui-text-secondary);
 }
 
 /* Hermes' grey dot before the goal is the lane's node now. */
