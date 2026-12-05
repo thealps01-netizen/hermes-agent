@@ -28,6 +28,7 @@
   --alt-trace-line: rgba(27, 36, 51, 0.06);
   --alt-trace-drop: 0 8px 24px -16px rgba(30, 50, 80, 0.35);
   --alt-trace-lift: #ffffff;
+  --alt-trace-lift-shadow: var(--alt-card-shadow);
   --alt-menu: #f7f9fb;
   --alt-menu-shadow: inset 0 1px 0 #ffffff, 0 24px 48px -18px rgba(20, 35, 60, 0.45), 0 0 0 1px rgba(27, 36, 51, 0.07);
   --alt-menu-fill: #f7f9fb;
@@ -35,6 +36,9 @@
   --alt-menu-lift-shadow: 0 1px 2px rgba(30, 50, 80, 0.12), 0 0 0 1px rgba(27, 36, 51, 0.05);
   --alt-star: #b8741a;
   --alt-step-track: rgba(27, 36, 51, 0.18);
+  --alt-badge: #141c2e;
+  --alt-badge-shadow: 0 8px 18px -10px rgba(20, 28, 46, 0.55);
+  --alt-wing: #ffffff;
   --alt-selection: rgba(47, 125, 225, 0.22);
   --alt-scrollbar: #1b2433;
   --alt-switch-knob: #ffffff;

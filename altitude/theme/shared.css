@@ -60,6 +60,55 @@
 }
 
 /* ── Columns: rail, chats and stage are three separate cards ────────────────── */
+/* The logo, as the approved comp draws it: a 48px badge with 14px corners in the badge gradient, the
+   Hermes wing at 14×28 in the wing colours. The wing leans 15° while the rail is folded and swings to
+   -10° when it opens, on a small overshoot. The wordmark is set in the UI face at 15px semibold. */
+:root[data-shell='portal'][data-custom-skin] .portal-nav-header {
+  height: 48px;
+  margin-bottom: 10px;
+  padding-inline-start: 4px;
+  gap: calc(12px * var(--nav-p));
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-nav-wing-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--alt-badge);
+  box-shadow: var(--alt-badge-shadow);
+  transition: filter 140ms ease-out;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-nav-wing-badge:hover {
+  background: var(--alt-badge);
+  filter: brightness(1.12);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-nav-wing-glyph {
+  background: var(--alt-wing);
+  transform: translate(-50%, -50%) rotate(15deg) scale(0.179);
+  transition: transform 420ms cubic-bezier(0.2, 1.4, 0.3, 1);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='global-nav']:not([data-collapsed='true']) .portal-nav-wing-glyph {
+  transform: translate(-50%, -50%) rotate(-10deg) scale(0.179);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-nav-brand {
+  color: var(--ui-text-primary);
+  font-family: var(--dt-font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'][data-custom-skin] .portal-nav-wing-glyph {
+    transition: none;
+  }
+}
+
 /* The resize sash between two cards: Hermes draws a hairline down the seam, full height. With the
    cards apart the gap is the seam, and a straight line along a card's round edge ran past its corners
    at the top and bottom. The hairline goes; the grab bar still shows on hover, held inside the
@@ -692,26 +741,32 @@
 }
 
 /* ── Run trace ──────────────────────────────────────────────────────────────
-   A tool run is a card of steps (store/theme-switches.ts keeps a live run open): a line down the left
-   joins the steps, each step sits on a node, and the step that is running lifts off the card with a
-   larger node. A subagent (the delegation card) branches off onto a second, paler lane.
+   The approved comp's trace card, drawn on Hermes' tool group (store/theme-switches.ts keeps a live
+   run open): a header with the chevron first and a quiet step count, then one 34px row per step on a
+   44px lane. A line down the lane joins the steps, each step sits on a node, and the running step gets
+   a larger node and a faint fill under its line (no border, no shadow, no halo). An opened step's
+   command sits under the step's text as a quiet well, not as a second card. A subagent (the
+   delegation card) branches off onto a second, paler lane.
    `:not(#alt)` outranks Hermes' tool-group rules, which chain up to ten attribute selectors. */
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] {
   gap: 0;
-  padding: 6px 14px;
+  padding: 10px 14px 8px;
   border: 0;
   border-radius: 16px;
   /* Hermes keeps a closed tool block transparent with !important (styles.css, scaffolding); the
      trace card keeps its fill open or closed, so only !important can say so. */
   background: var(--alt-trace-bg) !important;
   box-shadow: inset 0 0 0 1px var(--alt-trace-line), var(--alt-trace-drop);
+  font-size: 13.5px;
 }
 
+/* Header: chevron, title, count. The lane shows the running state, so the header's spinner goes. */
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-btn {
-  min-height: 2.25rem;
-  padding: 0.375rem 0.5rem;
-  margin-inline: -0.5rem;
-  border-radius: 10px;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 8px;
+  margin-inline: -8px;
+  border-radius: 8px;
   background: transparent;
 }
 
@@ -719,25 +774,51 @@
   background: var(--alt-hover);
 }
 
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-icon {
+  display: none;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-chevron {
+  order: -1;
+  inline-size: 15px;
+  block-size: 15px;
+  color: var(--ui-text-tertiary);
+  /* Hermes turns it with Tailwind's rotate-180 (the rotate property): down when open, right when closed. */
+  rotate: -90deg;
+  transition: rotate 200ms ease-out;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group][data-tool-group-open] .tool-summary-chevron {
+  rotate: none;
+}
+
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-btn [data-drawer-summary] {
   color: var(--ui-text-primary);
   font-weight: 600;
 }
 
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-count {
+  margin-inline-start: auto;
+  color: var(--ui-text-tertiary);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-steps] {
   gap: 0;
-  padding: 2px 0;
+  padding: 4px 0 2px;
   border-top: 0;
 }
 
+/* A step: 36px lane gutter (the lift starts there), then the comp's 16px inset to a 20px icon. */
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] {
   position: relative;
   min-height: 34px;
-  padding: 9px 8px 9px 34px;
+  padding: 9px 0 9px 36px;
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--ui-text-secondary);
+  color: var(--ui-text-primary);
 }
 
 /* The lane: from the first node down to the last, through every step between. */
@@ -763,7 +844,7 @@
   display: none;
 }
 
-/* The node, level with the step's first line. */
+/* The node, level with the step's line: 6.4px for a finished step, 8px for the running one. */
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]::after {
   content: '';
   position: absolute;
@@ -776,47 +857,68 @@
   pointer-events: none;
 }
 
-/* The running step: a larger node with a soft halo, and the row lifts like a selected card. */
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner)::after {
   inset-block-start: 13px;
   inset-inline-start: 8px;
   inline-size: 8px;
   block-size: 8px;
-  box-shadow: 0 0 0 4px var(--alt-trace-halo);
 }
 
-/* Only the step's own line lifts: an opened step shows its command or output under that line, and
-   lifting the whole step would wrap that box in a second box. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div > [data-slot='disclosure-row'] {
-  position: relative;
-  isolation: isolate;
-}
-
-/* One left and right edge for a step's line and what it opens to. Hermes frames an opened step as a
-   small panel (a rule under the line, 15px side padding around the command box); in the trace that
-   left the rule, the lifted line and the command box on three different edges. The rule goes, the
-   line and the box share the step's width, and the text in both starts 8px in. */
+/* Hermes frames an opened step as a small panel (a rule and padding round the line); the trace keeps
+   the line where it was. */
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] > div:has(> [data-slot='disclosure-row']) {
+  padding: 0;
   border-bottom-width: 0;
-  padding-inline: 0;
 }
 
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] > div > [data-slot='disclosure-row'] {
-  padding-inline: 8px;
+  position: relative;
+  isolation: isolate;
+  padding-inline: 16px 10px;
 }
 
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='tool-entry-body'] {
-  padding-inline: 0;
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='tool-glyph'] {
+  inline-size: 20px;
+  margin-inline-end: 2px;
+  color: var(--ui-text-tertiary);
 }
 
+/* The step's own chevron shows when the step is in reach; the comp's rows carry none. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='disclosure-row-toggle'] .codicon-chevron-right {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='disclosure-row']:is(:hover, :focus-within) .codicon-chevron-right {
+  opacity: 1;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='activity-timer'] {
+  color: var(--ui-text-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The running step's fill: from the lane gutter to the card's right edge, 32px tall, flat. */
 :root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div > [data-slot='disclosure-row']::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -6px 0;
+  inset: -8px 0;
   border-radius: 10px;
   background: var(--alt-trace-lift);
-  box-shadow: var(--alt-card-shadow);
+  box-shadow: var(--alt-trace-lift-shadow);
+}
+
+/* An opened step's command or output: under the step's text (44px in from the fill), a quiet well. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='tool-entry-body'] {
+  padding: 10px 10px 2px 44px;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='tool-entry-body'] > div:has(> code) {
+  border: 0;
+  border-radius: 8px;
+  background: var(--alt-chip);
 }
 
 /* A failed step's node is the attention colour. */
