@@ -190,8 +190,13 @@
   background: transparent;
 }
 
+/* Hermes draws a machine as one card: the group carries the fill and the open header takes only its
+   top corners. Altitude drops the group's fill (the agent cards are painted cards of their own, and a
+   card around them would nest cards), so the header stands alone and takes every corner; with only
+   the top two it read as a tab cut off at the bottom. */
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'][data-open='true'] > [data-slot='gateway-heading'] {
   background: var(--alt-sheet-top);
+  border-radius: var(--portal-sidebar-machine-radius);
 }
 
 /* The stage of a chat or a page sits on its own deeper panel. */
@@ -586,16 +591,35 @@
   box-shadow: 0 0 0 4px var(--alt-trace-halo);
 }
 
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div {
+/* Only the step's own line lifts: an opened step shows its command or output under that line, and
+   lifting the whole step would wrap that box in a second box. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div > [data-slot='disclosure-row'] {
   position: relative;
   isolation: isolate;
 }
 
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div::before {
+/* One left and right edge for a step's line and what it opens to. Hermes frames an opened step as a
+   small panel (a rule under the line, 15px side padding around the command box); in the trace that
+   left the rule, the lifted line and the command box on three different edges. The rule goes, the
+   line and the box share the step's width, and the text in both starts 8px in. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] > div:has(> [data-slot='disclosure-row']) {
+  border-bottom-width: 0;
+  padding-inline: 0;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] > div > [data-slot='disclosure-row'] {
+  padding-inline: 8px;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='tool-entry-body'] {
+  padding-inline: 0;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div > [data-slot='disclosure-row']::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -6px -8px -6px -10px;
+  inset: -6px 0;
   border-radius: 10px;
   background: var(--alt-trace-lift);
   box-shadow: var(--alt-card-shadow);
