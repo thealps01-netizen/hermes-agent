@@ -52,10 +52,12 @@
   --dt-scrollbar-thumb: var(--alt-scrollbar);
   /* The title band (portal-title-band.tsx): where the chat lives, and the command search. */
   --portal-title-band: on;
-  /* A slim band: 34px (the least main allows), the window controls moved to match
-     (store/theme-switches.ts). */
-  --portal-title-band-native: 34;
-  --portal-title-band-height: max(34px, var(--window-native-top, 0px));
+  /* A slim band that is the whole strip above the cards: 36px, the window controls moved to match
+     (store/theme-switches.ts), and the cards start right under it (no workspace inset), so the
+     search and the window controls sit centred in all the sky there is. */
+  --portal-title-band-native: 36;
+  --portal-title-band-height: max(36px, var(--window-native-top, 0px));
+  --portal-workspace-inset-top: 0px;
   /* The floor under the cards holds the status bar: 28px, the bar's 18px centred in it. */
   --portal-status-bar-open-inset: 28px;
   --portal-status-bar-height: 18px;
@@ -173,6 +175,14 @@
   border-color: var(--alt-line);
   background-color: var(--alt-field);
   font-size: 12.5px;
+}
+
+/* Its shortcut keys sit inside the 24px field with room around them, not edge to edge. */
+:root[data-shell='portal'][data-custom-skin] .portal-title-band-search [data-slot='kbd'] {
+  block-size: 16px;
+  min-inline-size: 16px;
+  padding-inline: 4px;
+  font-size: 10px;
 }
 
 /* The status bar reads as the comp's status line: 11px mono text in the quiet ink, no chip fills; a
