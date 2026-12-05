@@ -1,12 +1,15 @@
 // Seed sandbox chats that show every sidebar state, using the mock server's triggers:
 //   plain message → a finished chat; E2E_TASK_PANEL_RESUME_TRIGGER → a 60 s working turn (runs `sleep 60`
-//   in the sandbox); E2E_BLOCKING_CLARIFY_TRIGGER → a turn waiting on the user (needs input).
+//   in the sandbox); E2E_BLOCKING_CLARIFY_TRIGGER → a turn waiting on the user (needs input);
+//   E2E_APPROVAL_COMMAND_TRIGGER → a turn waiting on a command approval (leave it unanswered: approving
+//   would run the mock's `rm -rf /tmp/hermes-e2e-approval-probe`).
 // SEED=quick only starts the two live turns again (they expire after a minute); SEED=<n> sends chat n only.
 const CHATS = [
   { agent: 'Hermes', text: 'Hermes için renk paleti' },
   { agent: 'emh', text: 'agent-station' },
   { agent: 'researcher', text: 'Omnigraph ile ikinci beyin E2E_BLOCKING_CLARIFY_TRIGGER', live: true },
-  { agent: 'Hermes', text: "Last Phalanx'ı kaliteli hale getir E2E_TASK_PANEL_RESUME_TRIGGER", live: true }
+  { agent: 'Hermes', text: "Last Phalanx'ı kaliteli hale getir E2E_TASK_PANEL_RESUME_TRIGGER", live: true },
+  { agent: 'Hermes', text: 'Geçici klasörü temizle E2E_APPROVAL_COMMAND_TRIGGER' }
 ]
 
 const composerText = page =>

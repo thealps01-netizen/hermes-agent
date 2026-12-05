@@ -11,7 +11,7 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 | `theme/shared.css` | Rules both looks share: surfaces, agent cards with their painted covers and the sunrise and sunset passes, state marks, tabs, composer, message bubbles. Reads only `--alt-*` variables and the app's `--agent-cover`. |
 | `theme/altitude.css`, `theme/altitude-day.css` | Each look's `--alt-*` variables. Night: violet window, navy panels, blue accent. Day: calm grey-blue surfaces, dark ink accent. |
 | `theme/build.mjs` | Builds `theme/dist/<name>.yaml` skins (colours + customCSS). With `--install <dir>` it also copies them into a Hermes home's `skins/` folder. Fails when customCSS passes Hermes' 32 768-character limit, which Hermes would otherwise cut silently. |
-| `sandbox.ts` | Starts the repository's mock model server and this checkout's desktop app in isolation: own `HERMES_HOME`, Electron user data and backend, API keys stripped, no `hermes://` registration, a CDP port for probes. |
+| `sandbox.ts` | Starts the repository's mock model server and this checkout's desktop app in isolation: own `HERMES_HOME`, Electron user data and backend, API keys stripped, no `hermes://` registration, a CDP port for probes. Command approvals stay on (`approvals.mode: manual`), unlike the e2e config it reuses, so the mock's scripted `rm -rf` waits for a click. |
 | `restart.sh` | Stops only processes whose command line names this checkout, then relaunches the sandbox. |
 | `look.sh` | Sets the sandbox's `display.skin` (never the owner's config) and restarts it. |
 | `probe.mjs`, `steps/*.mjs` | Attach to the sandbox over CDP and run one step: screenshots, DOM outlines, seeding chats, motion frames, contrast samples. |
@@ -34,7 +34,11 @@ through `.git/info/exclude`.
 
 These need a code change in `apps/desktop`, not CSS:
 
-- The approval stack's motion and one run-trace card per turn. Each adds or moves elements.
+- One run-trace card per turn. Hermes draws each tool step as its own hairline summary row (Figma 2750:10217, which
+  replaced boxed tool calls), so one card per turn would undo that design rather than restyle it. Not built.
+
+The approval deck needs no code: Hermes' `CardStack` already promotes the next card from behind, lifts the answered
+one away and takes swipes, with reduced motion honoured. The theme only paints its surface (`tool-approval-stack`).
 
 ## Code changes on this branch
 

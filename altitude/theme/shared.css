@@ -266,6 +266,23 @@
 }
 
 /* ── Composer and messages ──────────────────────────────────────────────────── */
+/* Approval deck (Hermes' CardStack): the composer's card surface, with the waiting-on-you pink as a thin
+   light along the top edge. Hermes' own deck motion (promote, depart, swipe) is kept as it is. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='tool-approval-stack'] :is([data-slot='card-stack-surface'], [data-slot='card-stack-edge']) {
+  border-color: var(--alt-card-rule);
+  border-radius: 14px;
+  background: var(--alt-composer);
+  box-shadow: var(--alt-composer-shadow);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='tool-approval-stack'] [data-slot='card-stack-surface'] {
+  background:
+    linear-gradient(180deg, var(--alt-attn-halo), transparent 46px),
+    var(--alt-composer);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--alt-attn) 55%, transparent),
+    var(--alt-composer-shadow);
+}
 /* Effort ladder: lit rungs climb from the low colour to the high one (sunrise → cruising). */
 :root[data-shell='portal'][data-custom-skin] .portal-effort-ladder > span[data-on] {
   background-color: color-mix(

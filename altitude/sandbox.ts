@@ -62,7 +62,9 @@ async function main(): Promise<void> {
   fs.mkdirSync(userDataDir, { recursive: true })
 
   const mock = await startMockServer()
-  writeMockProviderConfig(hermesHome, mock.url)
+  // The e2e config turns command approvals off; the sandbox keeps them on, so a scripted dangerous
+  // command (the mock's approval trigger) waits for a click instead of running on this machine.
+  writeMockProviderConfig(hermesHome, mock.url, undefined, 'approvals:\n  mode: manual\n')
   writeEnvFile(hermesHome, 'e2e-mock-key', mock.url)
 
   const env = {
