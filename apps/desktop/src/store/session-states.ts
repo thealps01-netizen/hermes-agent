@@ -1252,6 +1252,9 @@ export interface SessionTile {
   ownerRoute?: SessionOwnerRoute
   /** Stable title for hidden relationship chats absent from the Sessions list. */
   workspaceTabTitle?: string
+  /** Spectates a subagent run driven by its parent's turn, as a watch window does: the resume is
+   *  lazy (no agent of its own, so the live mirror keeps flowing) and the tab has no composer. */
+  watch?: boolean
 }
 
 export interface SessionTileWorkspaceScope {
@@ -1467,6 +1470,10 @@ if (!isSecondaryWindow() && !isBrowserWindow()) {
 export function patchSessionTile(storedSessionId: string, patch: Partial<SessionTile>) {
   saveTiles($sessionTiles.get().map(t => (t.storedSessionId === storedSessionId ? { ...t, ...patch } : t)))
 }
+
+/** Is this chat open as a watch tab (a spectator of a subagent run, SessionTile.watch)? */
+export const isWatchTile = (storedSessionId: null | string | undefined, tiles = $sessionTiles.get()): boolean =>
+  Boolean(storedSessionId) && tiles.some(tile => tile.storedSessionId === storedSessionId && tile.watch === true)
 
 function tileBelongsToMain(tile: SessionTile, selectedStoredSessionId: string, tileProfile = profileKey()): boolean {
   if (tileWorkspaceMode(tile) === 'bots') {

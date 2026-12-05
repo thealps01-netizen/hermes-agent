@@ -639,6 +639,10 @@ async def get_session_detail(session_id: str, profile: Optional[str] = None):
         if record is None:
             raise HTTPException(status_code=404, detail=_NOT_FOUND)
         session = record.as_session_row()
+        # Exact-id reads resolve delegate children too (a watch tab opens one), while list endpoints
+        # omit them. Stamp the provenance bit, as the gateway's own detail route does
+        # (gateway/platforms/api_server.py), so the client never lists such a row as a chat.
+        session["is_internal_child"] = record.model_config.get("_delegate_from") is not None
         # Always stamp the owner: unowned default-profile rows made multi-profile
         # clients resolve them to whichever gateway happened to be active.
         session["profile"] = _serving_profile(profile)

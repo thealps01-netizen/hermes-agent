@@ -2,6 +2,7 @@ import { ActionBarPrimitive, BranchPickerPrimitive, MessagePrimitive, useAuiStat
 import { useStore } from '@nanostores/react'
 import { type FC, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
+import { useWatchSurface } from '@/app/chat/chat-surface-state'
 import { $widthClass } from '@/app/redesign/breakpoints'
 import { DirectiveContent } from '@/components/assistant-ui/directive-text'
 import { isAttachmentRef } from '@/components/assistant-ui/reference-kinds'
@@ -33,7 +34,7 @@ import { $gateway } from '@/store/gateway'
 import { togglePromptPinned, usePromptPinActive } from '@/store/prompt-pin'
 import { usePortalShell } from '@/store/shell-variant'
 import { notifyThreadEditOpen } from '@/store/thread-scroll'
-import { isSecondaryWindow, isWatchWindow } from '@/store/windows'
+import { isSecondaryWindow } from '@/store/windows'
 
 /** True when the user has a live text highlight (drag-select / triple-click). */
 export function hasTextSelection(): boolean {
@@ -619,7 +620,7 @@ export const UserMessage: FC<{
   // Watch windows spectate a subagent run driven elsewhere — prompts can't be
   // edited, restored, or stopped from here. The bubble stays a button that
   // toggles the 2-line clamp so long prompts are still fully readable.
-  const readOnly = isWatchWindow()
+  const readOnly = useWatchSurface()
   const { bodyClamped, clampActive, clampInnerRef, expanded, setExpanded } = useUserBubbleClamp(readOnly, touch)
   useClampLineDirection(clampInnerRef)
   const pinnable = usePromptPinOffered()

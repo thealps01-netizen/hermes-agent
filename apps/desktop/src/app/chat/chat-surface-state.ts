@@ -1,9 +1,22 @@
+import { useStore } from '@nanostores/react'
 import { useRef } from 'react'
 
+import { useStoreSelector } from '@/lib/use-session-slice'
+import { $sessionTiles, isWatchTile } from '@/store/session-states'
 import { isWatchWindow } from '@/store/windows'
 
 import type { DragKind } from './hooks/use-file-drop-zone'
+import { useSessionView } from './session-view'
 import { composerStaysMounted } from './thread-loading'
+
+/** Does this surface spectate a run driven elsewhere: a watch window, or a watch tab (a subagent's
+ *  chat opened from the sidebar)? Such a surface has no composer and a read-only transcript. */
+export function useWatchSurface(): boolean {
+  const storedId = useStore(useSessionView().$storedId)
+  const watchTab = useStoreSelector($sessionTiles, tiles => isWatchTile(storedId, tiles))
+
+  return isWatchWindow() || watchTab
+}
 
 interface ShowChatBarOptions {
   loadingSession: boolean
@@ -26,6 +39,7 @@ export function useShowChatBar({
   routedSessionView
 }: ShowChatBarOptions): boolean {
   const settledRoutedSessionRef = useRef<null | string>(null)
+  const watching = useWatchSurface()
 
   if (!loadingSession && routedSessionView) {
     settledRoutedSessionRef.current = routedSessionId
@@ -34,7 +48,7 @@ export function useShowChatBar({
   }
 
   return composerStaysMounted({
-    hideComposer: resumeExhausted || isWatchWindow(),
+    hideComposer: resumeExhausted || watching,
     loadingSession,
     routedSessionId,
     settledRoutedSessionId: settledRoutedSessionRef.current

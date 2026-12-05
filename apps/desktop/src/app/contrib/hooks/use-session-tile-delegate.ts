@@ -38,6 +38,7 @@ import {
 } from '@/store/session-request-router'
 import {
   $sessionTiles,
+  isWatchTile,
   publishSessionState,
   sessionTileOwnerRoute,
   setSessionTileDelegate
@@ -435,7 +436,11 @@ export function useSessionTileDelegate({
         const cached = existing ? sessionStateByRuntimeIdRef.current.get(existing) : undefined
         const resumeRequestBaselineMessages = cached?.messages ?? []
         const refreshTranscript = options?.refreshTranscript === true
-        const authoritativeSnapshot = options?.authoritativeSnapshot === true
+        // A watch tab takes its transcript from the resume itself, as Hermes' watch window does: the
+        // lazy resume answers with the child's history and whether it still runs, so its running
+        // tool reads as running. A REST snapshot of a child mid-tool shows that call as unanswered.
+        const watching = isWatchTile(storedSessionId)
+        const authoritativeSnapshot = options?.authoritativeSnapshot === true || watching
 
         // Warm path: reuse a live binding — but only when it still carries a
         // transcript (or is mid-turn, where messages legitimately stream in).
@@ -514,6 +519,9 @@ export function useSessionTileDelegate({
                   session_id: storedSessionId,
                   cols: 96,
                   omit_messages: !authoritativeSnapshot,
+                  // A watch tab spectates a subagent its parent's turn drives: no agent of its own,
+                  // or the child's live mirror stops and a send would race the running child.
+                  ...(watching ? { lazy: true } : {}),
                   ...(owner ? { profile: typeof owner === 'string' ? owner : owner.profile } : {})
                 }),
               { requiresMessages: authoritativeSnapshot, scope: owner }

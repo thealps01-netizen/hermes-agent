@@ -1995,3 +1995,190 @@ button.portal-section-title:hover {
   color: var(--portal-text-tertiary);
   font-size: var(--portal-type-meta-size);
 }
+
+/* ── A chat's subagents, under its row like sub-chats (session-subagent-list.tsx) ──────────────
+   A lane runs down from under the chat's mark and bends into each subagent's node. Each line draws
+   its own piece inside its own box: a straight trunk (a background, so pieces meet without a seam)
+   and a bend (::before) into its node. The last line's trunk stops where its bend begins, so the
+   lane ends at the last node and never runs past the group. */
+.portal-session-item[data-subagents] {
+  flex-wrap: wrap;
+}
+
+.portal-sidebar .portal-session-item[data-subagents] > .portal-row-action {
+  top: calc(var(--portal-sidebar-pin-row) / 2);
+}
+
+[data-slot='session-subagents'] {
+  /* Under the centre of the chat row's mark (.portal-row-mark: the row's padding, then the dot). */
+  --sub-lane: calc(var(--portal-sidebar-bleed) + var(--portal-sidebar-dot) / 2);
+  --sub-indent: calc(var(--sub-lane) + 1rem);
+  --sub-line: var(--portal-subagent-line, color-mix(in srgb, currentColor 30%, transparent));
+  --sub-line-w: 1.5px;
+  --sub-bend: 0.5rem;
+  --sub-trunk: linear-gradient(var(--sub-line), var(--sub-line));
+  position: relative;
+  min-width: 0;
+  flex: 1 0 100%;
+  padding-block-end: 0.25rem;
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+[data-slot='session-subagents-toggle'] {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 1.5rem;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: calc(var(--sub-indent) - 0.125rem) 0.5rem;
+  color: var(--ui-text-tertiary);
+  cursor: pointer;
+}
+
+[data-slot='session-subagents-toggle']:hover {
+  color: var(--ui-text-secondary);
+}
+
+[data-slot='session-subagents-chevron'] {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  transition: rotate 200ms ease-out;
+}
+
+[data-slot='session-subagents']:not([data-open]) [data-slot='session-subagents-chevron'] {
+  rotate: -90deg;
+}
+
+/* Trunks: through the open toggle and every subagent but the last at full height; into the closed
+   toggle and the last subagent only down to where the bend takes over. */
+[data-slot='session-subagents-toggle'],
+[data-slot='session-subagent'] {
+  background: var(--sub-trunk) no-repeat calc(var(--sub-lane) - var(--sub-line-w) / 2) 0 / var(--sub-line-w) 100%;
+}
+
+[data-slot='session-subagents']:not([data-open]) [data-slot='session-subagents-toggle'],
+[data-slot='session-subagent']:last-child {
+  background-size: var(--sub-line-w) calc(50% - var(--sub-bend));
+}
+
+/* Bends: a quarter turn from the trunk into the node (or the closed toggle's chevron). */
+[data-slot='session-subagents']:not([data-open]) [data-slot='session-subagents-toggle']::before,
+[data-slot='session-subagent']::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - var(--sub-bend));
+  inset-inline-start: calc(var(--sub-lane) - var(--sub-line-w) / 2);
+  width: calc(var(--sub-indent) - var(--sub-lane) - 0.125rem);
+  height: calc(var(--sub-bend) + var(--sub-line-w) / 2);
+  border-block-end: var(--sub-line-w) solid var(--sub-line);
+  border-inline-start: var(--sub-line-w) solid var(--sub-line);
+  border-end-start-radius: var(--sub-bend);
+  pointer-events: none;
+}
+
+[data-slot='session-subagents-list'] {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-slot='session-subagent'] {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 1.75rem;
+}
+
+[data-slot='session-subagent-open'] {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: calc(var(--sub-indent) - 0.4375rem) 0.25rem;
+  padding-inline: 0.4375rem 0.375rem;
+  border-radius: 0.5rem;
+  text-align: start;
+}
+
+[data-slot='session-subagent-open']:not(:disabled) {
+  cursor: pointer;
+}
+
+[data-slot='session-subagent-open']:not(:disabled):hover {
+  background: var(--portal-sidebar-row-hover, color-mix(in srgb, currentColor 7%, transparent));
+  color: var(--ui-text-primary);
+}
+
+[data-slot='session-subagent-node'] {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sub-line);
+}
+
+[data-slot='session-subagent'][data-status='live'] [data-slot='session-subagent-node'] {
+  border: 1.5px solid var(--portal-subagent-live, var(--portal-text-brand));
+  background: none;
+  animation: portal-subagent-breathe 1.6s ease-in-out infinite;
+}
+
+[data-slot='session-subagent'][data-status='failed'] [data-slot='session-subagent-node'] {
+  background: var(--portal-subagent-failed, var(--portal-sidebar-amber));
+}
+
+[data-slot='session-subagent-goal'] {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot='session-subagent'][data-status='live'] [data-slot='session-subagent-goal'] {
+  color: var(--ui-text-primary);
+}
+
+[data-slot='session-subagent-tool'] {
+  max-width: 5.5rem;
+  flex: none;
+  overflow: hidden;
+  color: var(--ui-text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot='session-subagent-time'] {
+  flex: none;
+  color: var(--ui-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot='session-subagent'][data-status='live'] [data-slot='session-subagent-time'] {
+  padding-inline: 0.3125rem;
+  border-radius: 0.3125rem;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  color: var(--ui-text-secondary);
+}
+
+[data-slot='session-subagent'][data-status='failed'] [data-slot='session-subagent-time'] {
+  color: var(--portal-subagent-failed, var(--portal-sidebar-amber));
+}
+
+@keyframes portal-subagent-breathe {
+  50% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--portal-subagent-live, var(--portal-text-brand)) 18%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='session-subagent-node'],
+  [data-slot='session-subagents-chevron'] {
+    animation: none;
+    transition: none;
+  }
+}

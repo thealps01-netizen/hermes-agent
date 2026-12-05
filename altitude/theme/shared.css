@@ -1234,6 +1234,16 @@
   100% { scale: 1; }
 }
 
+/* ── Subagents under their chat (session-subagent-list.tsx): the comp's run-state colours. */
+:root[data-custom-skin] [data-slot='session-subagents'] {
+  --portal-subagent-live: var(--alt-live);
+  --portal-subagent-failed: var(--alt-attn);
+}
+
+:root[data-custom-skin] [data-status='done'] > * > [data-slot='session-subagent-node'] {
+  background: color-mix(in srgb, var(--alt-live) 55%, transparent);
+}
+
 /* ── Opening: the mark through reeded glass (gateway-connecting-overlay.tsx) ──────
    Above CONNECTING, the app mark (badge and upright wing) is cut into 12 vertical slices, each off
    its place and swaying slowly, with a glass ridge down each slice. The slices settle closer as the

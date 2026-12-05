@@ -5,7 +5,7 @@ import { Fragment, type KeyboardEvent, useCallback, useEffect, useRef, useState 
 
 import { $apiRequestScope } from '@/api/client'
 import { sessionDotLabel } from '@/app/chat/session-status-dot'
-import { openSession } from '@/app/open-session'
+import { openSession, openSubagentTab } from '@/app/open-session'
 import { useStableNavigate } from '@/app/stable-navigate'
 import { formatMessageTimestamp } from '@/components/assistant-ui/thread/timestamp'
 import { queryVisible } from '@/components/pane-shell/pane-visibility'
@@ -30,6 +30,7 @@ import { $focusedSessionIsTile } from '@/store/session-focus'
 import { canOpenSessionOwner } from '@/store/session-owner-open'
 import { sessionOwnerRouteFromRow } from '@/store/session-request-router'
 import { $sessionTiles, runtimeSessionOwner } from '@/store/session-states'
+import { $sessionSubagentRowsById, type SessionSubagentRow } from '@/store/session-subagent-rows'
 import { $sessionSubagentSummaryById } from '@/store/session-subagent-summary'
 
 import { PIN_DROP_SELECTOR, startSessionDrag, UNPIN_DROP_SELECTOR } from '../session-drag'
@@ -56,6 +57,7 @@ import { PortalTypeLabel } from './portal/portal-type-label'
 import { type OutsideDrop, ReorderableList, shellOwnsPress, useSortableBindings } from './reorderable-list'
 import { SessionActionsMenu, SessionContextMenu } from './session-actions-menu'
 import { SessionRowSlot } from './session-row-slots'
+import { SessionSubagentList } from './session-subagent-list'
 import { sessionRowKey } from './simplified-session-identity'
 
 /** An agent card's cap: its most recent chats, stepped "Show more" (+10) and paired "Show less". */
@@ -349,6 +351,8 @@ function SessionRow({ row, selected, surface, now, sortable, onMove, ...props }:
   const title = sessionTitle(row)
   const dotState = useStoreSelector($sessionDotStateById, states => states[row.id] ?? 'idle')
   const activeSubagents = useStoreSelector($sessionSubagentSummaryById, map => map[row.id]?.activeCount ?? 0)
+  // Search results stay one line each; everywhere else a chat lists its subagents under it.
+  const subagentRows = useStoreSelector($sessionSubagentRowsById, map => (surface === 'search' ? undefined : map[row.id]))
   const mode = useStore($interfaceMode)
   const popoverOpenHere = useStoreSelector($subagentPopoverTarget, target => target?.sessionId === row.id)
   const { onTransitionStart, revealing, titleRef, titleStyle } = useTitleRevealMask()
@@ -542,16 +546,25 @@ function SessionRow({ row, selected, surface, now, sortable, onMove, ...props }:
     </div>
   )
 
+  const openSubagent = (subagent: SessionSubagentRow) => {
+    if (subagent.sessionId) {
+      openSubagentTab(subagent.sessionId, navigate, subagent.goal, sessionOwnerRouteFromRow(row))
+    }
+  }
+
   const item = (
     <div
       className="portal-session-item"
       data-actions={ambiguous ? undefined : ''}
       data-dragging={sortable?.dragging || undefined}
       data-session-key={sessionRowKey(row)}
+      data-subagents={subagentRows?.length ? '' : undefined}
       ref={sortable?.ref}
       style={sortable?.style}
     >
       {button}
+      {/* Inside the item so a dragged row carries its subagents with it. */}
+      {subagentRows?.length ? <SessionSubagentList onOpen={openSubagent} rows={subagentRows} /> : null}
       {!ambiguous && (
         <Tooltip>
           <SessionActionsMenu {...actions}>

@@ -25,6 +25,7 @@ import {
   focusOpenSession,
   frontMainIfSelected,
   openSessionTile,
+  patchSessionTile,
   reuseBlankDraftTile,
   setSessionTileWorkspaceScope
 } from '@/store/session-states'
@@ -237,4 +238,24 @@ export function openSession(
   if (!focused) {
     frontMainIfSelected(storedSessionId)
   }
+}
+
+/**
+ * Open a subagent's own chat as a watch tab beside the current chat: a spectator, as Hermes' watch
+ * window is (SessionTile.watch: lazy resume, no composer), named for the subagent's task since the
+ * chat is not in the Sessions list. `ownerRoute` is the parent chat's, which owns the child.
+ */
+export function openSubagentTab(
+  childSessionId: string,
+  navigate: OpenSessionNavigate,
+  title: string,
+  ownerRoute?: SessionProfileRoute
+): void {
+  if (!childSessionId) {
+    return
+  }
+
+  openSession(childSessionId, navigate, 'tab', { ownerRoute, workspaceMode: 'sessions' })
+  // Synchronous with the tile's creation, so its first resume (an effect) is already lazy.
+  patchSessionTile(childSessionId, { watch: true, workspaceTabTitle: title })
 }

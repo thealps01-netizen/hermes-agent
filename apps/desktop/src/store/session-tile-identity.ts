@@ -99,6 +99,10 @@ export function mergeSessionTile(previous: SessionTile, next: SessionTile, store
     merged.workspaceTabTitle = next.workspaceTabTitle
   }
 
+  if (next.watch !== undefined) {
+    merged.watch = next.watch
+  }
+
   return merged
 }
 
@@ -113,6 +117,7 @@ export type StoredTile = Pick<
   | 'ownerProfile'
   | 'ownerRoute'
   | 'storedSessionId'
+  | 'watch'
   | 'workspaceMode'
   | 'workspaceOwnerKey'
   | 'workspaceTabTitle'
@@ -125,6 +130,7 @@ export const toStoredTile = (t: SessionTile): StoredTile => ({
   ...(t.ownerProfile ? { ownerProfile: t.ownerProfile } : {}),
   ...(t.ownerRoute ? { ownerRoute: t.ownerRoute } : {}),
   storedSessionId: t.storedSessionId,
+  ...(t.watch ? { watch: true } : {}),
   ...(t.workspaceMode ? { workspaceMode: t.workspaceMode } : {}),
   ...(t.workspaceOwnerKey ? { workspaceOwnerKey: t.workspaceOwnerKey } : {}),
   ...(t.workspaceTabTitle ? { workspaceTabTitle: t.workspaceTabTitle } : {})
@@ -165,6 +171,7 @@ export function parseTileList(value: unknown): StoredTile[] {
                   }
                 : undefined,
             storedSessionId: raw.storedSessionId,
+            ...(raw.watch === true ? { watch: true } : {}),
             workspaceMode: raw.workspaceMode === 'bots' ? 'bots' : 'sessions',
             workspaceOwnerKey:
               raw.workspaceMode === 'bots' && typeof raw.workspaceOwnerKey === 'string'
