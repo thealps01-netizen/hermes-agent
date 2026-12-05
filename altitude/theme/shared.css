@@ -52,11 +52,26 @@
   --dt-scrollbar-thumb: var(--alt-scrollbar);
   /* The title band (portal-title-band.tsx): where the chat lives, and the command search. */
   --portal-title-band: on;
+  /* A slim band: 40px, the window controls moved to match (store/theme-switches.ts). */
+  --portal-title-band-native: 40;
+  --portal-title-band-height: max(40px, var(--window-native-top, 0px));
   /* The run trace (store/theme-switches.ts): a working turn's steps stay open as a list. */
   --portal-run-trace: on;
 }
 
 /* ── Columns: rail, chats and stage are three separate cards ────────────────── */
+/* The resize sash between two cards: Hermes draws a hairline down the seam, full height. With the
+   cards apart the gap is the seam, and a straight line along a card's round edge ran past its corners
+   at the top and bottom. The hairline goes; the grab bar still shows on hover, held inside the
+   corners and rounded. */
+:root[data-shell='portal'][data-custom-skin] [role='separator'][data-sash-overlap] > span:first-child {
+  display: none;
+}
+
+:root[data-shell='portal'][data-custom-skin] [role='separator'][data-sash-overlap] > span:last-child {
+  inset-block: var(--portal-radius-panel);
+  border-radius: 999px;
+}
 /* Hermes draws one frame around the chat list and the stage; Altitude lifts each column into its own
    rounded card on the sky, with the rail as a narrow card of its own. */
 :root[data-shell='portal'][data-custom-skin] [data-slot='layout-tree'] {
@@ -98,10 +113,12 @@
   pointer-events: none;
 }
 
-/* The command search in the title band is a field on the sky. */
+/* The command search in the title band is a field on the sky, sized to the slim band. */
 :root[data-shell='portal'][data-custom-skin] .portal-title-band-search {
+  block-size: 1.75rem;
   border-color: var(--alt-line);
   background-color: var(--alt-field);
+  font-size: 0.8125rem;
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-title-band-search:hover {

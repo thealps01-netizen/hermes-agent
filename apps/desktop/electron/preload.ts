@@ -419,6 +419,7 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
     return () => ipcRenderer.removeListener('hermes:stream-work-ready', listener)
   },
   setTitleBarTheme: payload => ipcRenderer.send('hermes:titlebar-theme', payload),
+  setTitleBarBand: payload => ipcRenderer.send('hermes:titlebar-band', payload),
   setNativeTheme: mode => ipcRenderer.send('hermes:native-theme', mode),
   setTranslucency: payload => ipcRenderer.send('hermes:translucency', payload),
   setKeepAwake: mode => ipcRenderer.send('hermes:keep-awake', mode),

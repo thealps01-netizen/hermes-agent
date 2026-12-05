@@ -430,6 +430,8 @@ declare global {
       scheduleStreamWorkWake?: (token: string, delayMs: number | null) => void
       onStreamWorkWake?: (callback: (token: string) => void) => () => void
       setTitleBarTheme?: (payload: HermesTitleBarTheme) => void
+      /** Ask for the title band's height in px (null: the shell's own); see portal-title-band.tsx. */
+      setTitleBarBand?: (payload: { height: null | number }) => void
       setNativeTheme?: (mode: 'dark' | 'light' | 'system') => void
       /** Main-process fact: this OS can back glass with a native material. */
       glassSupported?: boolean

@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/react'
+import { useEffect } from 'react'
 
 import { KbdCombo } from '@/components/ui/kbd'
 import { useI18n } from '@/i18n'
@@ -9,6 +10,7 @@ import { $bindings, bindingsFor } from '@/store/keybinds'
 import { $profiles, profileLabel } from '@/store/profile'
 import { $sessions, knownSessionOwner, sessionMatchesStoredId } from '@/store/session'
 import { $focusedStoredSessionId } from '@/store/session-focus'
+import { $themeTitleBandHeight } from '@/store/theme-switches'
 
 /** Last path segment of a folder path, for either separator. */
 function folderName(path: null | string | undefined): string {
@@ -49,6 +51,13 @@ export function titleBandTrail(
  * `[data-slot='portal-title-band']` (the Altitude themes do). The band drags the window.
  */
 export function PortalTitleBand() {
+  const bandHeight = useStore($themeTitleBandHeight)
+
+  // The native window controls sit in the band, so their height follows the theme's band height.
+  useEffect(() => {
+    window.hermesDesktop?.setTitleBarBand?.({ height: bandHeight })
+  }, [bandHeight])
+
   const { t } = useI18n()
   const sessions = useStore($sessions)
   const profiles = useStore($profiles)

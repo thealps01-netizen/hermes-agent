@@ -52,3 +52,33 @@ test('only macOS seats traffic lights', () => {
   bands.track(win, 'chat')
   assert.deepEqual(win.positions, [])
 })
+
+test('a theme can slim the redesign band; the Browser and the classic shell keep theirs', () => {
+  const relaid: unknown[] = []
+  const bands = createWindowChromeBands({ isMac: true, portal: true, relayout: win => relaid.push(win) })
+  const chat = fakeWindow()
+  const browser = fakeWindow()
+
+  bands.track(chat, 'chat')
+  bands.track(browser, 'browser')
+
+  assert.equal(bands.setBandHeight(40), true)
+  assert.equal(bands.titlebarHeightFor('chat'), 40)
+  assert.equal(bands.titlebarHeightFor('browser'), CLASSIC_TITLEBAR_HEIGHT)
+  assert.deepEqual(chat.positions.at(-1), windowButtonPosition(40))
+  assert.deepEqual(relaid, [chat])
+
+  // The same height again, or one outside the classic..redesign range, changes nothing.
+  assert.equal(bands.setBandHeight(40), false)
+  assert.equal(bands.setBandHeight(12), false)
+  assert.equal(bands.setBandHeight(90), false)
+  assert.equal(bands.setBandHeight(40.5), false)
+  assert.equal(bands.titlebarHeightFor('chat'), 40)
+
+  bands.applyPreferences({ [SHELL_CHOICE_KEY]: 'false' })
+  assert.equal(bands.titlebarHeightFor('chat'), CLASSIC_TITLEBAR_HEIGHT)
+
+  bands.applyPreferences({ [SHELL_CHOICE_KEY]: 'true' })
+  assert.equal(bands.setBandHeight(null), true)
+  assert.equal(bands.titlebarHeightFor('chat'), PORTAL_TITLEBAR_HEIGHT)
+})

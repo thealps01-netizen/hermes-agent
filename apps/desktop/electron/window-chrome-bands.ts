@@ -9,6 +9,8 @@
 // the window to its band live, so nothing is copied ahead of window creation.
 
 import {
+  CLASSIC_TITLEBAR_HEIGHT,
+  PORTAL_TITLEBAR_HEIGHT,
   portalShellPreferred,
   windowButtonPosition,
   type WindowChromeKind,
@@ -37,7 +39,13 @@ export function createWindowChromeBands<W extends BandWindow>({ isMac, portal, r
   const bandWindows = new Set<W>()
   const classicChromeWindows = new WeakSet<object>()
 
-  const titlebarHeightFor = (kind: WindowChromeKind) => windowTitlebarHeight({ kind, portal: portalShell })
+  // A theme that draws its own title band can ask for a slimmer one (setBandHeight); it only ever
+  // applies to the redesign's chat windows, between the classic and the redesign heights.
+  let bandHeight: null | number = null
+
+  const titlebarHeightFor = (kind: WindowChromeKind) =>
+    portalShell && kind === 'chat' && bandHeight !== null ? bandHeight : windowTitlebarHeight({ kind, portal: portalShell })
+
   const kindOf = (win?: null | object): WindowChromeKind => (win && classicChromeWindows.has(win) ? 'browser' : 'chat')
   const buttonPositionFor = (kind: WindowChromeKind) => windowButtonPosition(titlebarHeightFor(kind))
 
@@ -60,6 +68,31 @@ export function createWindowChromeBands<W extends BandWindow>({ isMac, portal, r
       bandWindows.add(win)
       win.once('closed', () => bandWindows.delete(win))
       placeButtons(win)
+    },
+    /** The renderer's theme asks for a band height (null: the shell's own). Out-of-range or
+     *  non-integer heights are ignored. Moves every chat window when the height changes. */
+    setBandHeight(height: null | number) {
+      const next =
+        height === null
+          ? null
+          : Number.isInteger(height) && height >= CLASSIC_TITLEBAR_HEIGHT && height <= PORTAL_TITLEBAR_HEIGHT
+            ? height
+            : bandHeight
+
+      if (next === bandHeight) {
+        return false
+      }
+
+      bandHeight = next
+
+      for (const win of bandWindows) {
+        if (kindOf(win) === 'chat') {
+          placeButtons(win)
+          relayout(win)
+        }
+      }
+
+      return true
     },
     /** The shared UI preferences changed: move every open window to its new band. */
     applyPreferences(values: Readonly<Record<string, string>> | null | undefined) {

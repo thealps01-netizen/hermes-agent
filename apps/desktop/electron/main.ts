@@ -15933,6 +15933,14 @@ ipcMain.on('hermes:titlebar-theme', (_event, payload) => {
   }
 })
 
+// A theme that draws its own title band asks for its height (null: the shell's own). The bands
+// module validates the range and moves every chat window's native controls to match.
+ipcMain.on('hermes:titlebar-band', (_event, payload) => {
+  const height = payload && typeof payload.height === 'number' ? payload.height : null
+
+  windowChrome.setBandHeight(height)
+})
+
 // Pin the native appearance to the app theme (see NATIVE_THEME_CONFIG_PATH).
 ipcMain.on('hermes:native-theme', (_event, mode) => {
   if (!THEME_SOURCES.has(mode)) {

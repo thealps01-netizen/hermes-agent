@@ -27,3 +27,34 @@ onMount($themeRunTrace, () => {
 
   return onThemeRepaint(read)
 })
+
+/** A theme number: a custom property a skin's customCSS sets on `:root` to a plain integer (px).
+ *  Reads null outside a browser, when unset, or for anything that is not a whole number. */
+export function readThemeNumber(name: string, root: Element | null = globalThis.document?.documentElement ?? null): null | number {
+  if (!root) {
+    return null
+  }
+
+  const raw = getComputedStyle(root).getPropertyValue(name).trim()
+  const value = Number(raw)
+
+  return raw !== '' && Number.isInteger(value) ? value : null
+}
+
+/**
+ * `--portal-title-band-native: <px>` — with the title band on (`--portal-title-band: on`), the band
+ * height the theme wants; main moves the native window controls to match (window-chrome-bands.ts).
+ * Null while the band is off or the theme names no height, which keeps the shell's own band.
+ */
+export const $themeTitleBandHeight = atom<null | number>(null)
+
+onMount($themeTitleBandHeight, () => {
+  const read = () =>
+    $themeTitleBandHeight.set(
+      readThemeSwitch('--portal-title-band') ? readThemeNumber('--portal-title-band-native') : null
+    )
+
+  read()
+
+  return onThemeRepaint(read)
+})

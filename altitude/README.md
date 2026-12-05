@@ -81,9 +81,16 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   the window and clears the native chrome, so the rail and the panel headers no longer reserve that space, and a page
   opens under it. Tests: `app/redesign/portal-title-band.test.ts`.
 
-  The Altitude themes turn it on and split Hermes' single frame into separate cards: the rail, the chat list and
-  the stage each sit in their own rounded card with an 8px gap. The icon-only rail of the design is Hermes' own
-  collapsed rail: drag the rail's edge inward to collapse it (Hermes remembers the choice).
+  A theme can also make the band slimmer than the redesign's 60px: with the band on, `--portal-title-band-native: 40`
+  (a whole number of px, from 34 to 60) asks for that height. `store/theme-switches.ts` reads it, the band sends it to
+  main (`setTitleBarBand`, IPC `hermes:titlebar-band`), and `electron/window-chrome-bands.ts` moves the chat windows'
+  native controls to that height. The theme sets `--portal-title-band-height` to match. Hermes' own look sends no
+  height and keeps 60px. Tests: `electron/window-chrome-bands.test.ts`, `store/theme-switches.test.tsx`.
+
+  The Altitude themes turn it on at 40px and split Hermes' single frame into separate cards: the rail, the chat list and
+  the stage each sit in their own rounded card with an 8px gap. The gap is the seam between two cards, so the resize
+  sash's hairline is hidden; its grab bar still shows on hover, held inside the cards' corners. The icon-only rail of
+  the design is Hermes' own collapsed rail: drag the rail's edge inward to collapse it (Hermes remembers the choice).
 - **Effort ladder in the model picker** (`app/shell/model-edit-submenu.tsx`). The options submenu's Effort radio
   group carries `data-effort-steps`, and each level carries `data-effort-label` with the name it shows. Hermes' own
   look ignores both. Altitude draws the levels as the composer's effort ladder at menu size: one bar per level,
