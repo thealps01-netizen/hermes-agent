@@ -36,7 +36,17 @@ These need a code change in `apps/desktop`, not CSS:
 
 - Classical paintings on agent cards. Four images are about 80 KB, past the 32 KB customCSS limit, and CSS cannot
   tell agents apart reliably. This needs a per-agent cover setting.
-- A state mark on chat tabs, a sliding tab underlay, the model pill's letter-by-letter name change, the effort
-  ladder, the approval stack's motion, and one run-trace card per turn. Each adds or moves elements.
+- A sliding tab underlay, the model pill's letter-by-letter name change, the effort ladder, the approval
+  stack's motion, and one run-trace card per turn. Each adds or moves elements.
 - The red pass on the card being deselected. A CSS animation starts only when its selector begins to match, so
   only the newly selected card plays it.
+
+## Code changes on this branch
+
+- **Chat tab live mark** (`app/chat/sidebar/portal/portal-live-mark.tsx` `PortalTabLiveMark`, used by
+  `app/chat/session-tile.tsx` and `app/contrib/controller.tsx`). A Portal chat tab shows the sidebar row's mark
+  for the same chat while it is working, delegating, waiting on an answer, or finished but unread, and the state
+  joins the tab's accessible name. A settled or draft chat's tab stays bare, as Hermes draws it: the empty lead
+  slot is hidden (`app/redesign/portal-shell.css`, `[data-slot='pane-tab-lead']` in
+  `components/pane-shell/tree/renderer/tree-group.tsx`), so its title does not move. Tests:
+  `app/chat/sidebar/portal/portal-tab-live-mark.test.tsx`.

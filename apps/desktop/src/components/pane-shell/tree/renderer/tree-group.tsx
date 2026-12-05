@@ -1039,7 +1039,7 @@ export function TreeGroup({
                       style={tabCursorStyle(isPinnedFirst)}
                     >
                       {chrome.tabLead ? (
-                        <span className="ml-2 -mr-1 flex shrink-0 items-center">
+                        <span className="ml-2 -mr-1 flex shrink-0 items-center" data-slot="pane-tab-lead">
                           <TabKeyHint groupId={node.id} slot={index + 1}>
                             {chrome.tabLead()}
                           </TabKeyHint>

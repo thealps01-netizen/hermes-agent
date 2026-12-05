@@ -1,10 +1,13 @@
 import { useMemo } from 'react'
 
+import { sessionDotLabel } from '@/app/chat/session-status-dot'
+import { useI18n } from '@/i18n'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import {
   $sessionDotStateById,
   type CollapsedLiveSummary,
+  hasLiveTurn,
   type SessionDotState,
   summarizeLiveDotStates
 } from '@/store/session-dot-state'
@@ -177,6 +180,36 @@ export function PortalRowMark({ state, slot, color, className }: PortalRowMarkPr
   return (
     <span aria-hidden="true" className={markClassName} data-slot={slot} data-state={state}>
       <PortalStatusGlyph state={state} />
+    </span>
+  )
+}
+
+/** Whether a chat tab shows a mark: only while its chat needs a look — a live turn (working,
+ *  delegating, waiting on an answer) or a finished reply not yet read. A settled or draft chat's
+ *  tab stays bare, as Figma 00 · Global draws Portal chat tabs. */
+export const tabShowsLiveMark = (state: SessionDotState): boolean => hasLiveTurn(state) || state === 'unread'
+
+/** A Portal chat tab's leading mark: the sidebar row's glyph for the same stored session, from the
+ *  same `$sessionDotStateById`, so the tab and the row can never disagree. Renders nothing for a
+ *  settled chat; the tab strip hides the empty lead slot (portal-shell.css), so the title never moves.
+ *  The glyph is decorative; the state is spoken once, as part of the tab's name. */
+export function PortalTabLiveMark({ storedSessionId }: { storedSessionId: null | string }) {
+  const { t } = useI18n()
+
+  const state = useStoreSelector($sessionDotStateById, states =>
+    storedSessionId ? (states[storedSessionId] ?? 'idle') : 'draft'
+  )
+
+  if (!tabShowsLiveMark(state)) {
+    return null
+  }
+
+  const label = sessionDotLabel(state, t.sidebar.row)
+
+  return (
+    <span className="portal-tab-live-mark" data-slot="tab-live-mark" data-state={state}>
+      <PortalStatusGlyph state={state} />
+      {label ? <span className="sr-only">{label}</span> : null}
     </span>
   )
 }

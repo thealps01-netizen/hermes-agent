@@ -86,6 +86,7 @@ import { SessionStatusDot } from './session-status-dot'
 import { useSessionTileActions } from './session-tile-actions'
 import { tileOwnerRoute } from './session-tile-owner'
 import { reasoningEffortPending, type SessionView, SessionViewProvider } from './session-view'
+import { PortalTabLiveMark } from './sidebar/portal/portal-live-mark'
 import { SessionActionsMenu, SessionContextMenu } from './sidebar/session-actions-menu'
 import { lastVisibleMessageIsUser } from './thread-loading'
 
@@ -1004,7 +1005,7 @@ const tileTabTarget = (storedSessionId: string): SessionTabMenuTarget => ({
 
 function SessionTileTabLead({ storedSessionId }: { storedSessionId: string }) {
   if (usePortalShell()) {
-    return null
+    return <PortalTabLiveMark storedSessionId={storedSessionId} />
   }
 
   return <SessionStatusDot session={tileStoredRow(storedSessionId)} storedSessionId={storedSessionId} />
@@ -1030,7 +1031,7 @@ export const watchSessionTiles = paneMirror<SessionTile>({
   before: t => t.before,
   minWidth: '20rem',
   title: tileCaption,
-  // Classic keeps the status dot; Portal chat tabs carry no icon/dot (Figma 00 · Global).
+  // Classic keeps the status dot; a Portal chat tab shows a mark only while its chat is live or unread.
   tabLead: storedSessionId => <SessionTileTabLead storedSessionId={storedSessionId} />,
   // takes its name from the composer instead — live, without re-registering.
   tabTitle: storedSessionId =>

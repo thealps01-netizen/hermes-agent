@@ -1162,6 +1162,19 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   }
 }
 
+/* A chat tab's live mark (PortalTabLiveMark) renders nothing while the chat is settled. Its empty
+   lead slot (8px margin less 4px) would still nudge the title, so a settled tab stays exactly as
+   Figma 00 · Global draws it: bare. The overflow list's icon cell follows the same rule. */
+:root[data-shell='portal'] [data-slot='pane-tab-lead']:has(.tab-key-hint-icon:empty),
+:root[data-shell='portal'] .portal-tab-overflow-icon:empty {
+  display: none;
+}
+
+:root[data-shell='portal'] .portal-tab-live-mark {
+  display: flex;
+  align-items: center;
+}
+
 /* A Browser/preview tab is a PAGE tab: its × is that page's close control, so it stays visible
    instead of waiting for hover (the pane's own toolbar carries a second close for a lone page).
    It occupies the TRAILING lane, matched to the side-panel block's specificity so the lead-swap
