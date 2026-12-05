@@ -1,0 +1,228 @@
+/* Altitude · shared rules (both looks). Every value comes from the look's --alt-* variables
+   (altitude.css, altitude-day.css). Selectors start with :root[data-shell='portal'][data-custom-skin]
+   so they outrank Hermes' own rules (:root[data-shell='portal'] …) without !important, and only
+   ever apply while this skin's <style> is injected. Hermes source: apps/desktop/src/app/redesign/
+   (tokens/color.css, tokens/sidebar.css, portal-artwork.css, portal-shell.css) and
+   app/chat/sidebar/portal/ (portal-sidebar.css, portal-sidebar-indicators.css, portal-live-mark.tsx). */
+
+/* ── Roles Hermes reads ─────────────────────────────────────────────────────── */
+:root[data-shell='portal'][data-custom-skin] {
+  --portal-raw-accent: var(--alt-accent);
+  --portal-raw-accent-on: var(--alt-accent-ink);
+  --portal-surface-brand: var(--alt-accent);
+  --portal-text-on-brand: var(--alt-accent-ink);
+  --portal-text-brand: var(--alt-accent-text);
+  --portal-surface-brand-selected: var(--alt-card-hi);
+  --portal-status-attention: var(--alt-attn);
+  --portal-status-pending: var(--alt-attn);
+  --portal-sidebar-amber: var(--alt-attn);
+  --portal-composer-fill: var(--alt-composer);
+  --portal-surface-elevated: var(--alt-menu);
+  --portal-surface-card: var(--alt-card);
+  --portal-settings-card: var(--alt-card);
+  --portal-surface-collection: var(--alt-card);
+  --portal-stroke-divider: var(--alt-line);
+  --portal-stroke-hairline: var(--alt-line);
+  --portal-sidebar-machine-fill: transparent;
+  --portal-sidebar-agent-fill: var(--alt-card);
+  --portal-sidebar-agent-fill-open: var(--alt-card);
+  --portal-sidebar-agent-rule: var(--alt-card-rule);
+  --portal-sidebar-agent-rule-open: transparent;
+  --portal-sidebar-agent-hover: var(--alt-hover);
+  --portal-sidebar-agent-shadow: var(--alt-card-shadow);
+  --portal-sidebar-agent-texture-opacity: 0;
+  --portal-sidebar-agent-radius: 12px;
+  --portal-sidebar-row-selected: var(--alt-card-hi);
+  --portal-sidebar-count-fill: var(--alt-chip);
+  --portal-sidebar-count-radius: 5px;
+  --portal-sidebar-hover: var(--alt-hover);
+}
+
+/* ── Surfaces: window, sidebar panel, stage ─────────────────────────────────── */
+/* The window (rails, title band): Hermes paints its artwork here; Altitude paints the sky. */
+:root[data-shell='portal'][data-custom-skin] :is([data-contrib-shell], [data-overlay-surface][data-page-surface], [data-slot='page-toolbar']) {
+  background: var(--alt-window);
+  background-color: var(--alt-window-ground);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar,
+:root[data-shell='portal'][data-custom-skin] [data-slot='sidebar'] {
+  background: var(--alt-sheet);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'] {
+  background: transparent;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'][data-open='true'] > [data-slot='gateway-heading'] {
+  background: var(--alt-sheet-top);
+}
+
+/* The stage of a chat or a page sits on its own deeper panel. */
+:root[data-shell='portal'][data-custom-skin] [data-tree-group][data-window-top]:not([data-zone-pane='sessions']),
+:root[data-shell='portal'][data-custom-skin] [data-slot='composer-dock'][data-redesigned-composer]:not([data-popped-out])::before,
+:root[data-shell='portal'][data-custom-skin] [data-slot='aui_sticky-prompt-edge'] {
+  background: var(--alt-stage);
+  background-attachment: fixed;
+}
+
+/* ── Agent cards ────────────────────────────────────────────────────────────── */
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'] {
+  transition:
+    background-color 320ms var(--alt-ease),
+    box-shadow 320ms var(--alt-ease),
+    transform 320ms var(--alt-ease);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading']:hover {
+  transform: translateY(-1px);
+}
+
+/* The open agent is the one dark slab; its text turns light. */
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent] {
+  background: var(--alt-sel);
+  box-shadow: var(--alt-sel-shadow);
+  --ui-text-primary: var(--alt-sel-ink);
+  --portal-sidebar-agent-subtitle-open: var(--alt-sel-ink-2);
+  color: var(--alt-sel-ink);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'][data-active-agent] :is(.portal-agent-name, .portal-agent-subtitle, button) {
+  color: inherit;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'][data-active-agent] .portal-agent-subtitle {
+  color: var(--alt-sel-ink-2);
+}
+
+/* Selecting an agent: a warm red light rises over the card's lower edge and fades as it settles dark. */
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(0deg, var(--alt-dusk-1) 0%, var(--alt-dusk-2) 45%, transparent 95%);
+  opacity: 0;
+  pointer-events: none;
+  animation: alt-dusk 1600ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+@keyframes alt-dusk {
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ── State marks (one 11px slot, portal-live-mark.tsx) ──────────────────────── */
+/* Working / stalled: three dots hop in turn, drawn on the glyph's own box; its ring is hidden. */
+:root[data-shell='portal'][data-custom-skin] .portal-indicator-glyph[data-glyph='spinner'] {
+  --d: radial-gradient(circle, currentColor 0 1.25px, transparent 1.6px);
+  color: var(--alt-live);
+  background: var(--d), var(--d), var(--d);
+  background-size: 3.6px 3.6px;
+  background-repeat: no-repeat;
+  background-position: 0 3.7px, 3.7px 3.7px, 7.4px 3.7px;
+  transform: none;
+  animation: alt-hop 1.2s var(--alt-ease) infinite;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-indicator-glyph[data-glyph='spinner'] > * {
+  display: none;
+}
+
+@keyframes alt-hop {
+  0%, 60%, 100% { background-position: 0 3.7px, 3.7px 3.7px, 7.4px 3.7px; }
+  15% { background-position: 0 1.2px, 3.7px 3.7px, 7.4px 3.7px; }
+  30% { background-position: 0 3.7px, 3.7px 1.2px, 7.4px 3.7px; }
+  45% { background-position: 0 3.7px, 3.7px 3.7px, 7.4px 1.2px; }
+}
+
+/* Delegating / background: one small dot circles the parent dot. */
+:root[data-shell='portal'][data-custom-skin] .portal-indicator-glyph[data-glyph='orbit'] {
+  color: var(--alt-live);
+  background: radial-gradient(circle, currentColor 0 1.6px, transparent 2px) center / 100% 100% no-repeat;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-indicator-glyph[data-glyph='orbit'] circle {
+  stroke-dasharray: 0 30;
+  stroke-width: 2px;
+}
+
+/* Needs you: the warm dot nods every few seconds. */
+:root[data-shell='portal'][data-custom-skin] .portal-indicator-dot--attention {
+  background: var(--alt-attn);
+  box-shadow: 0 0 0 3px var(--alt-attn-halo);
+  animation: alt-nod 3.2s var(--alt-ease) infinite;
+}
+
+@keyframes alt-nod {
+  0%, 70%, 100% { transform: none; }
+  78% { transform: translateY(1.5px); }
+  86% { transform: translateY(-1px); }
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-indicator-dot--unread {
+  background: var(--alt-live);
+}
+
+/* Done: the tick draws itself once. */
+:root[data-shell='portal'][data-custom-skin] .portal-indicator-done path {
+  stroke-dasharray: 10;
+  stroke-dashoffset: 10;
+  animation: alt-tick 520ms var(--alt-ease) 120ms forwards;
+}
+
+@keyframes alt-tick {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Live labels (Working / Needs you) take the mark's colour. */
+:root[data-shell='portal'][data-custom-skin] .portal-type-seg[data-tone='brand'] {
+  color: var(--alt-live-text);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-type-seg[data-tone='attention'] {
+  color: var(--alt-attn-text);
+}
+
+/* ── Tabs: the open tab lifts as a card ─────────────────────────────────────── */
+:root[data-shell='portal'][data-custom-skin] [data-slot='pane-tab'] {
+  border-radius: 8px;
+  transition:
+    background-color 200ms var(--alt-ease),
+    box-shadow 200ms var(--alt-ease);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='pane-tab'][data-active='true'] {
+  background: var(--alt-card-hi);
+  box-shadow: var(--alt-card-shadow);
+}
+
+/* ── Composer and messages ──────────────────────────────────────────────────── */
+:root[data-shell='portal'][data-custom-skin] [data-slot='composer-surface'] {
+  background: var(--alt-composer);
+  border-color: var(--alt-card-rule);
+  border-radius: 16px;
+  box-shadow: var(--alt-composer-shadow);
+}
+
+/* The user's message is a glass button (composer-human-message); give it the bubble's fill. */
+:root[data-shell='portal'][data-custom-skin] .composer-human-message {
+  background: var(--alt-bubble);
+  color: var(--alt-bubble-ink);
+  border-radius: 14px 14px 4px 14px;
+  padding: 8px 14px;
+  box-shadow: var(--alt-card-shadow);
+}
+
+/* ── Motion preference ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'][data-custom-skin] :is(.portal-indicator-glyph, .portal-indicator-dot--attention, .portal-indicator-done path, [data-slot='agent-heading'][data-active-agent]::after) {
+    animation: none;
+  }
+
+  :root[data-shell='portal'][data-custom-skin] .portal-indicator-done path {
+    stroke-dashoffset: 0;
+  }
+}

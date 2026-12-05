@@ -1,0 +1,39 @@
+// Contrast probe: for each text role, the glyph box (Range bounds) and its computed colour; the
+// ground is sampled from a screenshot strip just above the glyphs by altitude/contrast.py.
+import fs from 'node:fs'
+export default async ({ page, shot, log }) => {
+  const roles = {
+    'agent name': '.portal-agent-name',
+    'agent subtitle': '.portal-agent-subtitle',
+    'open agent name': '[data-active-agent] .portal-agent-name',
+    'open agent subtitle': '[data-active-agent] .portal-agent-subtitle',
+    'chat title': '[data-slot="session-title"]',
+    'chat meta': '[data-slot="session-meta"]',
+    'live label': '.portal-type-seg[data-tone="brand"], .portal-type-seg[data-tone="attention"]',
+    'section label': '[data-slot="sidebar-section-label"]',
+    'tab': '[data-slot="pane-tab"][data-active="true"]',
+    'bubble': '[data-slot="aui_user-message-text"]',
+    'answer': '[data-slot="aui_assistant-message-content"] p',
+    'placeholder': '[data-slot="portal-composer-placeholder"]',
+    'nav item': '[data-slot="global-nav"] a, [data-slot="global-nav"] button'
+  }
+  const items = await page.evaluate(roles => {
+    const out = []
+    const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return c.startsWith('color(srgb') ? [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1] : [m[0], m[1], m[2], m[3] ?? 1] }
+    for (const [role, sel] of Object.entries(roles)) {
+      for (const el of [...document.querySelectorAll(sel)].slice(0, 3)) {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        let node; while ((node = walker.nextNode()) && !node.textContent.trim()) {}
+        if (!node) continue
+        const r = document.createRange(); r.selectNodeContents(node); const b = r.getBoundingClientRect()
+        if (b.width < 4 || b.bottom < 0 || b.top > innerHeight) continue
+        const s = getComputedStyle(node.parentElement)
+        out.push({ role, text: node.textContent.trim().slice(0, 24), x: b.x, y: b.y, w: b.width, h: b.height, fg: parse(s.color), opacity: Number(s.opacity) })
+      }
+    }
+    return out
+  }, roles)
+  const file = await shot(process.env.SHOT || 'contrast')
+  fs.writeFileSync(file.replace(/\.png$/, '.json'), JSON.stringify(items))
+  log(`${items.length} text samples`)
+}
