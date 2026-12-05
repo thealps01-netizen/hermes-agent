@@ -21,7 +21,7 @@ export default async ({ page, shot, log }) => {
     const out = []
     const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return c.startsWith('color(srgb') ? [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1] : [m[0], m[1], m[2], m[3] ?? 1] }
     for (const [role, sel] of Object.entries(roles)) {
-      for (const el of [...document.querySelectorAll(sel)].slice(0, 3)) {
+      for (const el of [...document.querySelectorAll(sel)].slice(0, 6)) {
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
         let node; while ((node = walker.nextNode()) && !node.textContent.trim()) {}
         if (!node) continue

@@ -8,7 +8,7 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 
 | Path | What it is |
 |---|---|
-| `theme/shared.css` | Rules both looks share: surfaces, agent cards, the red pass when an agent card is selected, state marks, tabs, composer, message bubbles. Reads only `--alt-*` variables. |
+| `theme/shared.css` | Rules both looks share: surfaces, agent cards with their painted covers and the sunrise and sunset passes, state marks, tabs, composer, message bubbles. Reads only `--alt-*` variables and the app's `--agent-cover`. |
 | `theme/altitude.css`, `theme/altitude-day.css` | Each look's `--alt-*` variables. Night: violet window, navy panels, blue accent. Day: calm grey-blue surfaces, dark ink accent. |
 | `theme/build.mjs` | Builds `theme/dist/<name>.yaml` skins (colours + customCSS). With `--install <dir>` it also copies them into a Hermes home's `skins/` folder. Fails when customCSS passes Hermes' 32 768-character limit, which Hermes would otherwise cut silently. |
 | `sandbox.ts` | Starts the repository's mock model server and this checkout's desktop app in isolation: own `HERMES_HOME`, Electron user data and backend, API keys stripped, no `hermes://` registration, a CDP port for probes. |
@@ -34,14 +34,36 @@ through `.git/info/exclude`.
 
 These need a code change in `apps/desktop`, not CSS:
 
-- Classical paintings on agent cards. Four images are about 80 KB, past the 32 KB customCSS limit, and CSS cannot
-  tell agents apart reliably. This needs a per-agent cover setting.
 - The approval stack's motion and one run-trace card per turn. Each adds or moves elements.
-- The red pass on the card being deselected. A CSS animation starts only when its selector begins to match, so
-  only the newly selected card plays it.
 
 ## Code changes on this branch
 
+- **Agent card covers** (`app/chat/sidebar/portal/agent-covers.ts`, used by `portal-agent-groups.tsx`). The app
+  ships six public-domain paintings of Hermes (Mercury), cropped to the card's 5:1 strip (`assets/agent-cover-*.avif`,
+  63 KB together), and hands each card its own as the `--agent-cover` variable with `data-agent-cover`. The default
+  agent takes Tiepolo's Mercury; the others follow in key order, so a cover stays with its agent through reorder,
+  search, and hiding. Portal's own CSS never reads the variable, so Hermes' look is unchanged; the Altitude themes
+  paint it. Tests: `app/chat/sidebar/portal/agent-covers.test.ts`.
+- **Leaving mark** (`app/chat/sidebar/portal/use-leaving-mark.ts`). The card just deselected carries
+  `data-leaving-agent` until its own animation ends (2 s at most), because a CSS animation only starts when its
+  selector begins to match. Tests: `use-leaving-mark.test.tsx`.
+
+  With both, the Altitude themes show every card as its painting at dusk (dimmed, veiled on the text side). The open
+  agent's painting comes into full light while a red light rises from its lower edge; the card just left dims back
+  while the red light falls from its top. The red light blends with `multiply`, so it only darkens and white text
+  keeps at least 4.5:1 through the whole change (measured at the light's peak and after it settles, in both looks).
+
+  | Cover | Painting | Source |
+  |---|---|---|
+  | `tiepolo-aeneas` | Giovanni Battista Tiepolo, *Mercury Appearing to Aeneas*, 1757 | [Commons](https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Tiepolo_-_Mercury_Appearing_to_Aeneas_-_WGA22338.jpg) |
+  | `turner-argus` | J. M. W. Turner, *Mercury and Argus*, before 1836 | [Commons](https://commons.wikimedia.org/wiki/File:Turner_-_Mercury_and_Argus,_before_1836.jpg) |
+  | `lorrain-apollo` | Claude Lorrain, *Landscape with Apollo and Mercury*, 1660 | [Commons](https://commons.wikimedia.org/wiki/File:Claude_Lorrain_-_Landscape_with_Apollo_and_Mercury_-_WGA05007.jpg) |
+  | `turner-herse` | J. M. W. Turner, *Mercury and Herse*, 1811 | [Commons](https://commons.wikimedia.org/wiki/File:Turner_-_Mercury_and_Herse_1811_Private_Collection.jpg) |
+  | `rubens-argus` | Peter Paul Rubens, *Mercury and Argus*, 1636–1638 | [Commons](https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Mercury_and_Argos,_1636-1638.jpg) |
+  | `bril-argus` | Paul Bril, *Landscape with Mercury and Argus*, 1606 | [Commons](https://commons.wikimedia.org/wiki/File:Paul_Bril_-_Landscape_with_Mercury_and_Argus_-_WGA03194.jpg) |
+
+  Commons marks all six files public domain. Lorrain's *Evening Landscape with Mercury and Battus* was left out: its
+  photograph there is CC BY-SA 4.0.
 - **Chat tab live mark** (`app/chat/sidebar/portal/portal-live-mark.tsx` `PortalTabLiveMark`, used by
   `app/chat/session-tile.tsx` and `app/contrib/controller.tsx`). A Portal chat tab shows the sidebar row's mark
   for the same chat while it is working, delegating, waiting on an answer, or finished but unread, and the state

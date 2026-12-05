@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { type Dispatch, type DragEvent, type ReactNode, type RefObject, type SetStateAction, useState } from 'react'
+import { type CSSProperties, type Dispatch, type DragEvent, type ReactNode, type RefObject, type SetStateAction, useState } from 'react'
 
 import type { AgentSettingsOwner } from '@/app/agent-settings/data'
 import { SIDEBAR_PROFILE_GROUP_HEADER_AREA } from '@/app/routes'
@@ -49,6 +49,7 @@ import { sessionRowKey } from '../simplified-session-identity'
 import { agentKey, agentOwner, type SimplifiedAgent, type useSimplifiedAgents } from '../use-simplified-agents'
 
 import { type AgentChatCount, agentChatCount } from './agent-chat-cap'
+import { type AgentCover, agentCovers } from './agent-covers'
 import type { NewAgentOffer } from './new-agent-offers'
 import { PortalAgentContextMenu, PortalAgentMenu, PortalMachineContextMenu } from './portal-agent-menu'
 import { AgentScreenRow } from './portal-agent-screen'
@@ -56,6 +57,7 @@ import { formatCollapsedRollupSpoken, PortalCollapsedRollup } from './portal-col
 import { PortalHiddenAgents } from './portal-hidden-agents'
 import { useCollapsedLiveSummary } from './portal-live-mark'
 import { PortalSectionHeader } from './portal-section-header'
+import { useLeavingMark } from './use-leaving-mark'
 
 interface PortalAgentGroupsProps {
   agents: ReturnType<typeof useSimplifiedAgents>
@@ -77,6 +79,8 @@ interface PortalAgentGroupsProps {
 
 interface AgentCardProps extends Pick<PortalAgentGroupsProps, 'onToggle' | 'onOpenAgent' | 'pending'> {
   agent: SimplifiedAgent
+  /** The card's classical cover (agent-covers.ts), offered to themes as `--agent-cover`. */
+  cover?: AgentCover
   selected: boolean
   open: boolean
   /** A search holds the card open: its disclosure stands down and records nothing. */
@@ -131,6 +135,7 @@ const DRAGGING = 'opacity-60'
  *  menu and a new chat (hover/focus affordances) and the disclosure, with its chats underneath. */
 function AgentCard({
   agent,
+  cover,
   selected,
   open,
   forcedOpen,
@@ -174,6 +179,9 @@ function AgentCard({
   // The disclosure is offered only when folding would hide something: chats or plugin chrome.
   const foldable = listed || headerItems.length > 0
 
+  // The card just left keeps a short mark so a theme can play its selection in reverse.
+  const leavingMark = useLeavingMark(selected)
+
   return (
     <div
       aria-current={selected ? 'true' : undefined}
@@ -193,16 +201,20 @@ function AgentCard({
         <div
           className={cn(DROP_TARGET, order.dragging && DRAGGING)}
           data-active-agent={selected ? '' : undefined}
+          data-agent-cover={cover?.id}
           data-drop-hover={order.dragOver ? 'true' : undefined}
+          data-leaving-agent={leavingMark.leaving ? '' : undefined}
           data-slot="agent-heading"
           data-working={collapsedLive.workingAttr}
           draggable
+          onAnimationEnd={leavingMark.onAnimationEnd}
           onContextMenu={event => event.stopPropagation()}
           onDragEnd={order.onDragEnd}
           onDragLeave={order.onDragLeave}
           onDragOver={order.onDragOver}
           onDragStart={order.onDragStart}
           onDrop={order.onDrop}
+          style={cover ? ({ '--agent-cover': `url("${cover.src}")` } as CSSProperties) : undefined}
         >
           <SimplifiedBotChatRow
             agent={agent}
@@ -414,6 +426,9 @@ export function PortalAgentGroups(props: PortalAgentGroupsProps) {
 
   const isHidden = (agent: SimplifiedAgent) => hidden.has(agentKey(agent))
 
+  // Covers go by the whole list, so searching, hiding, or reordering never moves one to another agent.
+  const covers = agentCovers(agents, agentKey, agent => (agent.targetProfile || agent.profile) === 'default')
+
   const hiddenAgents = agents.filter(isHidden)
   const isPinnedAgent = (agent: SimplifiedAgent) => {
     if (!botMode) {
@@ -491,6 +506,7 @@ export function PortalAgentGroups(props: PortalAgentGroupsProps) {
           </>
         )}
         collapsedSessions={collapsedSessions}
+        cover={covers.get(agentKey(agent))}
         forcedOpen={Boolean(query) || Boolean(props.filtering)}
         hidden={isHidden(agent)}
         key={agent.id}
