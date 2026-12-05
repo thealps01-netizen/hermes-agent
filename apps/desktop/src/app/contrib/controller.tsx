@@ -20,6 +20,7 @@ import { bindChatToolPanels, bindChatToolRouteCollapse } from '@/app/redesign/ch
 import { developerToolSizing, installDeveloperToolPanelWidth } from '@/app/redesign/developer-tool-panel'
 import { OverviewPane } from '@/app/redesign/overview-pane'
 import { usePortalZoneHeader } from '@/app/redesign/portal-conversation-header'
+import { PortalTitleBand } from '@/app/redesign/portal-title-band'
 import { type StatusbarItem } from '@/app/shell/statusbar-controls'
 import { InlinePreviewDirective } from '@/components/assistant-ui/inline-preview-directive'
 import { IdleMount } from '@/components/idle-mount'
@@ -924,6 +925,7 @@ export function ContribController() {
           data-contrib-shell=""
           style={{ '--titlebar-height': '0px' } as CSSProperties}
         >
+          <PortalTitleBand />
           <div className="flex min-h-0 flex-1">
             <WiredPane part="globalNav" />
             <LayoutTreeCover>

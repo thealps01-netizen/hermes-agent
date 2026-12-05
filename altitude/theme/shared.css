@@ -50,6 +50,58 @@
   --ui-bg-elevated: var(--alt-menu);
   --ui-selection-background: var(--alt-selection);
   --dt-scrollbar-thumb: var(--alt-scrollbar);
+  /* The title band (portal-title-band.tsx): where the chat lives, and the command search. */
+  --portal-title-band: on;
+}
+
+/* ── Columns: rail, chats and stage are three separate cards ────────────────── */
+/* Hermes draws one frame around the chat list and the stage; Altitude lifts each column into its own
+   rounded card on the sky, with the rail as a narrow card of its own. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='layout-tree'] {
+  overflow: visible;
+  border-color: transparent;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='layout-cover']::before,
+:root[data-shell='portal'][data-custom-skin] [data-slot='layout-cover']::after {
+  display: none;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='layout-tree'] > [data-tree-split] {
+  gap: var(--alt-column-gap);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='layout-tree'] [data-tree-group][data-window-top] {
+  overflow: clip;
+  border: 1px solid var(--alt-line);
+  border-radius: var(--portal-radius-panel);
+  box-shadow: var(--alt-column-shadow);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='global-nav'].portal-rail {
+  isolation: isolate;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='global-nav'].portal-rail::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--portal-workspace-inset-top) var(--alt-column-gap) var(--portal-workspace-inset-bottom) var(--alt-column-gap);
+  border: 1px solid var(--alt-line);
+  border-radius: var(--portal-radius-panel);
+  background: var(--alt-rail);
+  box-shadow: var(--alt-column-shadow);
+  pointer-events: none;
+}
+
+/* The command search in the title band is a field on the sky. */
+:root[data-shell='portal'][data-custom-skin] .portal-title-band-search {
+  border-color: var(--alt-line);
+  background-color: var(--alt-field);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-title-band-search:hover {
+  background-color: var(--alt-hover);
 }
 
 /* A 16px checkbox keeps a small radius: 7px would make it a dot. */
@@ -176,9 +228,7 @@
   transition: filter 1100ms cubic-bezier(0.45, 0, 0.25, 1);
 }
 
-:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading']:hover {
-  transform: translateY(-1px);
-}
+/* Hover brightens the painting only: a card that lifts under the pointer reads as the list moving. */
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading']:hover::before {
   filter: brightness(calc(var(--alt-cover-rest) + 0.14)) saturate(0.8);
@@ -400,6 +450,37 @@
   border-radius: 14px 14px 4px 14px;
   padding: 8px 14px;
   box-shadow: var(--alt-card-shadow);
+}
+
+/* While a turn works, the status stack above the composer (previous tasks, queued turns) is the
+   composer's own glass and line, so the two read as one card instead of a grey slab on top of it. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='composer-status-stack'] > div {
+  --composer-fill: var(--alt-composer);
+  border-color: var(--alt-card-rule);
+  border-radius: 16px 16px 0 0;
+}
+
+/* A tool run in the transcript ("Ran 1 command, used 1 tool") is a card like the others. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='tool-block'] {
+  background: var(--alt-card);
+}
+
+/* Working marks take the live colour the sidebar uses for a working chat; a finished task is ticked in
+   it too, so a turn's progress reads in one colour instead of white spinners and an emerald tick. */
+:root[data-shell='portal'][data-custom-skin] :is([data-slot='tool-block'], [data-slot='composer-status-stack']) .glyph-spinner {
+  color: var(--alt-live);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='composer-status-stack'] .codicon-pass-filled {
+  color: var(--alt-live);
+}
+
+/* The floor under the composer fades in at its sides as well as its top, so it never shows as a box. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='composer-dock'][data-redesigned-composer]:not([data-popped-out])::before {
+  mask-image:
+    linear-gradient(transparent, #000 16px),
+    linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-composite: intersect;
 }
 
 /* Code inside the bubble sits on its own darker well, so a fenced block reads as code, not as text. */

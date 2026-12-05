@@ -16,6 +16,8 @@ export default async ({ page, shot, log }) => {
     'answer': '[data-slot="aui_assistant-message-content"] p',
     'placeholder': '[data-slot="portal-composer-placeholder"]',
     'nav item': '[data-slot="global-nav"] a, [data-slot="global-nav"] button',
+    // The title band: the chat's agent and project, and the command search's label.
+    'band text': '.portal-title-band-agent, .portal-title-band-place, .portal-title-band-search-label',
     // Pages: titles, descriptions and rows, including the agent page header that sits on the hero art.
     'page title': '[data-page-surface] h1, .agent-management h1',
     'page text': '[data-page-surface] header p, .agent-management header p, .agent-management [data-slot="page-header"] *',
@@ -32,6 +34,13 @@ export default async ({ page, shot, log }) => {
         if (!node) continue
         const r = document.createRange(); r.selectNodeContents(node); const b = r.getBoundingClientRect()
         if (b.width < 4 || b.bottom < 0 || b.top > innerHeight) continue
+        // Skip text that is not drawn (a collapsed rail fades its labels to nothing).
+        let seen = 1
+        for (let up = node.parentElement; up && seen > 0.05; up = up.parentElement) {
+          const st = getComputedStyle(up)
+          seen *= st.visibility === 'hidden' ? 0 : Number(st.opacity)
+        }
+        if (seen <= 0.05) continue
         // Skip text another surface covers (a page over the sidebar): its ground is not what it sits on.
         const top = document.elementFromPoint(b.x + Math.min(b.width / 2, 6), b.y + b.height / 2)
         if (!top || !(el.contains(top) || top.contains(node.parentElement))) continue

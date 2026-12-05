@@ -8,7 +8,7 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 
 | Path | What it is |
 |---|---|
-| `theme/shared.css` | Rules both looks share: surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers and the sunrise and sunset passes, the agent page's painted hero, code inside message bubbles, state marks, tabs, composer, approval deck, message bubbles. Reads only `--alt-*` variables and the app's `--agent-cover`. |
+| `theme/shared.css` | Rules both looks share: surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers and the sunrise and sunset passes, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, separate column cards, state marks, tabs, composer, approval deck, message bubbles. Reads only `--alt-*` variables and the app's `--agent-cover`. |
 | `theme/altitude.css`, `theme/altitude-day.css` | Each look's `--alt-*` variables. Night: violet window, navy panels, blue accent. Day: calm grey-blue surfaces, dark ink accent. |
 | `theme/build.mjs` | Builds `theme/dist/<name>.yaml` skins (colours + customCSS). With `--install <dir>` it also copies them into a Hermes home's `skins/` folder. Fails when customCSS passes Hermes' 32 768-character limit, which Hermes would otherwise cut silently. |
 | `sandbox.ts` | Starts the repository's mock model server and this checkout's desktop app in isolation: own `HERMES_HOME`, Electron user data and backend, API keys stripped, no `hermes://` registration, a CDP port for probes. Command approvals stay on (`approvals.mode: manual`), unlike the e2e config it reuses, so the mock's scripted `rm -rf` waits for a click. |
@@ -73,6 +73,17 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   (`assets/agent-hero-*.avif`, 290 KB together), the sidebar shares its deal through `$agentCovers`, and the agent page
   passes the agent's cover to `PageHero` (`app/redesign/page-hero.tsx`) as `--agent-cover-hero`. Hermes' look keeps
   its tide art; the Altitude themes paint the painting there, faded into the stage away from the title.
+- **Title band** (`app/redesign/portal-title-band.tsx`, mounted in `app/contrib/controller.tsx`; layout in
+  `app/redesign/portal-shell.css`). A band across the window's top, above the rail and the panels: the focused chat's
+  agent and project (its git repo, else its folder, else its title) on the left, a command-palette search centred on
+  the window, and the native window controls at its end. Hermes' look keeps it hidden; a theme shows it by setting
+  `--portal-title-band: on` on `:root` (read with a CSS style query, from 640px wide). While it shows, the band drags
+  the window and clears the native chrome, so the rail and the panel headers no longer reserve that space, and a page
+  opens under it. Tests: `app/redesign/portal-title-band.test.ts`.
+
+  The Altitude themes turn it on and split Hermes' single frame into separate cards: the rail, the chat list and
+  the stage each sit in their own rounded card with an 8px gap. The icon-only rail of the design is Hermes' own
+  collapsed rail: drag the rail's edge inward to collapse it (Hermes remembers the choice).
 - **Chat tab live mark** (`app/chat/sidebar/portal/portal-live-mark.tsx` `PortalTabLiveMark`, used by
   `app/chat/session-tile.tsx` and `app/contrib/controller.tsx`). A Portal chat tab shows the sidebar row's mark
   for the same chat while it is working, delegating, waiting on an answer, or finished but unread, and the state
