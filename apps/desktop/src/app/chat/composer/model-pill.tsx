@@ -21,6 +21,7 @@ import { $currentModelSource, setModelPickerOpen } from '@/store/session'
 
 import { useComposerModelPillLabel } from './contrib'
 import { onComposerModelMenuRequest } from './focus'
+import { PortalSwapText } from './pill-motion'
 import { RICH_INPUT_SLOT } from './rich-editor'
 import { useComposerScope } from './scope'
 import type { ChatBarState } from './types'
@@ -150,14 +151,19 @@ export function ModelPill({
     <>
       {currentModel.trim() ? (
         <span className="portal-composer-model-name truncate">
-          {pillLabel ??
-            formatModelPillLabel(shownModel, {
-              fastMode,
-              requireCapabilities: !runtimeId,
-              serviceTier,
-              supportsFast: model.supportsFast,
-              supportsUltrafast: model.supportsUltrafast
-            })}
+          <PortalSwapText
+            slotKey={`composer-model:${scope.target}`}
+            text={
+              pillLabel ??
+              formatModelPillLabel(shownModel, {
+                fastMode,
+                requireCapabilities: !runtimeId,
+                serviceTier,
+                supportsFast: model.supportsFast,
+                supportsUltrafast: model.supportsUltrafast
+              })
+            }
+          />
         </span>
       ) : (
         <GlyphSpinner className="opacity-50" spinner="braille" />

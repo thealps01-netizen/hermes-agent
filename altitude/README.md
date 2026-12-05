@@ -36,8 +36,7 @@ These need a code change in `apps/desktop`, not CSS:
 
 - Classical paintings on agent cards. Four images are about 80 KB, past the 32 KB customCSS limit, and CSS cannot
   tell agents apart reliably. This needs a per-agent cover setting.
-- A model pill's letter-by-letter name change, the effort ladder, the approval
-  stack's motion, and one run-trace card per turn. Each adds or moves elements.
+- The approval stack's motion and one run-trace card per turn. Each adds or moves elements.
 - The red pass on the card being deselected. A CSS animation starts only when its selector begins to match, so
   only the newly selected card plays it.
 
@@ -55,3 +54,10 @@ These need a code change in `apps/desktop`, not CSS:
   as the page tab bar's underline glides), measured from the active tab's box so it also follows a tab that grows or
   is dragged. Portal only; hover keeps each tab's own fill so the card always marks the open tab; reduced motion
   jumps. The Altitude theme paints the card (`[data-slot='pane-tab-glide']`). Tests: `components/ui/pane-tab-glide.test.tsx`.
+- **Composer pills** (`app/chat/composer/pill-motion.tsx`, used by `model-pill.tsx` and `reasoning-pill.tsx`, styled
+  in `app/redesign/portal-composer.css`). In Portal, a changed model name or effort label erases and types in
+  letter by letter with the sidebar's `PortalTypeLabel` transition, and the effort pill gains a ladder: one rising
+  bar per step of the shared effort scale, lit up to the level the route sends (a clamped Ultra lights Max).
+  Classic is unchanged. The Altitude themes colour the lit bars from `--alt-ladder-low` to `--alt-ladder-high`.
+  Tests: `app/chat/composer/pill-motion.test.tsx`. The mock backend rejects model and effort changes, so in the
+  sandbox a pick types in and then types back.

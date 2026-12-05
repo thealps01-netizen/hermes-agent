@@ -957,6 +957,58 @@
   border-radius: var(--portal-radius-floating) !important;
 }
 
+/* A pill's name changes with the sidebar's Type transition (pill-motion.tsx PortalSwapText): it keeps
+   the pill's own ink and line, and a long model name still ends in an ellipsis. */
+:root[data-shell='portal'] .portal-composer-swap {
+  max-width: 100%;
+  grid-template-columns: minmax(0, max-content);
+  line-height: inherit;
+}
+
+:root[data-shell='portal'] .portal-composer-swap .portal-type-seg {
+  color: inherit;
+}
+
+:root[data-shell='portal'] .portal-composer-swap > .portal-type-cur {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-shell='portal'] .portal-composer-swap > .portal-type-cur > .portal-type-seg {
+  display: inline;
+}
+
+/* The effort ladder (pill-motion.tsx EffortLadder): one rising bar per step of the effort scale,
+   lit up to the level the route sends. Rungs light one after another when the level rises. */
+:root[data-shell='portal'] .portal-effort-ladder {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 1px;
+  height: 0.625rem;
+}
+
+:root[data-shell='portal'] .portal-effort-ladder > span {
+  width: 2px;
+  height: calc((var(--rung) + 1) / var(--rungs) * 100%);
+  border-radius: 1px;
+  background-color: currentColor;
+  opacity: 0.28;
+  transition: opacity var(--portal-motion-fast) var(--portal-ease) calc(var(--rung) * 30ms);
+}
+
+:root[data-shell='portal'] .portal-effort-ladder > span[data-on] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'] .portal-effort-ladder > span {
+    transition: none;
+  }
+}
+
 /* ── Primary circles: Send (brand) · Talk / Stop (high contrast) ──────────── */
 :root[data-shell='portal'] [data-portal-composer] .portal-composer-send {
   width: var(--composer-control-size);

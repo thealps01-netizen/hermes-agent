@@ -37,4 +37,6 @@
   --alt-composer-shadow: inset 0 0 0 1px rgba(183, 202, 250, 0.12), 0 18px 40px -18px rgba(0, 0, 0, 0.7);
   --alt-bubble: linear-gradient(180deg, #626ace, #4854b7);
   --alt-bubble-ink: #ffffff;
+  --alt-ladder-low: #fca3a4;
+  --alt-ladder-high: #64c5fc;
 }

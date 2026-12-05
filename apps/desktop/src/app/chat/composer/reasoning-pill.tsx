@@ -15,6 +15,8 @@ import { reasoningEffortClamp, reasoningEffortLabel } from '@/lib/reasoning-effo
 import { cn } from '@/lib/utils'
 import { $defaultReasoningEffort } from '@/store/session'
 
+import { EffortLadder, PortalSwapText } from './pill-motion'
+import { useComposerScope } from './scope'
 import type { ChatBarState } from './types'
 
 const PILL = cn(
@@ -39,6 +41,7 @@ export function ReasoningPill({ disabled, model }: { disabled: boolean; model: C
   const pending = useStore(view.$reasoningEffortPending)
   const defaultEffort = useStore($defaultReasoningEffort)
   const [open, setOpen] = useState(false)
+  const scope = useComposerScope()
 
   if (!model.reasoningMenuContent || model.supportsReasoning === false) {
     return null
@@ -82,7 +85,17 @@ export function ReasoningPill({ disabled, model }: { disabled: boolean; model: C
             type="button"
             variant="ghost"
           >
-            {pending ? <GlyphSpinner className="opacity-50" spinner="braille" /> : <span>{label}</span>}
+            {pending ? (
+              <GlyphSpinner className="opacity-50" spinner="braille" />
+            ) : (
+              <>
+                {/* The ladder shows what the route sends: a clamped Ultra lights the Max rung. */}
+                <EffortLadder effort={clamp ? clamp.wire : effort} />
+                <span>
+                  <PortalSwapText slotKey={`composer-effort:${scope.target}`} text={label} />
+                </span>
+              </>
+            )}
             <ChevronDown className="size-2.5 shrink-0 opacity-50" />
           </Button>
         </DropdownMenuTrigger>

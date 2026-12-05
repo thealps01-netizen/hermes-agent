@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { useContext } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ChatBarState } from '@/app/chat/composer/types'
 import { type SessionView, SessionViewProvider } from '@/app/chat/session-view'
@@ -29,8 +29,15 @@ const modelState = (over: Partial<ChatBarState['model']> = {}): ChatBarState['mo
   ...over
 })
 
+// These cases pin the label's wording; the Type transition between labels is pill-motion.test.tsx's.
+// Paused animations (Hermes' own switch) show each new label at once.
+beforeEach(() => {
+  window.document.documentElement.setAttribute('data-renderer-animations-paused', '')
+})
+
 afterEach(() => {
   cleanup()
+  window.document.documentElement.removeAttribute('data-renderer-animations-paused')
   $activeSessionId.set(null)
   setCurrentFastMode(false)
   setCurrentModel('')

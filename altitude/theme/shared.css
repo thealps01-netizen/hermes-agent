@@ -204,6 +204,14 @@
 }
 
 /* ── Composer and messages ──────────────────────────────────────────────────── */
+/* Effort ladder: lit rungs climb from the low colour to the high one (sunrise → cruising). */
+:root[data-shell='portal'][data-custom-skin] .portal-effort-ladder > span[data-on] {
+  background-color: color-mix(
+    in oklab,
+    var(--alt-ladder-high) calc(var(--rung) / (var(--rungs) - 1) * 100%),
+    var(--alt-ladder-low)
+  );
+}
 :root[data-shell='portal'][data-custom-skin] [data-slot='composer-surface'] {
   background: var(--alt-composer);
   border-color: var(--alt-card-rule);
