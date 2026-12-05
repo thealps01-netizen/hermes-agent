@@ -501,6 +501,32 @@
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] .portal-agent-subtitle {
   color: var(--alt-sel-ink-2);
+  /* Room round the status dot: its halo sat on the line's clipped left edge and was cut. The margins
+     give the room back, so the text stays where it was. */
+  padding: 2px 0 2px 4px;
+  margin: -2px 0 -2px -4px;
+}
+
+/* A card's status line ("12 needs you · 1 working") runs on under the card's hidden actions (menu,
+   new chat), which Hermes keeps in the layout at no opacity; it was cut mid-word at 147px. When the
+   actions show (card in reach), the line fades out before them. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] .portal-agent-subtitle:has(.portal-collapsed-rollup) {
+  margin-inline-end: -52px;
+}
+
+/* The line itself clips (above); the roll-up inside it clipped again at the dot's edge. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] .portal-collapsed-rollup--agent {
+  overflow: visible;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading']:is(:hover, :focus-within) .portal-agent-subtitle:has(.portal-collapsed-rollup) {
+  mask-image: linear-gradient(to left, transparent 52px, #000 68px);
+}
+
+/* Hermes' separator is " · ", but each part is a flex item, which drops the spaces round the dot;
+   "you·1" read as a hyphen. Keep them. */
+:root[data-shell='portal'][data-custom-skin] .portal-collapsed-rollup .portal-type-seg[data-tone='muted'] {
+  white-space: pre;
 }
 
 /* Cards are dark grounds in both looks, so their live roll-up reads in light inks. */
