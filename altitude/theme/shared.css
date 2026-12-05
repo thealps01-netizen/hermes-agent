@@ -50,6 +50,13 @@
   --ui-bg-elevated: var(--alt-menu);
   --ui-selection-background: var(--alt-selection);
   --dt-scrollbar-thumb: var(--alt-scrollbar);
+  /* Type: Gill Sans for every line of UI and prose (Gill Sans MT ships with Microsoft Office on
+     Windows, Gill Sans with macOS); Hermes' own stack behind it where neither is installed. A font
+     chosen in Appearance (--dt-font-chosen) still leads. Mono (code, status line) is unchanged. */
+  --alt-font: 'Gill Sans MT', 'Gill Sans', 'Gill Sans Nova';
+  --dt-font-sans: var(--alt-font), 'Segoe WPC', 'Segoe UI', system-ui, sans-serif, 'Segoe UI Emoji', emoji;
+  --portal-font-display: var(--dt-font-chosen, var(--alt-font)), var(--dt-font-sans);
+  --portal-font-body: var(--dt-font-chosen, var(--alt-font)), var(--dt-font-sans);
   /* The title band (portal-title-band.tsx): where the chat lives, and the command search. */
   --portal-title-band: on;
   /* A slim band: 34px (the least main allows), the window controls moved to match
