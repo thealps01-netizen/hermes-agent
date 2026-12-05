@@ -1,0 +1,1 @@
+export default async ({ page, log }) => { log(await page.evaluate(sels => sels.split('|').map(s => { const e = document.querySelector(s); if (!e) return s + ': none'; const cs = getComputedStyle(e); return `${s}: pad=${cs.padding} margin=${cs.margin} bd=${cs.borderWidth} ${cs.borderColor} r=${cs.borderRadius}` }).join('\n'), process.env.SEL)) }

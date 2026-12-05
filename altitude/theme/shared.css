@@ -442,7 +442,6 @@
 }
 :root[data-shell='portal'][data-custom-skin] [data-slot='composer-surface'] {
   background: var(--alt-composer);
-  border-color: var(--alt-card-rule);
   border-radius: 16px;
   box-shadow: var(--alt-composer-shadow);
 }
@@ -457,11 +456,40 @@
 }
 
 /* While a turn works, the status stack above the composer (previous tasks, queued turns) is the
-   composer's own glass and line, so the two read as one card instead of a grey slab on top of it. */
+   composer's own glass and line, so the two read as one card instead of a grey slab on top of it.
+   Hermes tucks the stack 3px inside the composer with no visible edge; with a visible edge that
+   left its side lines ending in mid-air over the composer's round top corners. So the stack takes
+   the composer's width (composer-root's 5px inline padding), drops its bottom line, and the
+   composer squares its top corners while the stack is open: one card, one continuous edge. */
 :root[data-shell='portal'][data-custom-skin] [data-slot='composer-status-stack'] > div {
   --composer-fill: var(--alt-composer);
-  border-color: var(--alt-card-rule);
+  margin-inline: 5px;
+  /* The composer's edge as Hermes draws it (!important in portal-composer): light, dark, focused. */
+  border-color: var(--portal-stroke-control);
+  border-bottom-width: 0;
   border-radius: 16px 16px 0 0;
+}
+
+:root.dark[data-shell='portal'][data-custom-skin] [data-slot='composer-status-stack'] > div {
+  border-color: var(--portal-stroke-hairline);
+}
+
+:root[data-shell='portal'][data-custom-skin]
+  [data-slot='composer-dock']:has([data-slot='composer-surface']:focus-within)
+  [data-slot='composer-status-stack']
+  > div {
+  border-color: var(--portal-stroke-field);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-slot='composer-surface'] {
+  transition: border-radius 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-shell='portal'][data-custom-skin]
+  [data-slot='composer-dock']:has(> .status-drawer:not([data-collapsed]) [data-slot='composer-status-stack'])
+  [data-slot='composer-surface'] {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
 }
 
 /* ── Run trace ──────────────────────────────────────────────────────────────
