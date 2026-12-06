@@ -527,8 +527,9 @@
 }
 
 /* ── Agent cards: a classical cover per agent (agent-covers.ts, --agent-cover) ─ */
-/* Every card is its painting at dusk: dimmed, with a veil on the text side. The open agent's painting
-   comes into full light; the one just left goes dark again. White text on every card. */
+/* Every card is its painting at dusk: dark and nearly grey, with a veil on the text side. The open
+   agent's painting comes into full light and full colour, so open and closed read apart at a glance.
+   White text on every card. */
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'] {
   isolation: isolate;
   --ui-text-primary: var(--alt-sel-ink);
@@ -548,7 +549,7 @@
   background:
     linear-gradient(90deg, var(--alt-cover-veil-0) 0%, var(--alt-cover-veil-1) 52%, var(--alt-cover-veil-2) 72%, transparent 90%),
     var(--agent-cover, var(--alt-sel)) center / cover no-repeat;
-  filter: brightness(var(--alt-cover-rest)) saturate(0.7);
+  filter: brightness(var(--alt-cover-rest)) saturate(0.25);
   /* The layer replaces Portal's card texture, which blends at a faint opacity. */
   mix-blend-mode: normal;
   opacity: 1;
@@ -559,7 +560,7 @@
 /* Hover brightens the painting only: a card that lifts under the pointer reads as the list moving. */
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading']:hover::before {
-  filter: brightness(calc(var(--alt-cover-rest) + 0.14)) saturate(0.8);
+  filter: brightness(calc(var(--alt-cover-rest) + 0.14)) saturate(0.45);
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent] {
@@ -568,7 +569,7 @@
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent]::before {
   /* Not full brightness: Lorrain's bright sky then lifts the pink "needs you" line under 4.5:1 (4.46 measured). */
-  filter: brightness(var(--alt-cover-open)) saturate(1);
+  filter: brightness(var(--alt-cover-open)) saturate(1.05);
 }
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] :is(.portal-agent-name, .portal-agent-subtitle, button) {
@@ -624,49 +625,6 @@
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] .portal-type-seg[data-tone='muted'] {
   color: var(--alt-sel-ink-2);
-}
-
-/* Selecting an agent: sunrise. A red light rises from the card's lower edge and fades as the painting
-   comes into full light. */
-:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(0deg, var(--alt-dusk-1) 0%, var(--alt-dusk-2) 45%, transparent 95%);
-  opacity: 0;
-  pointer-events: none;
-  /* Multiply only darkens: the light reads red-black over the painting and never lowers text contrast. */
-  mix-blend-mode: multiply;
-  animation: alt-sunrise 1600ms cubic-bezier(0.45, 0, 0.25, 1);
-}
-
-@keyframes alt-sunrise {
-  0% { opacity: 0; }
-  40% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* Leaving an agent (data-leaving-agent, use-leaving-mark.ts): sunset. The red light falls from the
-   card's top edge while the painting dims back to dusk. */
-:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-leaving-agent]:not([data-active-agent])::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(180deg, var(--alt-dusk-1) 0%, var(--alt-dusk-2) 45%, transparent 95%);
-  opacity: 0;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  animation: alt-sunset 1200ms cubic-bezier(0.45, 0, 0.25, 1);
-}
-
-@keyframes alt-sunset {
-  0% { opacity: 0; }
-  30% { opacity: 0.85; }
-  100% { opacity: 0; }
 }
 
 /* ── State marks (one 11px slot, portal-live-mark.tsx) ──────────────────────── */
@@ -1411,8 +1369,7 @@
     transition: none;
   }
 
-  :root[data-shell='portal'][data-custom-skin] :is(.portal-indicator-glyph, .portal-indicator-dot--attention, .portal-indicator-done path),
-  :root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading']:is([data-active-agent], [data-leaving-agent])::after {
+  :root[data-shell='portal'][data-custom-skin] :is(.portal-indicator-glyph, .portal-indicator-dot--attention, .portal-indicator-done path) {
     animation: none;
   }
 

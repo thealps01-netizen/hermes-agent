@@ -33,6 +33,9 @@ what the owner saw in the running app; those items are not measured yet.
    do it with item 1.
 6. **Font size in the installer**: Cormorant Garamond and Inter add 2.1 MB. A Latin-only subset
    halves that but drops Cyrillic, Greek and Vietnamese. The owner decides.
+7. **Leaving mark is unused**: `use-leaving-mark.ts` (and its test) marks the card just deselected so
+   the red sunset pass could run; that pass is removed. Delete the hook, or keep it for a future
+   leaving animation. The owner decides.
 
 ## Open questions for the owner
 

@@ -8,7 +8,7 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 
 | Path | What it is |
 |---|---|
-| `apps/desktop/src/themes/altitude/` | The theme itself, built into the app (see "Built-in theme" below): `altitude.css` holds the rules both modes share (surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers and the sunrise and sunset passes, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, the run trace, separate column cards, state marks, tabs, composer, approval deck, message bubbles) and reads only `--alt-*` variables and the app's `--agent-cover`; `night.css` and `day.css` hold each mode's `--alt-*` variables (Night: violet window, navy panels, blue accent; Day: calm grey-blue surfaces, dark ink accent); `fonts.css` declares the bundled faces; `index.ts` registers the theme. |
+| `apps/desktop/src/themes/altitude/` | The theme itself, built into the app (see "Built-in theme" below): `altitude.css` holds the rules both modes share (surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers dark when closed and in full colour when open, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, the run trace, separate column cards, state marks, tabs, composer, approval deck, message bubbles) and reads only `--alt-*` variables and the app's `--agent-cover`; `night.css` and `day.css` hold each mode's `--alt-*` variables (Night: violet window, navy panels, blue accent; Day: calm grey-blue surfaces, dark ink accent); `fonts.css` declares the bundled faces; `index.ts` registers the theme. |
 | `sandbox.ts` | Starts the repository's mock model server and this checkout's desktop app in isolation: own `HERMES_HOME`, Electron user data and backend, API keys stripped, no `hermes://` registration, a CDP port for probes. Command approvals stay on (`approvals.mode: manual`), unlike the e2e config it reuses, so the mock's scripted `rm -rf` waits for a click. |
 | `restart.sh` | Stops only processes whose command line names this checkout, then relaunches the sandbox. |
 | `look.sh` | Sets the sandbox's `display.skin` to `altitude` (never the owner's config) and its colour mode: `night` is dark mode, `day` light mode; then restarts it. |
@@ -67,12 +67,13 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   paint it. Tests: `app/chat/sidebar/portal/agent-covers.test.ts`.
 - **Leaving mark** (`app/chat/sidebar/portal/use-leaving-mark.ts`). The card just deselected carries
   `data-leaving-agent` until its own animation ends (2 s at most), because a CSS animation only starts when its
-  selector begins to match. Tests: `use-leaving-mark.test.tsx`.
+  selector begins to match. Tests: `use-leaving-mark.test.tsx`. No Altitude rule reads it since the red
+  sunrise and sunset passes were removed; see TODO.md.
 
-  With both, the Altitude themes show every card as its painting at dusk (dimmed, veiled on the text side). The open
-  agent's painting comes into full light while a red light rises from its lower edge; the card just left dims back
-  while the red light falls from its top. The red light blends with `multiply`, so it only darkens and white text
-  keeps at least 4.5:1 through the whole change (measured at the light's peak and after it settles, in both looks).
+  The Altitude themes show every closed card as its painting at dusk: dark (38–42% brightness) and nearly grey
+  (25% saturation), veiled on the text side. The open agent's painting comes into full colour at 90% brightness
+  over 1.1 s, so open and closed read apart at a glance: the same card measured 113 open and 50 closed (mean
+  brightness, 0–255, on the painting side). White text keeps at least 4.5:1 on every card in view.
 
   | Cover | Painting | Source |
   |---|---|---|

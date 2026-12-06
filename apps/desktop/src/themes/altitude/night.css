@@ -59,10 +59,8 @@
   --alt-sel-shadow: 0 8px 22px -10px rgba(39, 102, 198, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   --alt-sel-ink: #ffffff;
   --alt-sel-ink-2: rgba(255, 255, 255, 0.9);
-  --alt-dusk-1: rgba(231, 80, 96, 0.85);
-  --alt-dusk-2: rgba(252, 163, 164, 0.45);
   /* Agent covers: resting brightness, and the text-side veil's three stops (left to right). */
-  --alt-cover-rest: 0.6;
+  --alt-cover-rest: 0.4;
   --alt-cover-open: 0.9;
   --alt-cover-veil-0: rgba(8, 10, 24, 0.76);
   --alt-cover-veil-1: rgba(8, 10, 24, 0.64);
