@@ -2289,15 +2289,8 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
 }
 
 /* The rail's customize "+" and its panel (rail-customize.tsx, `--portal-rail-customize`). The "+" is a rail
-   row with a dashed slot for its icon, so it reads as a place to put something, not a page. */
-:root[data-shell='portal'] .portal-rail-customize .portal-nav-row-icon {
-  /* The dashed slot sits outside the glyph's box, and the plus is drawn small inside it. */
-  outline: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent);
-  outline-offset: 3px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-}
-
+   row like the pages, its plus a step quieter (tertiary ink) so it reads as a tool, not a page. Both
+   popovers here use the menu surface, which has no arrow, as the app's other menus. */
 :root[data-shell='portal'] .portal-rail-customize {
   color: var(--ui-text-tertiary);
 }

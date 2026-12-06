@@ -120,6 +120,7 @@ export function RoutinePeekRow({ busy, job, onOpenPage, onRunNow, onToggle }: Ro
         collisionPadding={12}
         role="dialog"
         side="left"
+        variant="menu"
         sideOffset={14}
       >
         <header className="portal-routine-peek-head">

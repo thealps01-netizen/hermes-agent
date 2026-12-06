@@ -109,7 +109,7 @@ export function PortalBandLive() {
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="portal-band-live-list" sideOffset={8}>
+      <PopoverContent align="end" className="portal-band-live-list" sideOffset={8} variant="menu">
         {live.needsInput.length > 0 && (
           <section aria-label={f.needsInput}>
             <h4 className="portal-band-live-head">{f.needsInput}</h4>

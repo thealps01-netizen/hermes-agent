@@ -58,7 +58,7 @@ export function RailCustomize({ candidates, collapsed, onOpenMarket, openRequest
           </button>
         </PopoverTrigger>
       </Tip>
-      <PopoverContent align="start" className="portal-rail-panel" side="right" sideOffset={12}>
+      <PopoverContent align="start" className="portal-rail-panel" side="right" sideOffset={12} variant="menu">
         <h3 className="portal-rail-panel-title">{r.customize}</h3>
         <p className="portal-rail-panel-hint">{r.hint}</p>
         <h4 className="portal-rail-panel-head">{r.onRail}</h4>

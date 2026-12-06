@@ -302,7 +302,7 @@ export function PortalSystemCorner({ children }: { children: ReactNode }) {
           </button>
         </PopoverTrigger>
       </Tip>
-      <PopoverContent align="end" className="portal-system-corner-panel" side="right" sideOffset={12}>
+      <PopoverContent align="end" className="portal-system-corner-panel" side="right" sideOffset={12} variant="menu">
         {open && children}
       </PopoverContent>
     </Popover>
