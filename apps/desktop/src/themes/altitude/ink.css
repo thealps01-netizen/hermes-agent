@@ -38,10 +38,10 @@
   --alt-menu-lift-shadow: none;
   --alt-star: #b8741a;
   --alt-step-track: rgba(20, 20, 22, 0.18);
-  --alt-badge: #141416;
-  --alt-badge-shadow: 0 8px 18px -10px rgba(20, 20, 22, 0.5);
-  --alt-wing: #ffffff;
-  --alt-boot-wing: linear-gradient(180deg, #2a2a2e, #141416);
+  /* The rail's wing is Slate's, on the Slate rail; the opening screen is the white page, so its wing
+     is Slate's dark ink. */
+  --alt-wing: linear-gradient(180deg, #c9e1ff, #58a6ff 55%, #3b82d6);
+  --alt-boot-wing: linear-gradient(180deg, #2b3a55, #0d1117);
   --alt-lane: #30363d;
   /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */
   --alt-lane-main: #55565c;

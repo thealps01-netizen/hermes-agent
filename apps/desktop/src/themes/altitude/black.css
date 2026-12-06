@@ -41,8 +41,6 @@
   --alt-menu-lift-shadow: none;
   --alt-star: #e7a33e;
   --alt-step-track: rgba(201, 209, 217, 0.2);
-  --alt-badge: linear-gradient(180deg, #21262d, #090d13);
-  --alt-badge-shadow: 0 8px 18px -10px rgba(1, 4, 9, 0.8);
   --alt-wing: linear-gradient(180deg, #c9e1ff, #58a6ff 55%, #3b82d6);
   --alt-lane: #30363d;
   /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */

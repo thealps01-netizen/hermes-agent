@@ -40,11 +40,8 @@
   --alt-menu-lift-shadow: 0 1px 2px rgba(30, 50, 80, 0.12), 0 0 0 1px rgba(27, 36, 51, 0.05);
   --alt-star: #b8741a;
   --alt-step-track: rgba(27, 36, 51, 0.18);
-  --alt-badge: #141c2e;
-  --alt-badge-shadow: 0 8px 18px -10px rgba(20, 28, 46, 0.55);
-  --alt-wing: #ffffff;
-  /* The opening wing stands on the light ground alone: the badge's ink, not its white. */
-  --alt-boot-wing: linear-gradient(180deg, #2a3f7a, #443784 60%, #6d4a9a);
+  /* The wing stands on the light rail and the light opening screen: ink, not white. */
+  --alt-wing: linear-gradient(180deg, #2a3f7a, #443784 60%, #6d4a9a);
   /* The subagent lane, opaque (shared.css): the line colour it had over the sheet. */
   --alt-lane: #b5bcc3;
   /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */
