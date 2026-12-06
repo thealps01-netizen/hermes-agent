@@ -885,6 +885,12 @@ function minimalValueSummary(value: unknown): string {
 }
 
 function fallbackDetailText(args: unknown, result: unknown): string {
+  // A call's duration is the row's own label (durationLabel); listing it again as a detail line repeats it.
+  if (result && typeof result === 'object' && !Array.isArray(result) && 'duration_s' in result) {
+    const { duration_s: _duration, ...rest } = result as Record<string, unknown>
+    result = rest
+  }
+
   const argContext = contextValue(args)
   const resultContext = contextValue(result)
 

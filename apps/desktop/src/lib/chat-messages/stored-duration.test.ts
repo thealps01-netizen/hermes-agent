@@ -50,6 +50,32 @@ describe('a stored tool row', () => {
     expect(part.toolResultMetadata).toEqual({ duration_s: 1, inline_diff: '--- a\n+++ b' })
   })
 
+  it('shows the duration as the row duration only, never as a line of a failed call details', () => {
+    const part = toChatMessages([
+      { role: 'user', content: 'Read it' },
+      {
+        role: 'assistant',
+        content: '',
+        tool_calls: [{ id: 'call-2', type: 'function', function: { name: 'read_file', arguments: '{"path":"README.md"}' } }]
+      },
+      {
+        role: 'tool',
+        name: 'read_file',
+        tool_call_id: 'call-2',
+        content: '{"error":"File not found: README.md","total_lines":0}',
+        display_metadata: { tool_result_metadata: { duration_s: 1.216 } }
+      }
+    ])
+      .flatMap(message => message.parts)
+      .find(candidate => candidate.type === 'tool-call')
+
+    const view = buildToolView(part as never, '')
+
+    expect(view.detail).toContain('File not found')
+    expect(view.detail).not.toMatch(/duration/i)
+    expect(view.durationLabel).toBeTruthy()
+  })
+
   it('ignores a duration that is not a number', () => {
     expect(storedPart({ duration_s: 'soon' }).toolResultMetadata).toBeUndefined()
   })
