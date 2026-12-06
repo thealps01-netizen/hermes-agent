@@ -1156,7 +1156,13 @@ function storedToolResultMetadata(toolMessage: SessionMessage): ToolResultMetada
   const display = parseMaybeJsonObject(toolMessage.display_metadata)
   const metadata = parseMaybeJsonObject(display.tool_result_metadata)
 
-  return typeof metadata.inline_diff === 'string' ? { inline_diff: metadata.inline_diff } : undefined
+  // The diff an edit made and how long the call took, as the gateway stored them with the row.
+  const stored: ToolResultMetadata = {
+    ...(typeof metadata.duration_s === 'number' && Number.isFinite(metadata.duration_s) ? { duration_s: metadata.duration_s } : {}),
+    ...(typeof metadata.inline_diff === 'string' ? { inline_diff: metadata.inline_diff } : {})
+  }
+
+  return Object.keys(stored).length ? stored : undefined
 }
 
 function storedToolPreviewFields(toolMessage: SessionMessage): {

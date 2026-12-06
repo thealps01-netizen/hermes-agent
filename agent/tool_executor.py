@@ -1192,6 +1192,16 @@ def _commit_tool_result(
                 tool_message["display_metadata"] = metadata
         except Exception as callback_error:
             logging.debug("Tool result metadata callback error: %s", callback_error)
+    # How long the call took, kept with the row as display-only metadata (the model never sees it): the
+    # live ``tool.completed`` event reports the same duration, and a transcript loaded from storage
+    # shows it again. Every runtime runs this executor, so the row carries it whichever one ran the turn.
+    if not blocked and isinstance(tool_duration, (int, float)) and tool_duration >= 0:
+        display = tool_message.get("display_metadata")
+        display = dict(display) if isinstance(display, dict) else {}
+        result_metadata = display.get("tool_result_metadata")
+        display["tool_result_metadata"] = {**(result_metadata if isinstance(result_metadata, dict) else {}),
+                                           "duration_s": round(float(tool_duration), 3)}
+        tool_message["display_metadata"] = display
     stamp_data_use(tool_message, sorted(data_use))
     messages.append(tool_message)
     if not _flush_session_db_after_tool_progress(agent, messages, stage=f"tool result {function_name}"):

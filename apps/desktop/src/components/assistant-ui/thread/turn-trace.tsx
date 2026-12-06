@@ -173,27 +173,47 @@ interface TurnTiming {
   total: null | number
 }
 
-function readTiming(messages: readonly unknown[], ids: readonly string[]): string {
-  const byId = new Map(
-    (messages as { id: string; createdAt?: Date; status?: { type?: string }; metadata?: { custom?: Record<string, unknown> } }[]).map(
-      message => [message.id, message]
-    )
-  )
+interface TimedMessage {
+  id: string
+  role?: string
+  createdAt?: Date
+  status?: { type?: string }
+  metadata?: { custom?: Record<string, unknown> }
+}
 
-  const own = ids.map(id => byId.get(id)).filter(message => message !== undefined)
-  const first = own[0]?.createdAt?.getTime?.() ?? null
+const timeOf = (message: TimedMessage | undefined): null | number => {
+  const ms = message?.createdAt?.getTime?.()
+
+  return typeof ms === 'number' && Number.isFinite(ms) ? ms : null
+}
+
+/**
+ * How long the response took, from the message that asked (the user's message right before it, else
+ * the response's first message) to the end of its last message: the last message's start plus its
+ * duration while the stream reported one, else its own time (a message loaded from storage carries the
+ * time its row was stored, and no duration). Never "now": a settled turn's length does not grow.
+ */
+export function readTiming(messages: readonly unknown[], ids: readonly string[]): string {
+  const list = messages as readonly TimedMessage[]
+  const index = new Map(list.map((message, position) => [message.id, position]))
+  const own = ids.flatMap(id => {
+    const position = index.get(id)
+
+    return position === undefined ? [] : [list[position]!]
+  })
+
+  const firstPosition = index.get(ids[0] ?? '')
+  const asked = firstPosition ? list[firstPosition - 1] : undefined
+  const since = timeOf(asked?.role === 'user' ? asked : own[0])
   const last = own.at(-1)
-  const lastStart = last?.createdAt?.getTime?.()
+  const lastStart = timeOf(last)
   const lastDuration = last?.metadata?.custom?.durationS
   const running = own.some(message => message.status?.type === 'running')
-
-  const total =
-    !running && first !== null && lastStart !== undefined && typeof lastDuration === 'number'
-      ? Math.max(0, Math.round((lastStart - first) / 1000 + lastDuration))
-      : null
+  const end = lastStart === null ? null : lastStart + (typeof lastDuration === 'number' ? lastDuration * 1000 : 0)
+  const total = !running && since !== null && end !== null ? Math.max(0, Math.round((end - since) / 1000)) : null
 
   // A string, so the selector's result compares equal across the stream's token flushes.
-  return JSON.stringify({ running, since: first, total } satisfies TurnTiming)
+  return JSON.stringify({ running, since, total } satisfies TurnTiming)
 }
 
 export const TurnTrace: FC<TurnTraceProps> = ({ children, ids }) => {
@@ -284,7 +304,8 @@ export const TurnTrace: FC<TurnTraceProps> = ({ children, ids }) => {
   }, [foldPending, userChose])
 
   const elapsed = useElapsedSeconds(working, `turn-trace:${ids[0] ?? ''}`, timing.since ?? undefined)
-  const seconds = working ? elapsed : (timing.total ?? elapsed)
+  // Settled: the turn's own length, never the time since it started (that grows after a reload).
+  const seconds = working ? elapsed : timing.total
   const hasSteps = geometry.steps + geometry.subagents > 0
 
   const toggle = () => {
@@ -343,13 +364,15 @@ export const TurnTrace: FC<TurnTraceProps> = ({ children, ids }) => {
           >
             <Codicon data-slot="turn-trace-chevron" name="chevron-down" />
             <span data-slot="turn-trace-title">
-              {working ? t.assistant.thread.traceWorking : t.assistant.thread.traceWorkedFor(formatElapsed(seconds))}
+              {working
+                ? t.assistant.thread.traceWorking
+                : seconds !== null && t.assistant.thread.traceWorkedFor(formatElapsed(seconds))}
             </span>
             <span data-slot="turn-trace-meta">
               {[
                 geometry.steps ? t.assistant.thread.traceSteps(geometry.steps) : null,
                 geometry.subagents ? t.assistant.thread.traceSubagents(geometry.subagents) : null,
-                working ? formatElapsed(seconds) : null
+                working && seconds !== null ? formatElapsed(seconds) : null
               ]
                 .filter(Boolean)
                 .join(' · ')}

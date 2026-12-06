@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 
-import { traceParts } from './turn-trace'
+import { readTiming, traceParts } from './turn-trace'
 
 /** A response group as Hermes renders it: assistant messages' parts, then a background result.
  *  The markup is this file's own constant fixtures, never user input. */
@@ -75,5 +75,41 @@ describe('traceParts', () => {
 
     expect(parts.flatMap(part => part.steps)).toEqual([])
     expect(parts[0]?.inCard).toBe(false)
+  })
+})
+
+describe('readTiming', () => {
+  const at = (seconds: number) => new Date(seconds * 1000)
+  const timing = (messages: unknown[], ids: string[]) => JSON.parse(readTiming(messages, ids))
+
+  it('counts a live-settled turn from the asking message to the end of its last message', () => {
+    const messages = [
+      { id: 'u', role: 'user', createdAt: at(100) },
+      { id: 'a1', role: 'assistant', createdAt: at(101), status: { type: 'complete' } },
+      { id: 'a2', role: 'assistant', createdAt: at(110), status: { type: 'complete' }, metadata: { custom: { durationS: 4.4 } } }
+    ]
+
+    expect(timing(messages, ['a1', 'a2'])).toEqual({ running: false, since: 100_000, total: 14 })
+  })
+
+  it('counts a turn loaded from storage by its stored times, not the time since it started', () => {
+    // No durationS on stored messages: the last message's own time is its end.
+    const messages = [
+      { id: 'u', role: 'user', createdAt: at(1000) },
+      { id: 'a1', role: 'assistant', createdAt: at(1001) },
+      { id: 's', role: 'system', createdAt: at(1020) },
+      { id: 'a2', role: 'assistant', createdAt: at(1021) }
+    ]
+
+    expect(timing(messages, ['a1', 's', 'a2']).total).toBe(21)
+  })
+
+  it('starts from the first own message when no user message asked, and has no total while running', () => {
+    const messages = [
+      { id: 'a1', role: 'assistant', createdAt: at(50) },
+      { id: 'a2', role: 'assistant', createdAt: at(55), status: { type: 'running' } }
+    ]
+
+    expect(timing(messages, ['a1', 'a2'])).toEqual({ running: true, since: 50_000, total: null })
   })
 })

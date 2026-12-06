@@ -11,9 +11,17 @@ what the owner saw in the running app; those items are not measured yet.
    - A finished subagent's steps do not reach the parent chat. A background delegation's row stays
      `dispatched` after its subagents finish (nothing watches it, `delegate-model.ts`), so the card
      draws it as finished.
-   - Open: a settled turn shows no per-step durations (Hermes keeps them only while the step runs),
-     and a background subagent's row shows its task without its result (the result arrives as the
-     separate background row under it).
+   - Done: a step's duration survives a reload. The agent's tool executor stores it with the tool
+     row as display-only metadata (`display_metadata.tool_result_metadata.duration_s`), which the
+     desktop already reads for an edit's diff. The header's "Worked for" is measured from the stored
+     times, so it no longer grows with the time since the turn started.
+   - Open: after the turn that dispatched them is over, a background subagent's row shows only its
+     task, without its result or duration. Its outcome arrives as the separate "Subagent Tasks
+     Completed" row, and the full report is inside that row. To fill the subagent's row, the
+     notification's stored row would need each task's outcome. Automation admissions accept only a
+     closed set of metadata keys (`_AUTOMATION_METADATA` in `gateway/session_automation.py`), and a
+     key outside the set refuses the notification (`invalid_params`). So the outcomes would have to
+     be added to that set and carried through the admission snapshot.
 2. ~~Hover fills are not centred or aligned~~ Done. `steps/hover-sweep.mjs` hovers every control in
    the title band, rail, sidebar, tab strip, chat bar, composer and status line (and, with
    `MENU=model`, the model picker's rows) and measures the fill against the drawn content. Fixed:

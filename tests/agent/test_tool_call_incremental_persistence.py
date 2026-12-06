@@ -538,6 +538,37 @@ def test_connector_data_use_rides_the_tool_message_and_survives_a_reload(tmp_pat
 
 
 @pytest.mark.parametrize("executor_mode", ["sequential", "concurrent"])
+def test_tool_duration_rides_the_tool_row_display_metadata_and_survives_a_reload(tmp_path, executor_mode):
+    """The live ``tool.completed`` event carries the call's duration; the tool row keeps it beside the
+    result as display-only metadata (content untouched, never sent to the model), so a transcript loaded
+    from the session DB shows the same duration."""
+    agent = _make_agent()
+    db_path = tmp_path / "state.db"
+    db = _attach_real_session_db(agent, db_path, "duration")
+    messages = [{"role": "user", "content": "search"},
+                {"role": "assistant", "content": "", "tool_calls": [
+                    {"id": "timed-call", "type": "function", "function": {"name": "web_search", "arguments": "{}"}}]}]
+    agent._flush_messages_to_session_db(messages)
+    completed = []
+    agent.tool_progress_callback = lambda event, *a, **kw: completed.append(kw.get("duration")) if event == "tool.completed" else None
+
+    try:
+        with (patch("tools.calls.handle_function_call", return_value='{"results": []}'),
+              patch("agent.tool_executor.maybe_persist_tool_result", side_effect=lambda **kw: kw["content"])):
+            getattr(agent, f"_execute_tool_calls_{executor_mode}")(
+                SimpleNamespace(content="", tool_calls=[_mock_tool_call(call_id="timed-call")]), messages, "task-1")
+    finally:
+        db.close()
+
+    plain = make_tool_result_message("web_search", '{"results": []}', "timed-call")
+    assert messages[-1]["content"] == plain["content"]
+    stored = messages[-1]["display_metadata"]["tool_result_metadata"]["duration_s"]
+    assert completed and stored == round(completed[0], 3)
+    durable = _durable_messages(db_path, "duration")[-1]
+    assert durable["display_metadata"]["tool_result_metadata"]["duration_s"] == stored
+
+
+@pytest.mark.parametrize("executor_mode", ["sequential", "concurrent"])
 def test_failed_tool_result_persist_blocks_completion_projection(executor_mode):
     agent = _make_agent()
     tool_call = _mock_tool_call(call_id="failed-persist")
