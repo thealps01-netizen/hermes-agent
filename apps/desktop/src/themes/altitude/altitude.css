@@ -25,7 +25,6 @@
   --portal-surface-collection: var(--alt-card);
   --portal-stroke-divider: var(--alt-line);
   --portal-stroke-hairline: var(--alt-line);
-  --portal-sidebar-machine-fill: transparent;
   --portal-sidebar-agent-fill: var(--alt-card);
   --portal-sidebar-agent-fill-open: var(--alt-card);
   --portal-sidebar-agent-rule: var(--alt-card-rule);
@@ -654,10 +653,6 @@
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar,
 :root[data-shell='portal'][data-custom-skin] [data-slot='sidebar'] {
   background: var(--alt-sheet);
-}
-
-:root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'] {
-  background: transparent;
 }
 
 /* The machine heading (dot, "This device", Connected, +) is a section label, as the comp heads its
