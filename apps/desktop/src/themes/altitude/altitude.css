@@ -203,6 +203,45 @@
   font-size: 12.5px;
 }
 
+/* The band's own controls in Altitude's inks: quiet buttons, the live pill on the sky like the search
+   field, its marks in the live and attention colours. */
+:root[data-shell='portal'][data-custom-skin] :is(.portal-title-band-button, .portal-title-band-crumb) {
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+:root[data-shell='portal'][data-custom-skin] :is(.portal-title-band-button, .portal-title-band-crumb):hover:not(:disabled),
+:root[data-shell='portal'][data-custom-skin] :is(.portal-title-band-crumb[data-state='open'], .portal-title-band-button[aria-pressed='true']) {
+  background-color: var(--alt-hover);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-title-band-button {
+  inline-size: 26px;
+  block-size: 26px;
+  font-size: 15px;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-band-live {
+  block-size: 24px;
+  border-color: var(--alt-line);
+  background-color: var(--alt-field);
+  font-size: 11.5px;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-band-live:hover,
+:root[data-shell='portal'][data-custom-skin] .portal-band-live[data-state='open'] {
+  background-color: var(--alt-hover);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-state='working'] > .portal-band-live-mark {
+  background: var(--alt-live);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-state='needs-input'] > .portal-band-live-mark {
+  background: var(--alt-attn);
+  box-shadow: 0 0 0 3px var(--alt-attn-halo);
+}
+
 /* Hover fills that frame their content evenly (steps/hover-sweep.mjs; "centred" means the drawn glyph
    or chip edge, not the icon's square). Hermes trims the chevron side by its own padding; the chevron
    glyph sits ~2-3px inside its box, so that side read wider. */
