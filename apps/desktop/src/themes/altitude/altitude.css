@@ -537,7 +537,9 @@
   height: calc(10px + var(--rung) * 5px);
   border-radius: 3px;
   background: var(--alt-step-track);
-  transition: background-color 220ms ease-out;
+  transition:
+    background-color 220ms ease-out,
+    box-shadow 120ms ease-out;
 }
 
 :root[data-shell='portal'][data-custom-skin] [data-effort-steps] > :nth-child(2) { --rung: 1; }
@@ -563,6 +565,19 @@
   font-weight: 600;
   color: var(--ui-text-primary);
   pointer-events: none;
+}
+
+/* Hover and keyboard focus: the bars rise from one baseline, so the item's own box (the ladder's full
+   height) sat unevenly round a short bar. The fill is drawn round the bar instead, an even 5px on every
+   side, in a tenth of the text ink (the menus' white lift would vanish on Day's white menu); the item
+   keeps the full height as its click target. `:not(#alt)` outranks the menus' own lift above. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-effort-steps] > [role='menuitemradio']:is([data-highlighted], :focus) {
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-effort-steps] > [role='menuitemradio']:is([data-highlighted], :focus-visible)::before {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-text-primary) 10%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
