@@ -20,7 +20,7 @@ import { KbdCombo } from '@/components/ui/kbd'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
-import { ChevronDown, Plus, Search } from '@/lib/icons'
+import { ChevronDown, Search } from '@/lib/icons'
 import { openCommandPalette } from '@/store/command-palette'
 import { recordAction } from '@/store/desktop-metrics'
 import { $bindings, bindingsFor } from '@/store/keybinds'
@@ -177,8 +177,6 @@ function PortalBandAgent({ agent }: { agent: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button aria-label={`${c.newSessionIn}: ${agent}`} className="portal-title-band-crumb" data-slot="portal-title-band-agent" type="button">
-          {/* The plus says what the menu does (a new chat in an agent); the name alone read as where you are. */}
-          <Plus aria-hidden className="portal-title-band-chevron" />
           <span className="portal-title-band-agent">{agent}</span>
           <ChevronDown aria-hidden className="portal-title-band-chevron" />
         </button>

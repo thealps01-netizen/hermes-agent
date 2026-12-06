@@ -674,14 +674,14 @@
   background: var(--alt-sheet);
 }
 
-/* The machine heading (dot, "This device", Connected, +) is a section label, as the comp heads its
-   agent list with a small muted capital label: no card, no sticky bar (Hermes pins it over the list
-   with its own fill, which read as a lighter block), the status in the quiet ink (the dot keeps the
-   tone), the new-agent + when the label is in reach. */
+/* The machine heading (dot, "This device", Connected, +) is the top of Hermes' faint machine card:
+   it keeps the card's corners (all four closed, the top two open), so its hover fills the card's top
+   flush. It is not pinned over the list (Hermes' sticky bar with its own fill read as a lighter
+   block); the status is in the quiet ink (the dot keeps the tone), the new-agent + shows when the
+   label is in reach. */
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'] > [data-slot='gateway-heading'] {
   position: static;
   background: none;
-  border-radius: 8px;
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='gateway-group'] > [data-slot='gateway-heading']:hover {
