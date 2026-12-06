@@ -36,6 +36,23 @@ what the owner saw in the running app; those items are not measured yet.
 7. **Leaving mark is unused**: `use-leaving-mark.ts` (and its test) marks the card just deselected so
    the red sunset pass could run; that pass is removed. Delete the hook, or keep it for a future
    leaving animation. The owner decides.
+8. **Usage dock** (owner's idea; reference picture, not to be copied:
+   `.altitude-sandbox/refs/usage-dock-ref.png`, kept out of git because it is someone else's
+   artwork). In the picture a black side panel grows out of the screen edge with concave, poured
+   curves where it meets the wallpaper; inside it, one ring per AI provider (its logo in the
+   centre, the ring filled to the share of its quota used, the percentage under it), and a settings
+   button at the foot.
+   - What to take: at-a-glance model quota per provider, as rings, in a dark panel that grows out
+     of the window's edge.
+   - Fitting it to Altitude: the rings use the trace's line language (1.6px strokes, the lane
+     colours), not the picture's neon; the percentage in the body face with tabular numbers; the
+     panel's poured curve only where it leaves the window edge, like the subagent fork's S-curve,
+     so the curve is a shared motif rather than new decoration. In Ink it can grow out of the black
+     rail; in Night and Black out of the window's sky.
+   - Where: the rail's foot (above Settings) or the Agent Station column (item 4); decide with item 4.
+   - First check: whether Hermes knows each provider's usage and limit (the model picker shows
+     usage lines per provider group; find their source and whether a limit or reset time comes with
+     it). Without a real limit there is no honest percentage: show spend or tokens instead, or wait.
 
 ## Open questions for the owner
 
