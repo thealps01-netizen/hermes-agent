@@ -999,6 +999,34 @@
   border-radius: 8px;
 }
 
+/* A tab that is not open still reads as a tab: a soft well of the strip's own ink (no divider lines),
+   a little apart from its neighbours, and a long title ends in an ellipsis instead of mid-letter. The
+   open tab keeps the card that glides to it. */
+:root[data-shell='portal'][data-custom-skin] [data-zone-tabstrip] [role='tab']:not([data-active='true']) {
+  background: color-mix(in srgb, var(--ui-text-primary) 5%, transparent);
+  color: var(--ui-text-secondary);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-zone-tabstrip] [role='tab']:not([data-active='true']):hover {
+  background: color-mix(in srgb, var(--ui-text-primary) 9%, transparent);
+  box-shadow: none;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-zone-tabstrip] [role='tab'] + [role='tab'] {
+  margin-inline-start: 4px;
+}
+
+:root[data-shell='portal'][data-custom-skin]
+  [data-zone-tabstrip]
+  [role='tab']:not([data-active='true'])
+  + [role='tab']:not([data-active='true'])::before {
+  display: none;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-zone-tabstrip] [role='tab'] .truncate {
+  text-overflow: ellipsis;
+}
+
 :root[data-shell='portal'][data-custom-skin] [data-zone-tabstrip] [data-slot='pane-tab-glide'] {
   border-radius: 8px;
   background: var(--alt-card-hi);
