@@ -21,7 +21,10 @@ vi.mock('@/store/session-focus', () => ({
   $focusedSessionIsTile: atom(false),
   $focusedStoredSessionId: atom(null)
 }))
+// $connection: the rail's menus place themselves by the window chrome (portal-status-menu.tsx), read
+// when the status corner's module loads.
 vi.mock('@/store/session', () => ({
+  $connection: atom(null),
   $freshDraftReady: atom(false),
   $gatewayState: atom('open')
 }))
