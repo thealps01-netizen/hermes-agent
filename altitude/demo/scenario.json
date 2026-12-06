@@ -1,0 +1,49 @@
+{
+  "comment": "Altitude demo scenario, read by altitude/sandbox.ts --scenario. Each prompt is what the user types and what the chat list shows; its steps go only to the mock inference server (the sandbox's proxy appends them as E2E_STEPS to the provider request), so no test markup reaches the screen. A subagent's script is keyed by its goal the same way. Commands are harmless (sleep/echo); the ops chat's rm waits for approval and is never approved.",
+  "agents": ["researcher", "designer", "ops"],
+  "prompts": {
+    "Draft the v0.24 release notes": [
+      { "think": "Read the changelog since the last tag, then group the entries.", "calls": [["terminal", { "command": "sleep 1 && echo 12 entries since v0.23" }]] },
+      { "say": "Drafted the notes: three features, seven fixes and two breaking changes, with an upgrade note for each breaking one." }
+    ],
+    "Why does the Windows CI job time out?": [
+      { "think": "Look at the slowest steps of the last few runs.", "calls": [["terminal", { "command": "sleep 1 && echo slowest: dependency install 11m" }]] },
+      { "say": "The dependency install runs without a cache on Windows and takes 11 minutes; caching it brings the job back under the limit." }
+    ],
+    "Check both palettes for contrast and split the screenshots": [
+      { "think": "Two palettes to compare side by side. Look at what is in the folder first, then measure contrast.", "calls": [["terminal", { "command": "sleep 2 && echo palettes: night day" }]] },
+      { "say": "Found the palette notes. Reading them and checking the build before I split the work.", "calls": [["read_file", { "path": "palettes.md" }], ["terminal", { "command": "sleep 2 && echo build ok" }]] },
+      { "calls": [["delegate_task", { "tasks": [{ "goal": "Measure contrast for both palettes" }, { "goal": "Split the screenshots into shards" }] }]] },
+      { "calls": [["terminal", { "command": "sleep 2 && echo merged" }]] },
+      { "say": "Both palettes pass: the lowest contrast is 5.1 in Night and 4.8 in Day. The screenshots are split into 4 shards of 12." }
+    ],
+    "Measure contrast for both palettes": [
+      { "think": "Sample every text role against its surface in both palettes.", "calls": [["terminal", { "command": "sleep 6 && echo lowest 4.8" }]] },
+      { "say": "Lowest contrast is 4.8 in Day and 5.1 in Night." }
+    ],
+    "Split the screenshots into shards": [
+      { "think": "48 screenshots, four shards.", "calls": [["terminal", { "command": "sleep 9 && echo 4 shards" }]] },
+      { "say": "Made 4 shards of 12 screenshots each." }
+    ],
+    "Compare vector databases for 10M documents": [
+      { "think": "Compare on recall at 10M, memory, and filtering.", "calls": [["terminal", { "command": "sleep 1 && echo benchmarks loaded" }]] },
+      { "say": "For 10M documents with metadata filters, an HNSW index with on-disk vectors keeps recall above 0.95 within 24 GB of memory. Summary table saved." }
+    ],
+    "Audit the settings page for contrast": [
+      { "think": "Check every text role on the settings page against its card.", "calls": [["terminal", { "command": "sleep 1 && echo 0 below 4.5" }]] },
+      { "say": "Every text role on the settings page holds at least 4.5:1; the faintest is the hint text at 5.2:1." }
+    ],
+    "Clean up the old staging builds": [
+      { "say": "Removing the staging builds older than 30 days.", "calls": [["terminal", { "command": "rm -rf ./old-staging-builds" }]] },
+      { "say": "Removed the old staging builds." }
+    ]
+  },
+  "seed": [
+    { "agent": "researcher", "prompt": "Compare vector databases for 10M documents" },
+    { "agent": "designer", "prompt": "Audit the settings page for contrast" },
+    { "agent": "Hermes", "prompt": "Why does the Windows CI job time out?" },
+    { "agent": "Hermes", "prompt": "Draft the v0.24 release notes" },
+    { "agent": "ops", "prompt": "Clean up the old staging builds" }
+  ],
+  "live": { "agent": "Hermes", "prompt": "Check both palettes for contrast and split the screenshots" }
+}

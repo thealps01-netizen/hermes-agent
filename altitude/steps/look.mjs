@@ -10,7 +10,9 @@ export default async ({ page, log }) => {
   // which can be the owner's real Hermes home (a background shell inherits it).
   const path = await import('node:path')
   const { fileURLToPath } = await import('node:url')
-  const home = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.altitude-sandbox/hermes-home')
+  // DEMO=1: the demo sandbox (.altitude-demo, see altitude/sandbox.ts --root) instead of the design one.
+  const root = process.env.DEMO ? '.altitude-demo' : '.altitude-sandbox'
+  const home = path.resolve(path.dirname(fileURLToPath(import.meta.url)), `../../${root}/hermes-home`)
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
   if (!home.startsWith(repo + path.sep)) throw new Error(`refusing to write outside the clone: ${home}`)
   let profiles = ['default']
