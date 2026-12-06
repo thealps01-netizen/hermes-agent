@@ -57,7 +57,7 @@
   --alt-sel-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   --alt-sel-ink: #ffffff;
   --alt-sel-ink-2: rgba(255, 255, 255, 0.86);
-  --alt-cover-rest: 0.38;
+  --alt-cover-rest: 0.25;
   --alt-cover-open: 0.9;
   --alt-cover-veil-0: rgba(0, 0, 0, 0.78);
   --alt-cover-veil-1: rgba(0, 0, 0, 0.66);

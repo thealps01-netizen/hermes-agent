@@ -584,8 +584,8 @@
 
 /* ── Agent cards: a classical cover per agent (agent-covers.ts, --agent-cover) ─ */
 /* Every card is its painting at dusk: dark and nearly grey, with a veil on the text side. The open
-   agent's painting comes into full light and full colour, so open and closed read apart at a glance.
-   White text on every card. */
+   agent's painting comes into full light and full colour, with a ring in the accent just outside the
+   card, so open and closed read apart at a glance. White text on every card. */
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'] {
   isolation: isolate;
   --ui-text-primary: var(--alt-sel-ink);
@@ -621,6 +621,8 @@
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent] {
   box-shadow: var(--alt-sel-shadow);
+  outline: 1.5px solid var(--alt-accent);
+  outline-offset: 2px;
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent]::before {
@@ -1150,6 +1152,30 @@
     transition: opacity 120ms ease-out;
   }
 
+  /* The chevron follows the title, as on the thought's row, so the right-hand column stays the time's
+     and the dismiss's. Hermes stretches the title's box to the row's end (redesign.css) and puts the
+     chevron after it; the row stays one click target, its padding keeps the title clear of the time. */
+  [data-tool-row] [data-slot='disclosure-row-toggle'] {
+    padding-inline-end: 52px;
+
+    > span:first-child {
+      flex: 0 1 auto;
+    }
+
+    > span:first-child > span {
+      width: auto;
+    }
+
+    [data-slot='tool-title'] {
+      flex: 0 1 auto;
+    }
+
+    /* Hermes pushes the chevron to the end in a run of many steps (margin-left: auto). */
+    > span:has(> .codicon-chevron-right) {
+      margin-inline-start: 0;
+    }
+  }
+
   [data-tool-row] [data-slot='disclosure-row']:is(:hover, :focus-within) .codicon-chevron-right {
     opacity: 1;
   }
@@ -1190,10 +1216,15 @@
     opacity: 0;
   }
 
-  /* Hermes' slot for it sits at the row's top; centred, the × is level with the time beside it. */
+  /* Hermes' slot for it follows the title (and, in a run of many steps, the row's gap), so it moved
+     with each row and could touch the time. Fixed like the time: 16px in, level with it, 4px clear. */
   [data-tool-row] [data-slot='disclosure-row'] > span:has(> [data-slot='tool-dismiss']) {
-    align-self: center;
+    position: absolute;
+    inset-inline-end: 16px;
+    top: 50%;
     height: auto;
+    padding: 0;
+    translate: 0 -50%;
   }
 
   [data-tool-row] [data-slot='disclosure-row']:is(:hover, :focus-within) [data-slot='tool-dismiss'] {

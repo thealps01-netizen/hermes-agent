@@ -62,7 +62,7 @@
   --alt-sel-ink: #ffffff;
   --alt-sel-ink-2: rgba(255, 255, 255, 0.9);
   /* Agent covers: resting brightness, and the text-side veil's three stops (left to right). */
-  --alt-cover-rest: 0.4;
+  --alt-cover-rest: 0.26;
   --alt-cover-open: 0.9;
   --alt-cover-veil-0: rgba(8, 10, 24, 0.76);
   --alt-cover-veil-1: rgba(8, 10, 24, 0.64);
