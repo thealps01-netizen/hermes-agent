@@ -1469,8 +1469,9 @@
 
   /* The thought's preview (Hermes shows it while the thought streams and keeps it after): one line on
      the step's own row, after its title, in the card's own type a step paler, fading out at the end.
-     Opened by the user, the whole thought sits under the row as above, in the same type. */
-  [data-slot='aui_thinking-disclosure']:has(> [data-preview]) {
+     Opened by the user, the whole thought sits under the row as above, in the same type. The selector
+     is kept weaker (:where) than the folded card's rule above, so a folded card still hides the row. */
+  :where([data-slot='aui_thinking-disclosure']):has(> [data-preview]) {
     display: flex;
     align-items: center;
     min-width: 0;
