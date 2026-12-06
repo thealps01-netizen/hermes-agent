@@ -781,27 +781,72 @@
 }
 
 /* ── State marks (one 11px slot, portal-live-mark.tsx) ──────────────────────── */
-/* Working / stalled: three dots hop in turn, drawn on the glyph's own box; its ring is hidden. */
+/* Working / stalled: the ring, the one working mark everywhere in Altitude (see "The ring" below).
+   Working turns its arc; stalled stops it and the ring breathes, so a turn that is waiting reads apart
+   from one that is running. The glyph's own spinner art is hidden. */
 :root[data-shell='portal'][data-custom-skin] .portal-indicator-glyph[data-glyph='spinner'] {
-  --d: radial-gradient(circle, currentColor 0 1.25px, transparent 1.6px);
   color: var(--alt-live);
-  background: var(--d), var(--d), var(--d);
-  background-size: 3.6px 3.6px;
-  background-repeat: no-repeat;
-  background-position: 0 3.7px, 3.7px 3.7px, 7.4px 3.7px;
   transform: none;
-  animation: alt-hop 1.2s var(--alt-ease) infinite;
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-indicator-glyph[data-glyph='spinner'] > * {
   display: none;
 }
 
-@keyframes alt-hop {
-  0%, 60%, 100% { background-position: 0 3.7px, 3.7px 3.7px, 7.4px 3.7px; }
-  15% { background-position: 0 1.2px, 3.7px 3.7px, 7.4px 3.7px; }
-  30% { background-position: 0 3.7px, 3.7px 1.2px, 7.4px 3.7px; }
-  45% { background-position: 0 3.7px, 3.7px 3.7px, 7.4px 1.2px; }
+/* ── The ring: Altitude's working mark ─────────────────────────────────────────────────────────────
+   One line mark for everything that is running: Hermes' braille spinner (components/ui/glyph-spinner,
+   38 places: tool rows, the status stack, pills, load-more) and the sidebar's working dot. A faint full
+   ring is the track; a tapered arc in the live colour runs round it, speeding up and slowing down on
+   each turn. Both are one background cut to a 1.5px ring by a mask, so the mark is a single box with
+   no extra elements, and it scales with the glyph's font size. */
+:root[data-shell='portal'][data-custom-skin] :is(.glyph-spinner, .portal-indicator-glyph[data-glyph='spinner']) {
+  --alt-ring-w: 1.5px;
+  display: block;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 0deg, transparent 0 30%, currentColor 100%),
+    color-mix(in srgb, currentColor 22%, transparent);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--alt-ring-w) - 0.5px), #000 calc(100% - var(--alt-ring-w)));
+  animation: alt-ring 1.1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+
+/* Hermes' spinner box is 1.5em tall for braille's tall ink; the ring is a 0.875em circle in its cell. */
+:root[data-shell='portal'][data-custom-skin] .glyph-spinner {
+  width: 0.875em;
+  height: 0.875em;
+  margin-block: 0;
+  overflow: hidden;
+}
+
+:root[data-shell='portal'][data-custom-skin] .glyph-spinner > .glyph-spinner__strip {
+  display: none;
+}
+
+/* Stalled (the sidebar knows it): the arc stops, and the whole ring breathes. */
+:root[data-shell='portal'][data-custom-skin] [data-state='stalled'] > .portal-indicator-glyph[data-glyph='spinner'] {
+  background: currentColor;
+  animation: alt-ring-breathe 2.4s ease-in-out infinite;
+}
+
+/* Paused like every other continuous animation: a hidden tab, a minimised window. */
+:root[data-shell='portal'][data-custom-skin] .glyph-spinner[data-paused='true'],
+:root[data-renderer-animations-paused][data-custom-skin] :is(.glyph-spinner, .portal-indicator-glyph[data-glyph='spinner']) {
+  animation-play-state: paused;
+}
+
+@keyframes alt-ring {
+  to { rotate: 360deg; }
+}
+
+@keyframes alt-ring-breathe {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'][data-custom-skin] :is(.glyph-spinner, .portal-indicator-glyph[data-glyph='spinner']) {
+    animation: none;
+  }
 }
 
 /* Delegating / background: one small dot circles the parent dot. */
