@@ -188,15 +188,28 @@
   pointer-events: none;
 }
 
-/* The band's Back arrow starts on the rail card's left edge (--alt-column-gap), so the band and the
-   column under it share one left line. The arrow is drawn 7.67px inside its button: the 26px button
-   centres a 16px icon (5px), and Tabler's arrow-left starts 4 of its 24 units in (2.67px). Taking 7px
-   off puts the arrow's first visible pixel on the card's border pixel (7.67 left its soft edge one
-   pixel outside; measured with altitude/left-line.py). The hover fill around it bleeds past that
-   line, as a fill around an aligned icon does. Room the window's own controls need on the left
+/* The band's Back and Forward stand centred over the rail's icon column (the card's gap plus half its
+   64px icon strip: x 40), the column the rail's icons keep folded or open. What is centred is what
+   shows: Back's arrow starts 7.67px inside its 26px button (a 16px icon centred, Tabler's arrow 4 of 24
+   units in) and Forward's ends 7.67px inside its own, so the pair draws 41.33px from 7.67px past the
+   band's padding, centred 27.67px in. Padding = gap + 32 - 27.67. Measured with
+   altitude/steps/band-centre.mjs. Room the window's own controls need on the left
    (--window-native-start) still wins. */
 :root[data-shell='portal'][data-custom-skin] [data-slot='portal-title-band'] {
-  padding-inline-start: max(calc(var(--alt-column-gap) - 7px), var(--window-native-start, 0px));
+  padding-inline-start: max(calc(var(--alt-column-gap) + 4.33px), var(--window-native-start, 0px));
+  transition: padding-inline-start 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* An open rail moves its icons 0.75rem left (portal-shell.css, the row's padding at --nav-p 1), so the
+   pair follows them and stays over the column. */
+:root[data-shell='portal'][data-custom-skin]:has([data-slot='global-nav']:not([data-collapsed='true'])) [data-slot='portal-title-band'] {
+  padding-inline-start: max(calc(var(--alt-column-gap) + 4.33px - 0.75rem), var(--window-native-start, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'][data-custom-skin] [data-slot='portal-title-band'] {
+    transition: none;
+  }
 }
 
 /* The command search in the title band is a field on the sky, sized to the slim band. */
