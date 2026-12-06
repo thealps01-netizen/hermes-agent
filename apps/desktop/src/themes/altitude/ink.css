@@ -1,5 +1,5 @@
-/* Altitude · Ink. Slate side panels on a white page: the rail and the chat list are Altitude · Black (the
-   Slate palette), the title band and the stage are white paper with graphite ink. One look in both
+/* Altitude · Ink. Slate side panels on a white page: the rail and the chat list are Altitude · Slate
+   (black.css), the title band and the stage are white paper with graphite ink. One look in both
    colour modes. */
 :root[data-shell='portal'][data-custom-skin] {
   --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);

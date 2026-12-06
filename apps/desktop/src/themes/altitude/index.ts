@@ -2,7 +2,8 @@
  * Altitude: built-in themes for the redesigned shell, sharing one set of rules.
  * - Altitude: dark mode is Night (violet window, navy panels, cruising-blue accent), light mode is Day
  *   (grey-blue surfaces, ink accent).
- * - Altitude · Black: the Slate palette's cool blue-grey darks, one look in both modes.
+ * - Altitude · Slate (id `altitude-black`, kept so a stored pick still finds it): the Slate palette's
+ *   cool blue-grey darks, one look in both modes.
  * - Altitude · Ink: Slate side panels on a white page, one look in both modes.
  * altitude.css holds the rules and reads only --alt-* variables; night.css, day.css, black.css and
  * ink.css each set those variables. Each theme's customCSS is the rules plus its own variables, and
@@ -90,7 +91,7 @@ const blackPalette = palette('altitude-black', BLACK_SEEDS)
 
 export const altitudeBlackTheme: DesktopTheme = {
   name: 'altitude-black',
-  label: 'Altitude · Black',
+  label: 'Altitude · Slate',
   description: "Slate's cool blue-grey darks; Slate blue for live work.",
   colors: blackPalette,
   darkColors: blackPalette,
