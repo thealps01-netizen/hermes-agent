@@ -999,6 +999,12 @@
   border-radius: 8px;
 }
 
+/* The strip's own ground, for a look whose pane is the open tab's colour (Ink's white): without it the
+   open tab's card had nothing to stand off. Other looks leave the pane showing through. */
+:root[data-shell='portal'][data-custom-skin] [data-panel-header]:has([data-zone-tabstrip]) {
+  background-color: var(--alt-tabstrip, transparent);
+}
+
 /* A tab that is not open still reads as a tab: a soft well of the strip's own ink (no divider lines),
    a little apart from its neighbours, and a long title ends in an ellipsis instead of mid-letter. The
    open tab keeps the card that glides to it. */
