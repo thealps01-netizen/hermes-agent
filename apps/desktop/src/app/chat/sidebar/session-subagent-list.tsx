@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { formatElapsed } from '@/app/redesign/portal-routine-ticker'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { displayModelName } from '@/lib/model-status-label'
 import type { SessionSubagentRow } from '@/store/session-subagent-rows'
@@ -88,27 +89,28 @@ export function SessionSubagentList({ onOpen, rows }: SessionSubagentListProps) 
 
             return (
               <li data-slot="session-subagent" data-status={live ? 'live' : failed ? 'failed' : 'done'} key={row.id}>
-                <button
-                  aria-label={[row.goal, model, status, live ? time : ''].filter(Boolean).join(', ')}
-                  data-slot="session-subagent-open"
-                  disabled={!row.sessionId}
-                  onClick={() => onOpen(row)}
-                  title={model ? `${row.goal} · ${model}` : row.goal}
-                  type="button"
-                >
-                  <span aria-hidden data-slot="session-subagent-node" />
-                  <span data-slot="session-subagent-goal">{row.goal}</span>
-                  {row.currentTool && (
-                    <span aria-hidden data-slot="session-subagent-tool">
-                      {row.currentTool}
-                    </span>
-                  )}
-                  {time && (
-                    <span aria-hidden data-slot="session-subagent-time">
-                      {time}
-                    </span>
-                  )}
-                </button>
+                <Tip label={model ? `${row.goal} · ${model}` : row.goal}>
+                  <button
+                    aria-label={[row.goal, model, status, live ? time : ''].filter(Boolean).join(', ')}
+                    data-slot="session-subagent-open"
+                    disabled={!row.sessionId}
+                    onClick={() => onOpen(row)}
+                    type="button"
+                  >
+                    <span aria-hidden data-slot="session-subagent-node" />
+                    <span data-slot="session-subagent-goal">{row.goal}</span>
+                    {row.currentTool && (
+                      <span aria-hidden data-slot="session-subagent-tool">
+                        {row.currentTool}
+                      </span>
+                    )}
+                    {time && (
+                      <span aria-hidden data-slot="session-subagent-time">
+                        {time}
+                      </span>
+                    )}
+                  </button>
+                </Tip>
               </li>
             )
           })}

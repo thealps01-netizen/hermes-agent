@@ -7,6 +7,7 @@ import { CRON_ROUTE } from '@/app/routes'
 import { routineNeedsAttention, routineTitle } from '@/app/routines/routine-model'
 import { useRoutinesCopy } from '@/app/routines/routines-copy'
 import { refOf, selectRoutine } from '@/app/routines/routines-store'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { relativeTime } from '@/lib/time'
 import { $cronJobs } from '@/store/cron'
@@ -165,35 +166,36 @@ export function PortalRoutineTicker() {
   const spoken = [state, title, time, extra, attention ? copy.railAttention(attention) : ''].filter(Boolean).join(', ')
 
   return (
-    <button
-      aria-label={spoken}
-      data-attention={attention ? '' : undefined}
-      data-slot="routine-ticker"
-      data-state={ticker.kind}
-      onClick={() => {
-        selectRoutine(refOf(ticker.job))
-        void navigate(CRON_ROUTE)
-      }}
-      title={spoken}
-      type="button"
-    >
-      <span aria-hidden="true" data-slot="routine-ticker-mark" />
-      <span aria-hidden="true" data-slot="routine-ticker-state">
-        {state}
-      </span>
-      <span aria-hidden="true" data-slot="routine-ticker-title">
-        {title}
-      </span>
-      {time && (
-        <span aria-hidden="true" data-slot="routine-ticker-time">
-          {time}
+    <Tip label={spoken}>
+      <button
+        aria-label={spoken}
+        data-attention={attention ? '' : undefined}
+        data-slot="routine-ticker"
+        data-state={ticker.kind}
+        onClick={() => {
+          selectRoutine(refOf(ticker.job))
+          void navigate(CRON_ROUTE)
+        }}
+        type="button"
+      >
+        <span aria-hidden="true" data-slot="routine-ticker-mark" />
+        <span aria-hidden="true" data-slot="routine-ticker-state">
+          {state}
         </span>
-      )}
-      {extra && (
-        <span aria-hidden="true" data-slot="routine-ticker-extra">
-          {extra}
+        <span aria-hidden="true" data-slot="routine-ticker-title">
+          {title}
         </span>
-      )}
-    </button>
+        {time && (
+          <span aria-hidden="true" data-slot="routine-ticker-time">
+            {time}
+          </span>
+        )}
+        {extra && (
+          <span aria-hidden="true" data-slot="routine-ticker-extra">
+            {extra}
+          </span>
+        )}
+      </button>
+    </Tip>
   )
 }
