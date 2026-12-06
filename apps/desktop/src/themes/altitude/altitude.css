@@ -84,7 +84,7 @@
 
 /* ── Columns: rail, chats and stage are three separate cards ────────────────── */
 /* The logo, as the approved comp draws it: a 48px badge with 14px corners in the badge gradient, the
-   Hermes wing at 14×28 in the wing colours. The wing leans 15° while the rail is folded and swings to
+   Hermes wing at 20×40 in the wing colours. The wing leans 15° while the rail is folded and swings to
    -10° when it opens, on a small overshoot. The wordmark is set in the UI face at 15px semibold. */
 :root[data-shell='portal'][data-custom-skin] .portal-nav-header {
   height: 48px;
@@ -107,14 +107,19 @@
   filter: brightness(1.12);
 }
 
+/* The wing is drawn at its own size (20×40), not scaled down from the drawing's 78×157 by a transform:
+   a transform-scaled mask is rasterised large and resampled, which left the small wing soft. */
 :root[data-shell='portal'][data-custom-skin] .portal-nav-wing-glyph {
+  width: 20px;
+  height: 40px;
+  mask-size: 20px 40px;
   background: var(--alt-wing);
-  transform: translate(-50%, -50%) rotate(15deg) scale(0.179);
+  transform: translate(-50%, -50%) rotate(15deg);
   transition: transform 420ms cubic-bezier(0.2, 1.4, 0.3, 1);
 }
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='global-nav']:not([data-collapsed='true']) .portal-nav-wing-glyph {
-  transform: translate(-50%, -50%) rotate(-10deg) scale(0.179);
+  transform: translate(-50%, -50%) rotate(-10deg);
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-nav-brand {
