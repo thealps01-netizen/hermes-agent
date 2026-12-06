@@ -1,0 +1,21 @@
+{
+  "name": "Settings",
+  "roles": {
+    "title": {
+      "text": "#1a1d2e",
+      "surface": "#ffffff"
+    },
+    "label": {
+      "text": "#3d4257",
+      "surface": "#ffffff"
+    },
+    "hint": {
+      "text": "#5f6377",
+      "surface": "#ffffff"
+    },
+    "switch label": {
+      "text": "#2c3044",
+      "surface": "#f4f5f9"
+    }
+  }
+}

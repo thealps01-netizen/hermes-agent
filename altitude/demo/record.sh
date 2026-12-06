@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Record the Altitude demo video end to end: rebuild the demo sandbox (reset.sh), film Day, Slate and
 # Ink briefly, then the tour of what is new on Night, and join them with short crossfades into
-# .altitude-demo/video/altitude-demo.mp4 (1760x990, 30 fps, H.264, silent, English captions).
-# Needs ffmpeg on PATH. Run from the repo root: bash altitude/demo/record.sh
+# .altitude-demo/video/altitude-demo.mp4 (1920x1080, 30 fps, H.264, silent, English captions).
+# Each clip is the page's own screencast (CDP; no screen or GPU capture, so the PC stays usable and
+# the real mouse never shows) at the window's 1600x900, given Windows 11's rounded corners and set on
+# a dark backdrop with a soft shadow (altitude/demo/frame.py makes both stills once); the captions sit
+# on the backdrop below the window, never over the app.
+# Needs ffmpeg and ffprobe on PATH. Run from the repo root: bash altitude/demo/record.sh
 set -eu
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$repo"
@@ -11,6 +15,14 @@ bash altitude/demo/reset.sh
 out=.altitude-demo/video
 mkdir -p "$out"
 probe() { timeout "$1" node altitude/probe.mjs 9333 "$2" 2>&1 | grep -v 'MODULE_TYPELESS\|Reparsing\|eliminate this\|trace-warnings' | tail -3; }
+.venv/Scripts/python.exe altitude/demo/frame.py "$out"
+# Compose one clip: its frames at 30 fps, cut to the window's rounded shape (mask.png), set on the
+# backdrop with its shadow (backdrop.png), its captions drawn below the window (captions.mjs).
+compose() {
+  node altitude/demo/captions.mjs "$1" > "$1/filter.txt"
+  ffmpeg -y -loglevel error -f concat -safe 0 -i "$1/frames.txt" -i "$out/mask.png" -loop 1 -i "$out/backdrop.png" \
+    -/filter_complex "$1/filter.txt" -map "[out]" -shortest -c:v libx264 -crf 17 -preset medium -r 30 "$2"
+}
 clips=()
 for look in "altitude light day Altitude · Day" "altitude-black dark slate Altitude · Slate" "altitude-ink light ink Altitude · Ink" "altitude dark night"; do
   set -- $look
@@ -18,9 +30,8 @@ for look in "altitude light day Altitude · Day" "altitude-black dark slate Alti
   DEMO=1 SKIN=$skin MODE=$mode probe 60 altitude/steps/look.mjs
   sleep 2
   probe 60 altitude/steps/demo-stage.mjs
-  CLIP=$clip LABEL="$*" probe 240 altitude/steps/demo-record.mjs
-  ffmpeg -y -loglevel error -f concat -safe 0 -i "$out/$clip/frames.txt" \
-    -vf "fps=30,scale=1760:990:flags=lanczos,format=yuv420p" -c:v libx264 -crf 18 -preset medium "$out/$clip.mp4"
+  CLIP=$clip LABEL="$*" probe 300 altitude/steps/demo-record.mjs
+  compose "$out/$clip" "$out/$clip.mp4"
   clips+=("$out/$clip.mp4")
 done
 # Join with 0.4 s crossfades; each offset is the running length minus the fades so far.

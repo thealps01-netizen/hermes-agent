@@ -1,6 +1,8 @@
 // Recording helpers for the demo video (altitude/steps/demo-record.mjs): a CDP screencast of the page
-// into numbered JPEG frames with their timestamps, a caption pill and a visible pointer drawn over the
-// page (screencasts carry no OS cursor), and a pointer glide so moves read on video. The overlays are
+// into numbered JPEG frames with their timestamps (no screen or GPU capture: the page's own frames),
+// a visible pointer and the window's caption buttons drawn over the page (a screencast carries neither
+// the OS cursor nor the native minimise/maximise/close), a caption timeline drawn later below the window,
+// and a pointer glide so moves read on video. The overlays are
 // the video's, not the app's: fixed, pointer-events none, removed with the page on reload.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -20,7 +22,7 @@ export async function screencast(page, name) {
     frames.push({ data: frame.data, t: frame.metadata.timestamp ?? Date.now() / 1000 })
     await cdp.send('Page.screencastFrameAck', { sessionId: frame.sessionId }).catch(() => {})
   })
-  await cdp.send('Page.startScreencast', { everyNthFrame: 1, format: 'jpeg', maxHeight: 990, maxWidth: 1760, quality: 92 })
+  await cdp.send('Page.startScreencast', { everyNthFrame: 1, format: 'jpeg', maxHeight: 900, maxWidth: 1600, quality: 92 })
 
   return async () => {
     const end = Date.now() / 1000
@@ -41,74 +43,73 @@ export async function screencast(page, name) {
     }
 
     fs.writeFileSync(path.join(dir, 'frames.txt'), `${lines.join('\n')}\n`)
+    const t0 = frames[0]?.t ?? end
+    const shown = captions.map((entry, index) => ({ end: (captions[index + 1]?.t ?? end) - t0, line: entry.line, start: entry.t - t0, title: entry.title }))
+    fs.writeFileSync(path.join(dir, 'captions.json'), `${JSON.stringify(shown.filter(entry => entry.title && entry.end > entry.start), null, 2)}\n`)
+    captions.length = 0
 
     return { frames: frames.length, seconds: frames.length ? end - frames[0].t : 0 }
   }
 }
 
-/** Draw (or re-draw after a reload) the caption pill and the pointer, and keep the pointer on the mouse. */
+/** Draw (or re-draw after a reload) the pointer and the window's caption buttons, and keep the pointer on the mouse. */
 export async function overlays(page) {
   await page.evaluate(() => {
-    if (document.getElementById('demo-caption')) {
+    if (document.getElementById('demo-pointer')) {
       return
     }
 
     const style = document.createElement('style')
     style.textContent = `
-      #demo-caption { position: fixed; left: 50%; bottom: 128px; z-index: 2147483646; transform: translateX(-50%) translateY(6px);
-        max-width: 70vw; padding: 12px 22px; border-radius: 14px; background: rgba(8, 10, 24, 0.82);
-        box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-        color: #fff; font: 600 21px/1.35 'Mona Sans', system-ui, sans-serif; letter-spacing: 0; text-align: center;
-        opacity: 0; transition: opacity 280ms ease, transform 280ms ease; pointer-events: none; backdrop-filter: blur(8px); }
-      #demo-caption[data-on] { opacity: 1; transform: translateX(-50%); }
-      #demo-caption small { display: block; margin-top: 2px; color: rgba(255, 255, 255, 0.66); font-weight: 500; font-size: 16px; }
       #demo-pointer { position: fixed; left: 0; top: 0; z-index: 2147483647; width: 22px; height: 22px; pointer-events: none;
         transform: translate(-100px, -100px); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); transition: scale 120ms ease; }
       #demo-pointer[data-down] { scale: 0.86; }`
     document.head.append(style)
-    const caption = document.createElement('div')
-    caption.id = 'demo-caption'
     const pointer = document.createElement('div')
     pointer.id = 'demo-pointer'
     // A fixed arrow glyph written here, no outside input.
     pointer.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2.5 19.5 13l-7 1.2 4 7.3-2.6 1.4-4-7.4L4.6 20z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>'
-    document.body.append(caption, pointer)
+    // The window's caption buttons, where Windows draws them: the strip the band keeps clear for them
+    // (--window-controls-right, the native buttons' own width, set by the app; it does not change with
+    // the recording's viewport, where the title bar area rect would), in the band's own ink.
+    const reserved = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--window-controls-right'))
+    const controlsWidth = reserved > 0 ? reserved : 138
+    const area = navigator.windowControlsOverlay?.visible ? navigator.windowControlsOverlay.getTitlebarAreaRect() : null
+    const controlsHeight = area?.height || 36
+    const band = document.querySelector('[data-slot="portal-title-band"]')
+    const ink = band ? getComputedStyle(band).color : 'currentColor'
+    const controls = document.createElement('div')
+    controls.id = 'demo-window-controls'
+    controls.style.cssText = `position:fixed;top:0;right:0;z-index:2147483645;display:flex;width:${controlsWidth}px;height:${controlsHeight}px;pointer-events:none;color:${ink}`
+    // Fixed glyphs written here, no outside input: minimise, maximise, close at Windows 11's 10px.
+    for (const glyph of ['<path d="M0 5h10"/>', '<rect x="0.5" y="0.5" width="9" height="9" rx="1.5"/>', '<path d="M0 0l10 10M10 0 0 10"/>']) {
+      const cell = document.createElement('div')
+      cell.style.cssText = 'flex:1;display:grid;place-items:center'
+      cell.innerHTML = `<svg viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1">${glyph}</svg>`
+      controls.append(cell)
+    }
+
+    document.body.append(pointer, controls)
     addEventListener('mousemove', event => { pointer.style.transform = `translate(${event.clientX - 3}px, ${event.clientY - 2}px)` }, true)
     addEventListener('mousedown', () => pointer.setAttribute('data-down', ''), true)
     addEventListener('mouseup', () => pointer.removeAttribute('data-down'), true)
   })
 }
 
-/** Show a caption (title, optional second line), or hide it with null. */
+// The captions shown during the clip, with their wall-clock start; screencast's stop() writes them
+// (relative to the first frame) to captions.json, and altitude/demo/captions.mjs draws them below the
+// window, on the backdrop, so they never cover the app.
+const captions = []
+
+/** Show a caption (title, optional second line) from now on, or end the current one with null. */
 export async function caption(page, title, line = '') {
-  await page.evaluate(([title, line]) => {
-    const element = document.getElementById('demo-caption')
-
-    if (!element) {
-      return
-    }
-
-    if (!title) {
-      element.removeAttribute('data-on')
-
-      return
-    }
-
-    element.replaceChildren(document.createTextNode(title))
-
-    if (line) {
-      const small = document.createElement('small')
-      small.textContent = line
-      element.append(small)
-    }
-
-    element.setAttribute('data-on', '')
-  }, [title, line])
+  captions.push({ line, t: Date.now() / 1000, title: title || '' })
 }
 
 /** Move the pointer to a locator's centre in visible steps; click it unless `hover`. */
 export async function glide(page, locator, { hover = false, steps = 24 } = {}) {
-  const box = await locator.boundingBox()
+  // A control that is not there fails in 4s, not Playwright's 30s, so a skipped step costs little video.
+  const box = await locator.boundingBox({ timeout: 4000 })
 
   if (!box) {
     throw new Error(`glide: no box for ${locator}`)

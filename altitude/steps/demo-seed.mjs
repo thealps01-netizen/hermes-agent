@@ -28,4 +28,9 @@ export default async ({ page, log }) => {
     await page.waitForTimeout(9000)
     log(`seeded ${agent}: ${prompt}`)
   }
+
+  // Leave the last chat (ops, whose command waits for approval): an Escape pressed later in that chat
+  // would deny the approval, and the video shows it waiting.
+  await page.getByRole('button', { name: /Draft the v0\.24 release notes/ }).first().click()
+  await page.waitForTimeout(800)
 }

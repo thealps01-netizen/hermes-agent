@@ -65,8 +65,9 @@ function contentText(content: unknown): string {
 }
 
 /** The request body with the scenario's steps appended to its last user message, or null when the
- *  message names no scenario prompt or already carries a script. Longer prompts win over ones they
- *  contain. */
+ *  message names no scenario prompt or already carries a script. The prompt found earliest in the
+ *  message wins, then the longer one: a notice Hermes writes itself ("Subagent Tasks Completed: <goal>;
+ *  ...") answers to its own entry, not to the goals it lists. */
 export function withScenario(body: string, prompts: Record<string, Steps>): null | string {
   let parsed: { messages?: { content?: unknown; role?: string }[] }
 
@@ -84,8 +85,8 @@ export function withScenario(body: string, prompts: Record<string, Steps>): null
   }
 
   const key = Object.keys(prompts)
-    .sort((a, b) => b.length - a.length)
-    .find(prompt => text.includes(prompt))
+    .filter(prompt => text.includes(prompt))
+    .sort((a, b) => text.indexOf(a) - text.indexOf(b) || b.length - a.length)[0]
 
   if (!key) {
     return null
@@ -174,12 +175,17 @@ async function main(): Promise<void> {
   // The e2e config turns command approvals off; the sandbox keeps them on, so a scripted dangerous
   // command (the mock's approval trigger) waits for a click instead of running on this machine.
   const cwd = scenario ? `terminal:\n  cwd: ${JSON.stringify(project)}\n` : ''
-  const extra = `approvals:\n  mode: manual\n${cwd}`
-  // The model chosen by default: the scenario's demo name in place of the mock's own id.
+  // A scenario's approval waits through the whole recording (Hermes denies an unanswered one after
+  // approvals.timeout, 300 s by default).
+  const extra = `approvals:\n  mode: manual\n${scenario ? '  timeout: 3600\n' : ''}${cwd}`
+  // The model chosen by default: the scenario's demo name in place of the mock's own id, from a
+  // provider named Local.
   const useDemoModel = (home: string) => {
     if (scenario) {
       const config = nodePath.join(home, 'config.yaml')
-      fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(/^(\s*default:\s*)mock-model\s*$/m, `$1${demoModel}`))
+      // The provider is listed as "Local" (the model picker and its tooltip show the provider's name).
+      const text = fs.readFileSync(config, 'utf8').replace(/^(\s*default:\s*)mock-model\s*$/m, `$1${demoModel}`)
+      fs.writeFileSync(config, text.replace(/^(\s*-\s*name:\s*)Mock\s*$/m, '$1Local'))
     }
   }
 
@@ -237,6 +243,8 @@ if (process.argv[1] && nodePath.resolve(process.argv[1]) === nodePath.resolve(im
   if (!scripted?.includes('E2E_STEPS[1]')) throw new Error(`withScenario self-check failed: ${scripted}`)
   if (withScenario(JSON.stringify({ messages: [{ role: 'user', content: 'x E2E_STEPS[3]' }] }), { x: [1] }) !== null) throw new Error('withScenario rescripted a script')
   if (withScenario(JSON.stringify({ messages: [{ role: 'user', content: 'hello' }] }), { x: [1] }) !== null) throw new Error('withScenario scripted an unknown prompt')
+  const notice = withScenario(JSON.stringify({ messages: [{ role: 'user', content: 'Subagent Tasks Completed: Measure the thing; Split it' }] }), { 'Measure the thing': [1], 'Subagent Tasks Completed': [2] })
+  if (!notice?.includes('E2E_STEPS[2]')) throw new Error(`withScenario let a listed goal beat the notice: ${notice}`)
   main().catch(error => {
     console.error(error)
     process.exit(1)

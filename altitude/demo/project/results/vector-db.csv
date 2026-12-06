@@ -1,0 +1,5 @@
+index,recall,memory_gb,filters
+HNSW in memory,0.97,61,yes
+HNSW on-disk vectors,0.96,24,yes
+IVF-PQ,0.91,9,yes
+flat (exact),1.00,58,no

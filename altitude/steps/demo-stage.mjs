@@ -1,8 +1,8 @@
-// Stage the demo sandbox for recording: a 16:9 viewport (1760x990, the window's own width so the
-// layout matches what the owner sees), the usage-stats card declined, the Overview pane open, the
-// Hermes chat "Draft the v0.24 release notes" in front, and the pointer parked away from the chrome.
+// Stage the demo sandbox for recording: the video's window size (1600x900), the usage-stats card
+// declined, the Hermes chat "Draft the v0.24 release notes" in front, the Overview pane open, and the
+// pointer parked away from the chrome.
 export default async ({ page, log }) => {
-  await page.setViewportSize({ height: 990, width: 1760 })
+  await page.setViewportSize({ height: 900, width: 1600 })
   await page.waitForTimeout(600)
 
   const decline = page.getByRole('button', { exact: true, name: 'No thanks' })
@@ -12,6 +12,13 @@ export default async ({ page, log }) => {
   }
 
   await page.keyboard.press('Escape')
+
+  // The rail starts folded: the tour opens it from the wing.
+  if ((await page.locator('[data-slot="global-nav"]').boundingBox()).width > 120) {
+    await page.locator('[data-slot="global-nav-badge"]').click()
+    await page.waitForTimeout(900)
+  }
+
   await page.getByRole('button', { name: /Draft the v0\.24 release notes/ }).first().click()
   await page.waitForTimeout(1200)
 

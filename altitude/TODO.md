@@ -98,6 +98,11 @@ what the owner saw in the running app; those items are not measured yet.
 13. ~~Icons~~ Done (`--portal-classic-icons`): the thin-line set (Tabler at 1.5, codicons) instead
     of the pixel set. ~~Working marks~~ Done: one ring everywhere; a stalled chat's breathing ring
     was not seen live (the scripted turn never stalls).
+14. **The routine ticker never shows in Altitude.** `PortalRoutineTicker` (a running routine's name
+    and time, then "finished" for 5 s) is a status bar item (`use-statusbar-items.tsx`, bar-only so
+    the system corner leaves it out), and `--portal-status-corner` hides the status bar, so under
+    Altitude a running routine shows only as "Running" on its Overview row. It needs a place of its
+    own: the title band's live pill, or the system corner's dot.
 
 ## Open questions for the owner
 

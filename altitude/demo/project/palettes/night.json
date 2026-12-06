@@ -1,0 +1,25 @@
+{
+  "name": "Night",
+  "roles": {
+    "body": {
+      "text": "#e6e9ff",
+      "surface": "#0b1330"
+    },
+    "secondary": {
+      "text": "#aab3dc",
+      "surface": "#0b1330"
+    },
+    "hint": {
+      "text": "#8790bd",
+      "surface": "#141d42"
+    },
+    "link": {
+      "text": "#64c5fc",
+      "surface": "#0b1330"
+    },
+    "attention": {
+      "text": "#fca3a4",
+      "surface": "#141d42"
+    }
+  }
+}

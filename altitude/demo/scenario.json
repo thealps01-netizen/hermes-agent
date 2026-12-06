@@ -1,40 +1,42 @@
 {
-  "comment": "Altitude demo scenario, read by altitude/sandbox.ts --scenario. Each prompt is what the user types and what the chat list shows; its steps go only to the mock inference server (the sandbox's proxy appends them as E2E_STEPS to the provider request), so no test markup reaches the screen. A subagent's script is keyed by its goal the same way. Commands are harmless (sleep/echo); the ops chat's rm waits for approval and is never approved.",
+  "comment": "Altitude demo scenario, read by altitude/sandbox.ts --scenario. Each prompt is what the user types and what the chat list shows; its steps go only to the mock inference server (the sandbox's proxy appends them as E2E_STEPS to the provider request), so no test markup reaches the screen. A subagent's script is keyed by its goal the same way, and 'Subagent Tasks Completed' is the notice Hermes writes when the subagents finish. Commands run for real in the demo project (altitude/demo/project, copied in by setup.sh); the ops chat's rm waits for approval and is never approved.",
   "agents": ["researcher", "designer", "ops"],
   "prompts": {
     "Draft the v0.24 release notes": [
-      { "think": "Read the changelog since the last tag, then group the entries.", "calls": [["terminal", { "command": "sleep 1 && echo 12 entries since v0.23" }]] },
-      { "say": "Drafted the notes: three features, seven fixes and two breaking changes, with an upgrade note for each breaking one." }
+      { "think": "Read the history since v0.23, then group the entries into features, fixes and breaking changes.", "calls": [["terminal", { "command": "git log --oneline v0.23..HEAD" }]] },
+      { "say": "Drafted the notes: three features, seven fixes and two breaking changes, each breaking one with an upgrade note." }
     ],
     "Why does the Windows CI job time out?": [
-      { "think": "Look at the slowest steps of the last few runs.", "calls": [["terminal", { "command": "sleep 1 && echo slowest: dependency install 11m" }]] },
-      { "say": "The dependency install runs without a cache on Windows and takes 11 minutes; caching it brings the job back under the limit." }
+      { "think": "Compare the step times of the last Windows runs with the Linux ones.", "calls": [["terminal", { "command": "python scripts/ci_times.py --job windows --last 5" }]] },
+      { "say": "The dependency install runs without a cache on Windows and takes 10.9 minutes of the 15-minute limit; on Linux it takes 1.2. Caching it should bring the Windows job to about 5 minutes." }
     ],
     "Check both palettes for contrast and split the screenshots": [
-      { "think": "Two palettes to compare side by side. Look at what is in the folder first, then measure contrast.", "calls": [["terminal", { "command": "sleep 2 && echo palettes: night day" }]] },
-      { "say": "Found the palette notes. Reading them and checking the build before I split the work.", "calls": [["read_file", { "path": "palettes.md" }], ["terminal", { "command": "sleep 2 && echo build ok" }]] },
+      { "think": "Two palettes and a folder of screenshots. Look at what is in the project first.", "calls": [["terminal", { "command": "ls palettes screenshots" }]] },
+      { "say": "Night and Day are in palettes/, with 48 screenshots. I'll measure contrast and split the screenshots in parallel.", "calls": [["read_file", { "path": "palettes.md" }]] },
       { "calls": [["delegate_task", { "tasks": [{ "goal": "Measure contrast for both palettes" }, { "goal": "Split the screenshots into shards" }] }]] },
-      { "calls": [["terminal", { "command": "sleep 2 && echo merged" }]] },
-      { "say": "Both palettes pass: the lowest contrast is 5.1 in Night and 4.8 in Day. The screenshots are split into 4 shards of 12." }
+      { "say": "Two subagents are on it: one measures contrast, one splits the screenshots. I'll sum up when both finish." }
+    ],
+    "Subagent Tasks Completed": [
+      { "say": "Both palettes pass: the lowest contrast is 5.3:1 in Night and 5.4:1 in Day, both above 4.5. The 48 screenshots are in 4 shards of 12 under shards/." }
     ],
     "Measure contrast for both palettes": [
-      { "think": "Sample every text role against its surface in both palettes.", "calls": [["terminal", { "command": "sleep 6 && echo lowest 4.8" }]] },
-      { "say": "Lowest contrast is 4.8 in Day and 5.1 in Night." }
+      { "think": "Check every text role against its surface in both palettes.", "calls": [["terminal", { "command": "python scripts/contrast.py palettes/night.json palettes/day.json" }]] },
+      { "say": "Lowest contrast: 5.3:1 in Night and 5.4:1 in Day, both on the hint text." }
     ],
     "Split the screenshots into shards": [
-      { "think": "48 screenshots, four shards.", "calls": [["terminal", { "command": "sleep 9 && echo 4 shards" }]] },
-      { "say": "Made 4 shards of 12 screenshots each." }
+      { "think": "48 screenshots into four even shards.", "calls": [["terminal", { "command": "python scripts/split_shots.py screenshots --shards 4" }]] },
+      { "say": "4 shards of 12 screenshots each, in shards/." }
     ],
     "Compare vector databases for 10M documents": [
-      { "think": "Compare on recall at 10M, memory, and filtering.", "calls": [["terminal", { "command": "sleep 1 && echo benchmarks loaded" }]] },
-      { "say": "For 10M documents with metadata filters, an HNSW index with on-disk vectors keeps recall above 0.95 within 24 GB of memory. Summary table saved." }
+      { "think": "Compare recall at 10M documents, memory, and metadata filtering.", "calls": [["terminal", { "command": "python scripts/bench_summary.py results/vector-db.csv" }]] },
+      { "say": "For 10M documents with metadata filters, an HNSW index with on-disk vectors keeps recall above 0.95 within 24 GB of memory. The summary table is in results/." }
     ],
     "Audit the settings page for contrast": [
-      { "think": "Check every text role on the settings page against its card.", "calls": [["terminal", { "command": "sleep 1 && echo 0 below 4.5" }]] },
-      { "say": "Every text role on the settings page holds at least 4.5:1; the faintest is the hint text at 5.2:1." }
+      { "think": "Check every text role on the settings page against its card.", "calls": [["terminal", { "command": "python scripts/contrast.py palettes/settings.json" }]] },
+      { "say": "Every text role on the settings page holds at least 4.5:1; the faintest is the hint text at 5.9:1." }
     ],
     "Clean up the old staging builds": [
-      { "say": "Removing the staging builds older than 30 days.", "calls": [["terminal", { "command": "rm -rf ./old-staging-builds" }]] },
+      { "say": "Removing the staging builds older than 30 days.", "calls": [["terminal", { "command": "rm -rf ./staging/builds-2026-10-*" }]] },
       { "say": "Removed the old staging builds." }
     ]
   },

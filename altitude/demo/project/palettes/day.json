@@ -1,0 +1,25 @@
+{
+  "name": "Day",
+  "roles": {
+    "body": {
+      "text": "#1a1d2e",
+      "surface": "#f7f7fb"
+    },
+    "secondary": {
+      "text": "#4a4f66",
+      "surface": "#f7f7fb"
+    },
+    "hint": {
+      "text": "#5c6078",
+      "surface": "#eef0f6"
+    },
+    "link": {
+      "text": "#2565c4",
+      "surface": "#ffffff"
+    },
+    "attention": {
+      "text": "#a33a5f",
+      "surface": "#f7f7fb"
+    }
+  }
+}
