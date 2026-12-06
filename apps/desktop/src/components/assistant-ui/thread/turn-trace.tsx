@@ -359,30 +359,16 @@ export const TurnTrace: FC<TurnTraceProps> = ({ children, ids }) => {
               {geometry.paths.map(path => (
                 <path d={path.d} data-lane={path.lane} fill="none" key={`${path.lane}:${path.d}`} />
               ))}
-              {geometry.nodes.map(node =>
-                node.shape === 'diamond' ? (
-                  <rect
-                    data-lane={node.lane}
-                    data-shape="diamond"
-                    height={6}
-                    key={`${node.lane}:${node.cy}`}
-                    transform={`rotate(45 ${node.cx} ${node.cy})`}
-                    width={6}
-                    x={node.cx - 3}
-                    y={node.cy - 3}
-                  />
-                ) : (
-                  <circle
-                    cx={node.cx}
-                    cy={node.cy}
-                    data-hollow={node.hollow ? '' : undefined}
-                    data-lane={node.lane}
-                    data-state={node.state}
-                    key={`${node.lane}:${node.cy}`}
-                    r={node.r}
-                  />
-                )
-              )}
+              {geometry.nodes.map(node => (
+                <circle
+                  cx={node.cx}
+                  cy={node.cy}
+                  data-lane={node.lane}
+                  data-state={node.state}
+                  key={`${node.lane}:${node.cy}`}
+                  r={node.r}
+                />
+              ))}
             </svg>
           )}
           <button

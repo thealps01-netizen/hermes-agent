@@ -43,6 +43,9 @@
   --alt-badge-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.8);
   --alt-wing: linear-gradient(180deg, #fee2ce, #fca3a4 55%, #e78da5);
   --alt-lane: #3a3a3f;
+  /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */
+  --alt-lane-main: #a1a1a6;
+  --alt-lane-sub: #48484e;
   --alt-selection: rgba(100, 197, 252, 0.3);
   --alt-scrollbar: #a1a1aa;
   --alt-switch-knob: #ffffff;

@@ -11,7 +11,7 @@ export type TraceLane = 0 | 1
 export type TraceNodeState = 'ask' | 'done' | 'failed' | 'live'
 
 export interface TraceStep {
-  /** A narration (the agent's text between steps) draws a diamond; every other step a dot. */
+  /** A narration (the agent's text between steps) carries the lane past it but draws no node. */
   kind?: 'say' | 'step'
   lane: TraceLane
   /** The node's y, in the card's coordinates: level with the step's first line. */
@@ -24,14 +24,12 @@ export interface TracePath {
   lane: TraceLane
 }
 
+/** One kind of node, a filled dot; what it says about its step is in its state (the theme's colour). */
 export interface TraceNode {
   cx: number
   cy: number
   r: number
   lane: TraceLane
-  /** A finished subagent step is an open ring; every other node is filled. */
-  hollow: boolean
-  shape: 'diamond' | 'dot'
   state: TraceNodeState
 }
 
@@ -76,17 +74,13 @@ export function traceLayout(steps: readonly TraceStep[], x: readonly [number, nu
       lastSide = y
     }
 
+    if (step.kind === 'say') {
+      continue
+    }
+
     const now = step.state === 'live' || step.state === 'ask'
 
-    nodes.push({
-      cx: x[lane],
-      cy: y,
-      hollow: step.state === 'ask' || (lane === 1 && step.state === 'done'),
-      lane,
-      r: now ? 4 : 3.2,
-      shape: step.kind === 'say' ? 'diamond' : 'dot',
-      state: step.state
-    })
+    nodes.push({ cx: x[lane], cy: y, lane, r: now ? 4 : 3.2, state: step.state })
   }
 
   return { nodes, paths }

@@ -1,9 +1,10 @@
+import { IconBrain } from '@tabler/icons-react'
 import type * as React from 'react'
 
 import { Codicon } from '@/components/ui/codicon'
 import { pixelForCodicon } from '@/lib/pixel-icons'
 import { cn } from '@/lib/utils'
-import { usePixelIcons } from '@/store/shell-presentation'
+import { useLineToolIcons, usePixelIcons } from '@/store/shell-presentation'
 
 // Solid (filled) glyphs for in-thread tool rows. Codicons are an outline icon
 // *font*, so an outline glyph has no separate fillable region — a filled look
@@ -46,10 +47,20 @@ export interface ToolIconProps {
 
 /** Filled tool glyph. Falls back to the outline codicon font for any name not
  *  covered by the solid set so new tools still render an icon. The portal shell draws the
- *  brand pixel glyph instead, so tool rows match the rest of its iconography. */
+ *  brand pixel glyph instead, so tool rows match the rest of its iconography; with the theme's
+ *  classic set there, the line glyph (the codicon font, Tabler's brain, which the font lacks). */
 export function ToolIcon({ className, name, size = '0.875rem' }: ToolIconProps) {
   const path = TOOL_ICON_PATHS[name]
   const portal = usePixelIcons()
+  const line = useLineToolIcons()
+
+  if (line) {
+    return name === 'brain' ? (
+      <IconBrain aria-hidden className={cn('shrink-0', className)} size={size} />
+    ) : (
+      <Codicon className={className} name={name} size={size} />
+    )
+  }
 
   if (!path || (portal && pixelForCodicon(name))) {
     return <Codicon className={className} name={name} size={size} />

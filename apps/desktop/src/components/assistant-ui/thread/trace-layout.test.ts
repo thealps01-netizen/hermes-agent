@@ -12,10 +12,10 @@ describe('traceLayout', () => {
       { d: 'M26 17 V51', lane: 0 },
       { d: 'M26 51 V85', lane: 0 }
     ])
-    expect(nodes.map(n => [n.cx, n.cy, n.hollow])).toEqual([
-      [26, 17, false],
-      [26, 51, false],
-      [26, 85, false]
+    expect(nodes.map(n => [n.cx, n.cy])).toEqual([
+      [26, 17],
+      [26, 51],
+      [26, 85]
     ])
   })
 
@@ -37,28 +37,29 @@ describe('traceLayout', () => {
     expect(paths[0]?.lane).toBe(1)
   })
 
-  it('draws the running step larger, a finished subagent step hollow, a question hollow', () => {
+  it('draws every node as the same dot, the running step and a question a little larger', () => {
     const { nodes } = traceLayout([step(0, 17, 'live'), step(1, 51, 'done'), step(1, 85, 'live'), step(0, 119, 'ask')])
 
-    expect(nodes.map(n => [n.r, n.hollow])).toEqual([
-      [4, false],
-      [3.2, true],
-      [4, false],
-      [4, true]
+    expect(nodes.map(n => [n.r, n.state])).toEqual([
+      [4, 'live'],
+      [3.2, 'done'],
+      [4, 'live'],
+      [4, 'ask']
     ])
+    expect(nodes.every(n => Object.keys(n).sort().join() === 'cx,cy,lane,r,state')).toBe(true)
   })
 
   it('draws nothing for no steps', () => {
     expect(traceLayout([])).toEqual({ nodes: [], paths: [] })
   })
 
-  it('draws a narration node as a diamond on the main lane, joined like any step', () => {
+  it('runs the lane past a narration without a node of its own', () => {
     const { nodes, paths } = traceLayout([step(0, 17), { lane: 0, state: 'done', y: 40, kind: 'say' }, step(0, 70)])
 
     expect(paths).toEqual([
       { d: 'M26 17 V40', lane: 0 },
       { d: 'M26 40 V70', lane: 0 }
     ])
-    expect(nodes.map(n => n.shape)).toEqual(['dot', 'diamond', 'dot'])
+    expect(nodes.map(n => n.cy)).toEqual([17, 70])
   })
 })

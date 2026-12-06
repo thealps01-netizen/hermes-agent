@@ -8,6 +8,7 @@ import { provideClassicIcons, providePortalPresentation } from '@/store/shell-pr
 
 import { Codicon } from './codicon'
 import { PixelIcon, shellIcon } from './pixel-icon'
+import { ToolIcon } from './tool-icon'
 
 const portal = atom(true)
 const classic = atom(false)
@@ -50,6 +51,26 @@ describe('classic icons in the portal shell (--portal-classic-icons)', () => {
     expect(container.querySelectorAll('svg.tabler-icon')).toHaveLength(2)
     // A pixel name with a classic twin keeps the caller's class on the twin.
     expect(container.querySelector('svg.tabler-icon.mark')).toBeTruthy()
+  })
+
+  it('draws tool rows in line glyphs with the classic set, and filled ones in the classic shell', () => {
+    classic.set(true)
+    const line = render(
+      <>
+        <ToolIcon name="terminal" />
+        <ToolIcon name="brain" />
+      </>
+    )
+
+    expect(line.container.querySelector('i.codicon.codicon-terminal')).toBeTruthy()
+    expect(line.container.querySelector('svg.tabler-icon')).toBeTruthy()
+    expect(line.container.querySelector('svg[fill="currentColor"]')).toBeNull()
+    line.unmount()
+
+    portal.set(false)
+    const filled = render(<ToolIcon name="terminal" />)
+
+    expect(filled.container.querySelector('svg[fill="currentColor"]')).toBeTruthy()
   })
 
   it('stays classic outside the portal shell whatever the theme says', () => {

@@ -46,6 +46,9 @@
   --alt-wing: linear-gradient(180deg, #fee2ce, #fca3a4 55%, #e78da5);
   /* The subagent lane, opaque (shared.css): the line colour it had over the sheet. */
   --alt-lane: #3e486e;
+  /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */
+  --alt-lane-main: #8d9dcf;
+  --alt-lane-sub: #4a5686;
   --alt-selection: rgba(100, 197, 252, 0.32);
   --alt-scrollbar: #b7cafa;
   --alt-switch-knob: #ffffff;

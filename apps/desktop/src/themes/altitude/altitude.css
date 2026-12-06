@@ -1160,43 +1160,40 @@
     box-shadow: inset 0 0 0 1px var(--alt-trace-line), var(--alt-trace-drop);
   }
 
+  /* The lanes are the trace's structure, drawn in each look's own ink (--alt-lane-main, a subagent's
+     paler --alt-lane-sub); colour on a node is its state alone: the running step in the live colour,
+     a question or a failure in the attention colour, each with a halo. Every node is one filled dot. */
   > [data-slot='turn-trace-lanes'] {
     stroke-width: 1.6px;
 
     path[data-lane='0'] {
-      stroke: var(--alt-trace);
+      stroke: var(--alt-lane-main);
     }
 
     path[data-lane='1'] {
-      stroke: var(--alt-trace-2);
+      stroke: var(--alt-lane-sub);
     }
 
     circle {
-      fill: var(--alt-trace);
-      stroke: var(--alt-trace);
+      fill: var(--alt-lane-main);
+      stroke: none;
+      paint-order: stroke;
     }
 
     circle[data-lane='1'] {
-      fill: var(--alt-trace-2);
-      stroke: var(--alt-trace-2);
+      fill: var(--alt-lane-sub);
     }
 
-    circle[data-hollow] {
-      fill: none;
+    circle[data-state='live'] {
+      fill: var(--alt-trace);
+      stroke: var(--alt-trace-halo);
+      stroke-width: 6px;
     }
 
     circle:is([data-state='failed'], [data-state='ask']) {
-      stroke: var(--alt-attn);
-    }
-
-    circle[data-state='failed'] {
       fill: var(--alt-attn);
-    }
-
-    /* A narration (the agent's text between steps): a small diamond on the main lane, paler. */
-    rect[data-shape='diamond'] {
-      fill: var(--alt-trace-2);
-      stroke: none;
+      stroke: var(--alt-attn-halo);
+      stroke-width: 6px;
     }
   }
 
@@ -1325,8 +1322,8 @@
     column-gap: 6px;
   }
 
-  /* Thinking and a background result are steps too: a glyph where a step's glyph sits (Pixelarticons'
-     sparkle and git-merge, as the tool rows' icons are), the text level with the steps' text. */
+  /* Thinking and a background result are steps too: a glyph where a step's glyph sits (Tabler's
+     sparkles and git-merge at the 1.5 line the tool rows' icons use), the text level with theirs. */
   :is([data-slot='aui_thinking-disclosure'], [data-slot='aui_background-result']) {
     padding-block: 0;
 
@@ -1355,18 +1352,24 @@
   }
 
   [data-slot='aui_thinking-disclosure'] {
-    --alt-step-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11 1h2v4h-2zm0 22h2v-4h-2zM9 5h2v4H9zm0 14h2v-4H9zm4-14h2v4h-2zm0 14h2v-4h-2zM5 9h4v2H5zm14 0h-4v2h4zM1 11h4v2H1zm22 0h-4v2h4zM5 13h4v2H5zm14 0h-4v2h4z'/></svg>");
+    --alt-step-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z'/></svg>");
   }
 
-  /* The thought, opened: under the step's text, quiet. */
+  /* The thought, opened: under the step's text, in the same type as its one-line preview. */
   [data-slot='aui_thinking-disclosure'] > :not([data-slot='disclosure-row']) {
     padding-inline: 36px 10px;
-    color: var(--ui-text-tertiary);
+    color: var(--ui-text-secondary);
+  }
+
+  [data-slot='aui_thinking-disclosure'] [data-slot='aui_reasoning-text'] {
+    color: var(--ui-text-secondary);
+    font-size: 13.5px;
+    font-style: normal;
   }
 
   /* The thought's preview (Hermes shows it while the thought streams and keeps it after): one line on
-     the step's own row, after its title, in the display face's italic, fading out at the end. Opened by
-     the user, the whole thought sits under the row as above. */
+     the step's own row, after its title, in the card's own type a step paler, fading out at the end.
+     Opened by the user, the whole thought sits under the row as above, in the same type. */
   [data-slot='aui_thinking-disclosure']:has(> [data-preview]) {
     display: flex;
     align-items: center;
@@ -1386,11 +1389,11 @@
       margin: 0;
       padding: 0 10px 0 6px;
       overflow: hidden;
-      /* The display face's thin italic strokes read lighter than their colour, so the light looks write
-         it in full ink (--alt-peek); measured from screen pixels, secondary gave 3.1:1 on Day's card. */
-      color: var(--alt-peek, var(--ui-text-secondary));
-      font: italic var(--alt-peek-weight, 600) 15.5px/34px var(--portal-font-display);
-      letter-spacing: 0.1px;
+      color: var(--ui-text-secondary);
+      font-size: 13.5px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 34px;
       white-space: nowrap;
       mask-image: linear-gradient(90deg, #000 82%, transparent);
     }
@@ -1411,7 +1414,22 @@
   }
 
   [data-slot='aui_background-result'] {
-    --alt-step-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 2h4v2H4zm0 6h4v2H4zM2 4h2v4H2zm6 0h2v4H8zm8 10h4v2h-4zm0 6h4v2h-4zm-2-4h2v4h-2zm6 0h2v4h-2zM5 12h2v10H5zm7 0h2v2h-2zm-2-2h2v2h-2z'/></svg>");
+    --alt-step-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 8l0 8M7 8a4 4 0 0 0 4 4h4'/></svg>");
+  }
+
+  /* A subagent's result, opened: in the same well as an opened step's output, under the step's text. */
+  [data-slot='aui_background-result'] > div:not([data-slot]):has(> .aui-md) {
+    margin-block-start: 0;
+    padding: 2px 10px 8px 36px;
+  }
+
+  [data-slot='aui_background-result'] > div:not([data-slot]):has(> .aui-md) > .aui-md {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--alt-well);
+    box-shadow: inset 0 0 0 1px var(--alt-trace-line);
+    color: var(--ui-text-primary);
+    font-size: 13.5px;
   }
 
   [data-tool-row] [data-slot='tool-title'] > span {

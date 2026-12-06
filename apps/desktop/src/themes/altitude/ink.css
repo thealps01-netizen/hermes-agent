@@ -26,9 +26,6 @@
   --alt-trace-bg: #f7f7f8;
   /* An opened step's well (a command, its output, an error), set into the trace card. */
   --alt-well: #ececee;
-  /* The thought's peek in the trace: full ink, its thin italic reads light (altitude.css). */
-  --alt-peek: var(--ui-text-primary);
-  --alt-peek-weight: 700;
   --alt-trace-line: rgba(20, 20, 22, 0.07);
   --alt-trace-drop: 0 8px 24px -16px rgba(20, 20, 22, 0.3);
   --alt-trace-lift: #ffffff;
@@ -45,6 +42,9 @@
   --alt-wing: #ffffff;
   --alt-boot-wing: linear-gradient(180deg, #2a2a2e, #141416);
   --alt-lane: #3a3a3f;
+  /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */
+  --alt-lane-main: #55565c;
+  --alt-lane-sub: #b3b5ba;
   --alt-selection: rgba(47, 125, 225, 0.2);
   --alt-scrollbar: #141416;
   --alt-switch-knob: #ffffff;
