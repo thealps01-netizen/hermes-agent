@@ -77,13 +77,27 @@ what the owner saw in the running app; those items are not measured yet.
    - Routines in the overview: a state dot per row (the app's state marks: scheduled, running,
      failed or overdue, paused) and the next run; a click opens a popover with schedule, next and
      last run, model, delivery, the last result, the switch, Run now and Open in Routines.
-   - The status bar goes in Altitude. The composer splits into a field (the whole upper area takes
-     the click) and a tool row: add, approval mode with a pending count, "Context" with a fill bar
-     and the token count (no percent and no ring, so it is never read as a plan limit), model,
-     effort, mic, send. Cache, speed and focus time go into the context popover. RAM, version,
-     plugin credits and plan usage go into a system corner at the rail's foot whose dot shows the
-     gateway's health. Terminal goes to the tab strip, Command Center to the title band. Running
-     time and the workspace are already shown elsewhere and are dropped.
+   - ~~Composer in two storeys~~ Done: the field takes the whole upper area, the tools sit on a row
+     under it.
+   - ~~The status bar goes~~ Done (`--portal-status-corner`): every readout opens from a corner at
+     the rail's foot whose dot is the gateway's health. Terminal and Command Center are in the title
+     band.
+   - Open: "Context" with a fill bar and the token count in the composer's tool row (no percent and
+     no ring, so it is never read as a plan limit), with cache, speed and focus time in its popover.
+     Today the context meter is one row in the system corner. Its data is built inside the status
+     bar's hooks (`use-statusbar-items.tsx`: usage, breakdown, compaction), and the composer has no
+     slot for a status item, so it needs its own small surface.
+   - Open: approval mode with a pending count in the composer's tool row (today in the corner).
+10. ~~Chats column header~~ Done (`--portal-sidebar-compact-head`): "Chats ▾" opens sort and filter,
+    search and New chat are icons beside it, Working / Needs input / Unread are chips.
+11. ~~Title band~~ Done: Back and Forward, the chat's agent and title as menus, the live pill (running
+    and waiting chats across agents), New chat, terminal, Command Center, side panel.
+12. ~~Rail customization~~ Done (`--portal-rail-customize`): a "+" panel and right-click items to
+    remove, add back and reorder rail pages, kept as the user's own preference; the Market page
+    never leaves. Not yet seen with a real plugin page (the sandbox loads none).
+13. ~~Icons~~ Done (`--portal-classic-icons`): the thin-line set (Tabler at 1.5, codicons) instead
+    of the pixel set. ~~Working marks~~ Done: one ring everywhere; a stalled chat's breathing ring
+    was not seen live (the scripted turn never stalls).
 
 ## Open questions for the owner
 
