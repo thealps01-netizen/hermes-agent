@@ -14,6 +14,8 @@
   --alt-card-hi: rgba(183, 202, 250, 0.14);
   --alt-card-rule: rgba(183, 202, 250, 0.12);
   --alt-card-shadow: inset 0 0 0 1px rgba(183, 202, 250, 0.12), 0 4px 14px -6px rgba(0, 0, 0, 0.35);
+  /* Agent cards: the outer shadows alone (an inset edge sits under the card's painting). */
+  --alt-agent-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.35);
   --alt-hover: rgba(183, 227, 251, 0.07);
   --alt-chip: rgba(183, 202, 250, 0.12);
   --alt-line: rgba(183, 202, 250, 0.14);
@@ -58,7 +60,7 @@
   --alt-attn-halo: rgba(252, 163, 164, 0.18);
   /* Cruising blue deepened until white text clears 4.5:1 (name 5.5, 90% subtitle 4.8; #3A86EB gave 3.6). */
   --alt-sel: linear-gradient(180deg, #2766c6, #1b52aa);
-  --alt-sel-shadow: 0 8px 22px -10px rgba(39, 102, 198, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --alt-sel-shadow: 0 8px 22px -10px rgba(39, 102, 198, 0.85);
   --alt-sel-ink: #ffffff;
   --alt-sel-ink-2: rgba(255, 255, 255, 0.9);
   /* Agent covers: resting brightness, and the text-side veil's three stops (left to right). */

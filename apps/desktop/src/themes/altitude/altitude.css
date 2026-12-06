@@ -37,7 +37,9 @@
   --portal-sidebar-agent-rule: var(--alt-card-rule);
   --portal-sidebar-agent-rule-open: transparent;
   --portal-sidebar-agent-hover: var(--alt-hover);
-  --portal-sidebar-agent-shadow: var(--alt-card-shadow);
+  /* Outer shadows only: an inset edge sits under the card's painting (::before), which covers it along
+     the sides and leaves its rounded corners showing as stray arcs. */
+  --portal-sidebar-agent-shadow: var(--alt-agent-shadow);
   --portal-sidebar-agent-texture-opacity: 0;
   --portal-sidebar-agent-radius: 12px;
   --portal-sidebar-row-selected: var(--alt-card-hi);
@@ -588,6 +590,11 @@
    card, so open and closed read apart at a glance. White text on every card. */
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'] {
   isolation: isolate;
+  /* Hermes' 1px inset rule: under the painting, only its corners showed (see --alt-agent-shadow). */
+  --portal-agent-card-rule: transparent;
+  /* The painting (::before) is the card's whole fill. Hermes' own fill under it (the sidebar's colour,
+     near white in Ink) bled through the painting's anti-aliased rounded corners as a light arc. */
+  background: none;
   --ui-text-primary: var(--alt-sel-ink);
   --portal-sidebar-agent-subtitle-open: var(--alt-sel-ink-2);
   color: var(--alt-sel-ink);
@@ -623,6 +630,14 @@
   box-shadow: var(--alt-sel-shadow);
   outline: 1.5px solid var(--alt-accent);
   outline-offset: 2px;
+}
+
+/* Keyboard focus keeps Hermes' focus ring, on the open card too (the accent ring above would hide it). */
+:root[data-shell='portal'][data-custom-skin]
+  .portal-sidebar
+  [data-slot='agent-heading'][data-active-agent]:has(.portal-agent-chat:focus-visible) {
+  outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
+  outline-offset: var(--portal-focus-ring-offset);
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'][data-active-agent]::before {

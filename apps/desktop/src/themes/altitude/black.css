@@ -12,6 +12,8 @@
   --alt-card-hi: rgba(255, 255, 255, 0.1);
   --alt-card-rule: rgba(255, 255, 255, 0.08);
   --alt-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px -6px rgba(0, 0, 0, 0.6);
+  /* Agent cards: the outer shadows alone (an inset edge sits under the card's painting). */
+  --alt-agent-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.6);
   --alt-hover: rgba(255, 255, 255, 0.06);
   --alt-chip: rgba(255, 255, 255, 0.09);
   --alt-line: rgba(255, 255, 255, 0.1);
@@ -54,7 +56,7 @@
   --alt-attn-text: #fca3a4;
   --alt-attn-halo: rgba(252, 163, 164, 0.16);
   --alt-sel: linear-gradient(180deg, #2a2a2e, #1c1c1f);
-  --alt-sel-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --alt-sel-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.9);
   --alt-sel-ink: #ffffff;
   --alt-sel-ink-2: rgba(255, 255, 255, 0.86);
   --alt-cover-rest: 0.25;
