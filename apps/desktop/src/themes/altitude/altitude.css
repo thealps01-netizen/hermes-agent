@@ -82,6 +82,8 @@
   --portal-classic-icons: on;
   /* The rail: a "+" to choose which pages sit in it (app/chat/sidebar/rail-customize.tsx). */
   --portal-rail-customize: on;
+  /* The status bar's readouts in a corner at the rail's foot, its dot the gateway's health. */
+  --portal-status-corner: on;
   --portal-routine-scheduled: var(--alt-trace);
   --portal-routine-attention: var(--alt-attn);
 }
@@ -267,6 +269,21 @@
 
 :root[data-shell='portal'][data-custom-skin] .portal-rail-panel-act[data-danger]:hover {
   color: var(--alt-attn-text);
+}
+
+/* The system corner's dot in Altitude's state colours, with the same halo the live marks wear. */
+:root[data-shell='portal'][data-custom-skin] .portal-system-corner-dot {
+  background: var(--alt-live);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--alt-live) 22%, transparent);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-tone='offline'] .portal-system-corner-dot {
+  background: var(--alt-attn);
+  box-shadow: 0 0 0 3px var(--alt-attn-halo);
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-tone='pending'] .portal-system-corner-dot {
+  animation: alt-ring-breathe 2.4s ease-in-out infinite;
 }
 
 /* Hover fills that frame their content evenly (steps/hover-sweep.mjs; "centred" means the drawn glyph

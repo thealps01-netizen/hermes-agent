@@ -118,7 +118,7 @@ import {
 } from '../page-views'
 import { PetGenerateOverlay } from '../pet-generate/pet-generate-overlay'
 import { PortalFreeTierSignIn } from '../redesign/portal-free-tier-sign-in'
-import { PortalStatusBar } from '../redesign/portal-status-bar'
+import { PortalStatusBar, PortalSystemCorner } from '../redesign/portal-status-bar'
 import { FileActionDialogs } from '../right-sidebar/file-actions'
 import { RemoteFolderPicker } from '../right-sidebar/files/remote-picker'
 import { resetProjectTreeState } from '../right-sidebar/files/use-project-tree'
@@ -243,7 +243,18 @@ function useStatusbarSurfaces(
   commandCenterOpen: boolean
 ) {
   return useMemo(
-    () => ({
+    () => {
+      const systemStatusNode = (
+        <StatusbarSurface
+          actions={actions}
+          agentsOpen={agentsOpen}
+          chatOpen={chatOpen}
+          commandCenterOpen={commandCenterOpen}
+          variant="system"
+        />
+      )
+
+      return {
       statusbarNode: (
         <StatusbarSurface
           actions={actions}
@@ -252,15 +263,7 @@ function useStatusbarSurfaces(
           commandCenterOpen={commandCenterOpen}
         />
       ),
-      systemStatusNode: (
-        <StatusbarSurface
-          actions={actions}
-          agentsOpen={agentsOpen}
-          chatOpen={chatOpen}
-          commandCenterOpen={commandCenterOpen}
-          variant="system"
-        />
-      ),
+      systemStatusNode,
       globalNavNode: (
         <SimplifiedNavigationSurface
           footer={
@@ -274,12 +277,14 @@ function useStatusbarSurfaces(
                 chatOpen={chatOpen}
                 commandCenterOpen={commandCenterOpen}
               />
+              <PortalSystemCorner>{systemStatusNode}</PortalSystemCorner>
             </>
           }
           onNavigate={item => actions.onNavigate(item)}
         />
       )
-    }),
+      }
+    },
     [actions, agentsOpen, chatOpen, commandCenterOpen]
   )
 }

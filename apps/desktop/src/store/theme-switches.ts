@@ -90,6 +90,22 @@ onMount($themeRailCustomize, () => {
   return onThemeRepaint(read)
 })
 
+/**
+ * `--portal-status-corner: on` — the redesign's status bar stands down and everything it carried (the
+ * readouts, the gateway, versions, plan usage) opens from a corner at the rail's foot whose dot is the
+ * gateway's health (app/redesign/portal-status-bar.tsx, PortalSystemCorner). Re-read on every theme
+ * repaint.
+ */
+export const $themeStatusCorner = atom(false)
+
+onMount($themeStatusCorner, () => {
+  const read = () => $themeStatusCorner.set(readThemeSwitch('--portal-status-corner'))
+
+  read()
+
+  return onThemeRepaint(read)
+})
+
 /** A theme number: a custom property a skin's customCSS sets on `:root` to a plain integer (px).
  *  Reads null outside a browser, when unset, or for anything that is not a whole number. */
 export function readThemeNumber(name: string, root: Element | null = globalThis.document?.documentElement ?? null): null | number {

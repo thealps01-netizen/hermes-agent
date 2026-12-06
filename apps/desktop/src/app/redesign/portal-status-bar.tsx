@@ -13,6 +13,7 @@ import {
   StatusbarVisibilityRows
 } from '@/app/shell/statusbar-controls'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { $browserShortViewport, $virtualKeyboardOpen } from '@/lib/browser-viewport'
 import { requestGatewayForActiveRoute } from '@/store/active-route-request'
@@ -24,6 +25,7 @@ import { $activeGatewayProfile } from '@/store/profile'
 import { $gatewayState } from '@/store/session'
 import { $portalShell } from '@/store/shell-variant'
 import { $statusbarHiddenIds } from '@/store/statusbar-prefs'
+import { $themeStatusCorner } from '@/store/theme-switches'
 
 import { usePortalStatusBarCopy } from './portal-status-bar-copy'
 
@@ -152,7 +154,9 @@ export function PortalStatusBar({ children }: { children?: ReactNode }) {
   const portal = useStore($portalShell)
   const advanced = useStore($showsAdvancedChrome)
   const open = useStore($portalStatusBarOpen)
-  const shown = portal && advanced
+  // A theme with the system corner moves the bar's readouts there; the bar and its toggle stand down.
+  const corner = useStore($themeStatusCorner)
+  const shown = portal && advanced && !corner
   const effectiveOpen = shown && open
   const copy = usePortalStatusBarCopy()
   const label = open ? copy.collapse : copy.open
@@ -245,14 +249,62 @@ export function PortalStatusBarItems(props: { contributed: ReadonlySet<string>; 
 export function PortalSystemStatus(props: { contributed: ReadonlySet<string>; items: readonly StatusbarItem[] }) {
   const advanced = useStore($showsAdvancedChrome)
   const open = useStore($portalStatusBarOpen)
+  const corner = useStore($themeStatusCorner)
   const hiddenByViewport = useBarHiddenByViewport()
 
   return (
     <div data-slot="portal-system-status">
       <StatusbarControls
-        items={systemStatusItems(props.items, props.contributed, advanced && open && !hiddenByViewport)}
+        items={systemStatusItems(props.items, props.contributed, advanced && open && !corner && !hiddenByViewport)}
         sidebar
       />
     </div>
+  )
+}
+
+const GATEWAY_TONE: Record<string, 'offline' | 'online' | 'pending'> = {
+  closed: 'offline',
+  connecting: 'pending',
+  error: 'offline',
+  idle: 'pending',
+  open: 'online'
+}
+
+/** The rail's system corner (`--portal-status-corner`): a dot in the gateway's health that opens
+ *  everything the status bar carried (`children`: the system status surface, mounted only while open,
+ *  so its status poll runs only then). Nothing without the theme's switch. */
+export function PortalSystemCorner({ children }: { children: ReactNode }) {
+  const corner = useStore($themeStatusCorner)
+  const portal = useStore($portalShell)
+  const gatewayState = useStore($gatewayState)
+  const copy = usePortalStatusBarCopy()
+  const [open, setOpen] = useState(false)
+
+  if (!corner || !portal) {
+    return null
+  }
+
+  return (
+    <Popover onOpenChange={setOpen} open={open}>
+      <Tip label={copy.system} placement="left-rail">
+        <PopoverTrigger asChild>
+          <button
+            aria-label={copy.system}
+            className="portal-nav-row portal-system-corner"
+            data-slot="portal-system-corner"
+            data-tone={GATEWAY_TONE[gatewayState] ?? 'pending'}
+            type="button"
+          >
+            <span aria-hidden className="portal-nav-row-icon">
+              <span className="portal-system-corner-dot" />
+            </span>
+            <span className="portal-nav-row-label">{copy.system}</span>
+          </button>
+        </PopoverTrigger>
+      </Tip>
+      <PopoverContent align="end" className="portal-system-corner-panel" side="right" sideOffset={12}>
+        {open && children}
+      </PopoverContent>
+    </Popover>
   )
 }

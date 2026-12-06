@@ -2434,3 +2434,35 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
 .portal-rail-panel-market:hover {
   text-decoration: underline;
 }
+
+/* The rail's system corner (portal-status-bar.tsx, `--portal-status-corner`): a rail row whose icon is the
+   gateway's health dot; its panel holds the status readouts. */
+.portal-system-corner-dot {
+  display: block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--portal-status-online, #3fb950);
+}
+
+[data-slot='portal-system-corner'][data-tone='pending'] .portal-system-corner-dot {
+  background: var(--portal-status-pending, #d29922);
+}
+
+[data-slot='portal-system-corner'][data-tone='offline'] .portal-system-corner-dot {
+  background: var(--portal-status-attention, #e5484d);
+}
+
+.portal-system-corner-panel {
+  inline-size: 22rem;
+  max-block-size: min(32rem, 80vh);
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+/* The routine readout is drawn for the bar's strip; in the corner's column it would run its parts
+   together. A theme that turns the corner on shows routines elsewhere (the Overview pane). */
+.portal-system-corner-panel :is([data-slot='routine-ticker'], div:has(> [data-slot='routine-ticker'])) {
+  display: none;
+}
