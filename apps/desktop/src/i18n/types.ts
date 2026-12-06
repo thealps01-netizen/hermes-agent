@@ -2856,6 +2856,19 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
   }
 
   sidebar: {
+    /** The rail's customize panel (theme switch --portal-rail-customize). */
+    rail: {
+      customize: string
+      hint: string
+      onRail: string
+      offRail: string
+      remove: string
+      add: string
+      moveUp: (label: string) => string
+      moveDown: (label: string) => string
+      always: string
+      market: string
+    }
     filter: {
       grouping: string
       ordering: string

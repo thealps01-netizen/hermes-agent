@@ -75,6 +75,21 @@ onMount($themeClassicIcons, () => {
   return onThemeRepaint(read)
 })
 
+/**
+ * `--portal-rail-customize: on` — the rail gets a "+" that opens a panel to choose which pages sit in
+ * it and in what order, and each page's right-click menu gets "Remove from rail"
+ * (app/chat/sidebar/rail-customize.tsx, store/rail-prefs.ts). Re-read on every theme repaint.
+ */
+export const $themeRailCustomize = atom(false)
+
+onMount($themeRailCustomize, () => {
+  const read = () => $themeRailCustomize.set(readThemeSwitch('--portal-rail-customize'))
+
+  read()
+
+  return onThemeRepaint(read)
+})
+
 /** A theme number: a custom property a skin's customCSS sets on `:root` to a plain integer (px).
  *  Reads null outside a browser, when unset, or for anything that is not a whole number. */
 export function readThemeNumber(name: string, root: Element | null = globalThis.document?.documentElement ?? null): null | number {

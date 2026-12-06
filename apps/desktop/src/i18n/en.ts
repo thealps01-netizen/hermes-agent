@@ -3268,6 +3268,18 @@ export const en: Translations = {
   },
 
   sidebar: {
+    rail: {
+      customize: 'Customize rail',
+      hint: 'Choose the pages that sit in the rail, and their order.',
+      onRail: 'On the rail',
+      offRail: 'Not on the rail',
+      remove: 'Remove from rail',
+      add: 'Add',
+      moveUp: label => `Move ${label} up`,
+      moveDown: label => `Move ${label} down`,
+      always: 'Always shown',
+      market: 'More plugins in Hermes Market'
+    },
     filter: {
       grouping: 'Grouping',
       ordering: 'Ordering',

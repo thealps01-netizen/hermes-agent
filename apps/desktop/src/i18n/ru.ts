@@ -2514,6 +2514,18 @@ export const ruOverrides = {
   },
   sidebar: {
     profileRail: 'Панель профилей',
+    rail: {
+      customize: 'Настроить панель',
+      hint: 'Выберите страницы на панели и их порядок.',
+      onRail: 'На панели',
+      offRail: 'Не на панели',
+      remove: 'Убрать с панели',
+      add: 'Добавить',
+      moveUp: (label: string) => `Переместить ${label} выше`,
+      moveDown: (label: string) => `Переместить ${label} ниже`,
+      always: 'Показывается всегда',
+      market: 'Больше плагинов в Hermes Market'
+    },
     filter: {
       grouping: 'Группировка',
       ordering: 'Сортировка',

@@ -3714,6 +3714,18 @@ export const frOverrides = {
     missingBody: 'Cet artefact ne figure plus dans le registre local.'
   },
   sidebar: {
+    rail: {
+      customize: 'Personnaliser la barre',
+      hint: 'Choisissez les pages de la barre et leur ordre.',
+      onRail: 'Dans la barre',
+      offRail: 'Hors de la barre',
+      remove: 'Retirer de la barre',
+      add: 'Ajouter',
+      moveUp: (label: string) => `Monter ${label}`,
+      moveDown: (label: string) => `Descendre ${label}`,
+      always: 'Toujours affiché',
+      market: 'Plus de plugins dans Hermes Market'
+    },
     filter: {
       grouping: 'Regroupement',
       ordering: 'Tri',

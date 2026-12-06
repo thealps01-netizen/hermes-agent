@@ -152,6 +152,18 @@ export const arChrome = {
   sidebar: {
     profileRail: 'شريط الملفات الشخصية',
     markAllRead: 'وضع علامة مقروء على الكل',
+    rail: {
+      customize: 'تخصيص الشريط',
+      hint: 'اختر الصفحات التي تظهر في الشريط وترتيبها.',
+      onRail: 'في الشريط',
+      offRail: 'خارج الشريط',
+      remove: 'إزالة من الشريط',
+      add: 'إضافة',
+      moveUp: (label: string) => `نقل ${label} لأعلى`,
+      moveDown: (label: string) => `نقل ${label} لأسفل`,
+      always: 'يظهر دائمًا',
+      market: 'مزيد من الإضافات في Hermes Market'
+    },
     filter: {
       grouping: 'تجميع',
       ordering: 'ترتيب',

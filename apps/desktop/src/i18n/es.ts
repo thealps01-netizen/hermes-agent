@@ -3697,6 +3697,18 @@ export const esOverrides = {
     missingBody: 'Este artefacto ya no está en el registro local.'
   },
   sidebar: {
+    rail: {
+      customize: 'Personalizar barra',
+      hint: 'Elige las páginas de la barra y su orden.',
+      onRail: 'En la barra',
+      offRail: 'Fuera de la barra',
+      remove: 'Quitar de la barra',
+      add: 'Añadir',
+      moveUp: (label: string) => `Subir ${label}`,
+      moveDown: (label: string) => `Bajar ${label}`,
+      always: 'Siempre visible',
+      market: 'Más plugins en Hermes Market'
+    },
     filter: {
       grouping: 'Agrupación',
       ordering: 'Orden',

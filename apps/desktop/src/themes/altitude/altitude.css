@@ -80,6 +80,8 @@
   --portal-sidebar-compact-head: on;
   /* Icons: the classic thin-line set (Tabler and the codicon font) instead of the pixel set. */
   --portal-classic-icons: on;
+  /* The rail: a "+" to choose which pages sit in it (app/chat/sidebar/rail-customize.tsx). */
+  --portal-rail-customize: on;
   --portal-routine-scheduled: var(--alt-trace);
   --portal-routine-attention: var(--alt-attn);
 }
@@ -240,6 +242,31 @@
 :root[data-shell='portal'][data-custom-skin] [data-state='needs-input'] > .portal-band-live-mark {
   background: var(--alt-attn);
   box-shadow: 0 0 0 3px var(--alt-attn-halo);
+}
+
+/* The rail's customize panel in Altitude's inks: the Add button in the accent, the Market link in the
+   live blue the band uses. Its "Always shown" lock reads the Market row as fixed. */
+:root[data-shell='portal'][data-custom-skin] .portal-rail-panel-add {
+  border-radius: 7px;
+  background: var(--alt-sel);
+  color: var(--alt-sel-ink);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-rail-panel-market {
+  border-color: var(--alt-line);
+  color: var(--alt-live-text, var(--alt-live));
+}
+
+:root[data-shell='portal'][data-custom-skin] :is(.portal-rail-panel-row:hover, .portal-rail-panel-act:hover:not(:disabled)) {
+  background-color: var(--alt-hover);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-rail-panel-icon {
+  background-color: var(--alt-hover);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-rail-panel-act[data-danger]:hover {
+  color: var(--alt-attn-text);
 }
 
 /* Hover fills that frame their content evenly (steps/hover-sweep.mjs; "centred" means the drawn glyph

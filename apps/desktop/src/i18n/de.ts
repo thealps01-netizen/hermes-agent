@@ -3706,6 +3706,18 @@ export const deOverrides = {
     missingBody: 'Dieses Artifact ist nicht mehr in der lokalen Registry.'
   },
   sidebar: {
+    rail: {
+      customize: 'Leiste anpassen',
+      hint: 'Wähle die Seiten in der Leiste und ihre Reihenfolge.',
+      onRail: 'In der Leiste',
+      offRail: 'Nicht in der Leiste',
+      remove: 'Aus der Leiste entfernen',
+      add: 'Hinzufügen',
+      moveUp: (label: string) => `${label} nach oben`,
+      moveDown: (label: string) => `${label} nach unten`,
+      always: 'Immer sichtbar',
+      market: 'Weitere Plugins im Hermes Market'
+    },
     filter: {
       grouping: 'Gruppierung',
       ordering: 'Sortierung',

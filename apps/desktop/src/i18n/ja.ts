@@ -2258,6 +2258,18 @@ export const jaOverrides = {
   sidebar: {
     profileRail: 'プロファイルバー',
     markAllRead: 'すべて既読にする',
+    rail: {
+      customize: 'レールをカスタマイズ',
+      hint: 'レールに置くページと順序を選びます。',
+      onRail: 'レール上',
+      offRail: 'レール外',
+      remove: 'レールから外す',
+      add: '追加',
+      moveUp: (label: string) => `${label} を上へ`,
+      moveDown: (label: string) => `${label} を下へ`,
+      always: '常に表示',
+      market: 'Hermes Market でプラグインを探す'
+    },
     filter: {
       grouping: 'グループ化',
       ordering: '並び替え',

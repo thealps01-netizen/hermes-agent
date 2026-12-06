@@ -3179,6 +3179,18 @@ export const zhOverrides = {
   },
 
   sidebar: {
+    rail: {
+      customize: '自定义导航栏',
+      hint: '选择导航栏中显示的页面及其顺序。',
+      onRail: '在导航栏中',
+      offRail: '不在导航栏中',
+      remove: '从导航栏移除',
+      add: '添加',
+      moveUp: (label: string) => `上移 ${label}`,
+      moveDown: (label: string) => `下移 ${label}`,
+      always: '始终显示',
+      market: '在 Hermes Market 中获取更多插件'
+    },
     filter: {
       grouping: '分组',
       ordering: '排序',

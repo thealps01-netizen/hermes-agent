@@ -55,10 +55,12 @@ import {
 import { recordIaAction } from '@/store/ia-metrics'
 import type { IaAction } from '@/store/ia-metrics-contract'
 import { $sidebarOpen, toggleSidebarOpen } from '@/store/layout'
+import { $railUserPrefs, railUserContribution, setRailItemShown } from '@/store/rail-prefs'
 import { openRouteTile } from '@/store/route-tiles'
 import { $selectedStoredSessionId } from '@/store/session'
 import { $focusedSessionIsTile } from '@/store/session-focus'
-import { applySidebarNavPrefs, SIDEBAR_NAV_PREFS_AREA } from '@/store/sidebar-nav'
+import { applySidebarNavPrefs, NEVER_HIDDEN_NAV_IDS, SIDEBAR_NAV_PREFS_AREA } from '@/store/sidebar-nav'
+import { $themeRailCustomize } from '@/store/theme-switches'
 
 import { useConnectionsCopy } from '../../capabilities/connectors/redesign/connections-copy'
 import { $pageHasSidebar, togglePageSidebar } from '../../overlays/page-sidebar'
@@ -83,6 +85,7 @@ import { selectRoutine } from '../../routines/routines-store'
 import { $openSheet } from '../../shell/shell-sheet'
 import type { SidebarNavItem } from '../../types'
 
+import { RailCustomize } from './rail-customize'
 import { CONTEXT_SPLIT_KIT, SplitSubmenu } from './split-submenu'
 import { useIaNavigationMetrics } from './use-ia-navigation-metrics'
 import { useSimplifiedPluginPages } from './use-simplified-plugin-pages'
@@ -256,11 +259,13 @@ interface RailSplitMenuProps {
   openInSplitLabel: string
   splitRoute: string
   settingsAction?: { label: string; onSelect: () => void }
+  /** With the rail customize switch on: "Remove from rail", and "Customize rail…" to open the panel. */
+  railActions?: { removeLabel?: string; onRemove?: () => void; customizeLabel: string; onCustomize: () => void }
 }
 
 /** Right-click menu on route-backed rail buttons: opens any page in a split tile (Classic parity),
  *  and retains a plugin page's own Settings shortcut when present. */
-function RailSplitMenu({ children, label, openInSplitLabel, settingsAction, splitRoute }: RailSplitMenuProps) {
+function RailSplitMenu({ children, label, openInSplitLabel, railActions, settingsAction, splitRoute }: RailSplitMenuProps) {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
@@ -281,6 +286,21 @@ function RailSplitMenu({ children, label, openInSplitLabel, settingsAction, spli
           label={openInSplitLabel}
           onSplit={dir => openRouteTile(splitRoute, dir)}
         />
+        {railActions ? (
+          <>
+            <ContextMenuSeparator />
+            <ContextMenuItem onSelect={railActions.onCustomize}>
+              <Codicon name="settings" />
+              {railActions.customizeLabel}
+            </ContextMenuItem>
+            {railActions.onRemove ? (
+              <ContextMenuItem onSelect={railActions.onRemove}>
+                <Codicon name="eye-closed" />
+                {railActions.removeLabel}
+              </ContextMenuItem>
+            ) : null}
+          </>
+        ) : null}
       </ContextMenuContent>
     </ContextMenu>
   )
@@ -928,6 +948,9 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
   const view = focusedSessionIsTile && !isOverlayView(routeView) ? 'chat' : routeView
   const pluginPages = useSimplifiedPluginPages()
   const navPrefs = useContributions(SIDEBAR_NAV_PREFS_AREA)
+  const railCustomize = useStore($themeRailCustomize)
+  const railPrefs = useStore($railUserPrefs)
+  const [customizeOpenTick, setCustomizeOpenTick] = useState(0)
   const routinesAlert = useRoutinesAlert()
   useIaNavigationMetrics(view)
   // (the session list, the profile switcher), so a nav preference never moves or hides them, just as
@@ -1018,23 +1041,29 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       )
   })
 
-  const items = [
-    ...anchored.map(coreItem),
-    ...applySidebarNavPrefs(
-      [
-        ...movable.map(coreItem),
-        ...pluginPages.map(page => ({
-          ...page,
-          area: 'plugin' as const,
-          metric: 'ia.rail.plugin' as const,
-          spot: undefined,
-          // A plugin page owns its route's subtree (`/board/settings` is still the board).
-          active: !focusedSessionIsTile && (pathname === page.route || pathname.startsWith(`${page.route}/`))
-        }))
-      ],
-      navPrefs
-    )
+  const candidates = [
+    ...movable.map(coreItem),
+    ...pluginPages.map(page => ({
+      ...page,
+      area: 'plugin' as const,
+      metric: 'ia.rail.plugin' as const,
+      spot: undefined,
+      // A plugin page owns its route's subtree (`/board/settings` is still the board).
+      active: !focusedSessionIsTile && (pathname === page.route || pathname.startsWith(`${page.route}/`))
+    }))
   ]
+
+  // With the theme's rail customize switch on, the user's own choice (store/rail-prefs.ts) goes first.
+  const shownMovable = applySidebarNavPrefs(
+    candidates,
+    railCustomize ? [railUserContribution(railPrefs), ...navPrefs] : navPrefs
+  )
+
+  // The panel lists the rows a plugin left alone; one a plugin hides is not the user's to show.
+  const pluginAllowed = new Set(applySidebarNavPrefs(candidates, navPrefs).map(item => item.id))
+  const customizable = candidates.filter(item => pluginAllowed.has(item.id))
+
+  const items = [...anchored.map(coreItem), ...shownMovable]
 
   let pluginSplit = items.length
 
@@ -1076,6 +1105,16 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
         key={item.id}
         label={item.label}
         openInSplitLabel={t.sidebar.row.openInSplit}
+        railActions={
+          railCustomize && item.area !== 'profiles'
+            ? {
+                customizeLabel: `${t.sidebar.rail.customize}…`,
+                onCustomize: () => setCustomizeOpenTick(tick => tick + 1),
+                onRemove: NEVER_HIDDEN_NAV_IDS.has(item.id) ? undefined : () => setRailItemShown(item.id, false),
+                removeLabel: t.sidebar.rail.remove
+              }
+            : undefined
+        }
         settingsAction={
           settingsRoute
             ? {
@@ -1139,6 +1178,17 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
             {pluginItems.map(renderRailItem)}
           </div>
         </>
+      )}
+      {railCustomize && (
+        <div className="portal-rail-group shrink-0" data-slot="rail-customize-group">
+          <RailCustomize
+            candidates={customizable}
+            collapsed={collapsed}
+            onOpenMarket={() => onNavigate(coreItem(movable[1]))}
+            openRequest={customizeOpenTick}
+            shownIds={shownMovable.map(item => item.id)}
+          />
+        </div>
       )}
       <div className="portal-rail-group portal-rail-foot">
         {footer}

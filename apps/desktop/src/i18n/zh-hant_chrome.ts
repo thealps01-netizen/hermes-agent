@@ -40,6 +40,18 @@ export const zhHantChrome = {
   sidebar: {
     profileRail: '設定檔列',
     markAllRead: '全部標示為已讀',
+    rail: {
+      customize: '自訂導覽列',
+      hint: '選擇導覽列中顯示的頁面及其順序。',
+      onRail: '在導覽列中',
+      offRail: '不在導覽列中',
+      remove: '從導覽列移除',
+      add: '新增',
+      moveUp: (label: string) => `上移 ${label}`,
+      moveDown: (label: string) => `下移 ${label}`,
+      always: '一律顯示',
+      market: '在 Hermes Market 取得更多外掛'
+    },
     filter: {
       grouping: '分組',
       ordering: '排序',

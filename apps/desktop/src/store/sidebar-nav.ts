@@ -33,7 +33,8 @@ export interface SidebarNavPrefsContribution {
 
 /** Rows a preference may move but never hide: `capabilities` hosts the Plugins
  *  tab, the user's only path to a plugin's own off-switch. */
-const NEVER_HIDDEN: ReadonlySet<string> = new Set(['capabilities'])
+export const NEVER_HIDDEN_NAV_IDS: ReadonlySet<string> = new Set(['capabilities'])
+const NEVER_HIDDEN = NEVER_HIDDEN_NAV_IDS
 
 const cleanIds = (ids: unknown): string[] =>
   Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string' && id.trim() !== '') : []
