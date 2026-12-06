@@ -91,11 +91,12 @@
 }
 
 /* ── Columns: rail, chats and stage are three separate cards ────────────────── */
-/* The logo: the Hermes wing alone, 24×48 in the look's wing colour, with no badge behind it (the rail
+/* The logo: the Hermes wing alone, 21×42 in the look's wing colour, with no badge behind it (the rail
    is already a card, and a badge needed a hand-picked colour per look). It is still the rail's fold
    button: under the pointer it takes the rail's own hover fill. Folded, the wing rests with its tip
-   lowered (30°); when the rail opens it lifts to -6°, on a small overshoot. The wing's corners reach
-   past the 48px button when tilted, so the button does not clip them. */
+   lowered (30°); when the rail opens it lifts to -6°, on a small overshoot. At 21×42 the tilted wing
+   stays inside the 48px button in both rests (30°: 39×47; -6° lifted 2px: 24px above the centre at
+   most), so the hover fill holds the whole wing. */
 :root[data-shell='portal'][data-custom-skin] .portal-nav-header {
   height: 48px;
   margin-bottom: 10px;
@@ -116,12 +117,12 @@
   background: var(--alt-hover);
 }
 
-/* The wing is drawn at its own size (24×48), not scaled down from the drawing's 78×157 by a transform:
+/* The wing is drawn at its own size (21×42), not scaled down from the drawing's 78×157 by a transform:
    a transform-scaled mask is rasterised large and resampled, which left the small wing soft. */
 :root[data-shell='portal'][data-custom-skin] .portal-nav-wing-glyph {
-  width: 24px;
-  height: 48px;
-  mask-size: 24px 48px;
+  width: 21px;
+  height: 42px;
+  mask-size: 21px 42px;
   background: var(--alt-wing);
   transform: translate(-50%, -50%) rotate(30deg);
   transition: transform 520ms cubic-bezier(0.2, 1.5, 0.3, 1);
@@ -195,8 +196,8 @@
   pointer-events: none;
 }
 
-/* The band's Back and Forward stand centred over the rail's icon column (the card's gap plus half its
-   64px icon strip: x 40), the column the rail's icons keep folded or open. What is centred is what
+/* The band's Back and Forward stand centred over the folded rail's icon column (the card's gap plus
+   half its 64px icon strip: x 40). What is centred is what
    shows: Back's arrow starts 7.67px inside its 26px button (a 16px icon centred, Tabler's arrow 4 of 24
    units in) and Forward's ends 7.67px inside its own, so the pair draws 41.33px from 7.67px past the
    band's padding, centred 27.67px in. Padding = gap + 32 - 27.67. Measured with
@@ -204,20 +205,11 @@
    (--window-native-start) still wins. */
 :root[data-shell='portal'][data-custom-skin] [data-slot='portal-title-band'] {
   padding-inline-start: max(calc(var(--alt-column-gap) + 4.33px), var(--window-native-start, 0px));
-  transition: padding-inline-start 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-/* An open rail moves its icons 0.75rem left (portal-shell.css, the row's padding at --nav-p 1), so the
-   pair follows them and stays over the column. */
-:root[data-shell='portal'][data-custom-skin][data-global-nav-collapsed='false'] [data-slot='portal-title-band'] {
-  padding-inline-start: max(calc(var(--alt-column-gap) + 4.33px - 0.75rem), var(--window-native-start, 0px));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-shell='portal'][data-custom-skin] [data-slot='portal-title-band'] {
-    transition: none;
-  }
-}
+/* The band stays put when the rail opens: Hermes moves an open rail's icons 0.75rem left
+   (portal-shell.css, the row's padding at --nav-p 1), but the band no longer follows them, so
+   folding the rail from its wing leaves the top of the window still. */
 
 /* The command search in the title band is a field on the sky, sized to the slim band. */
 :root[data-shell='portal'][data-custom-skin] .portal-title-band-search {
