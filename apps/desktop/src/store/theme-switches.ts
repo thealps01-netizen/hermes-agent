@@ -44,6 +44,22 @@ onMount($themeRoutinePeek, () => {
   return onThemeRepaint(read)
 })
 
+/**
+ * `--portal-sidebar-compact-head: on` — the chats column's header carries New chat and search as icons
+ * beside the heading, the heading opens the sort & filter menu, and the status filters sit under it as
+ * chips; the full-width New chat row stands down (its shortcut claim stays mounted). Picking the agent
+ * for a new chat stays on each agent's own + button. Re-read on every theme repaint.
+ */
+export const $themeCompactSidebarHead = atom(false)
+
+onMount($themeCompactSidebarHead, () => {
+  const read = () => $themeCompactSidebarHead.set(readThemeSwitch('--portal-sidebar-compact-head'))
+
+  read()
+
+  return onThemeRepaint(read)
+})
+
 /** A theme number: a custom property a skin's customCSS sets on `:root` to a plain integer (px).
  *  Reads null outside a browser, when unset, or for anything that is not a whole number. */
 export function readThemeNumber(name: string, root: Element | null = globalThis.document?.documentElement ?? null): null | number {

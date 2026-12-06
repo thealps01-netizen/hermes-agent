@@ -24,6 +24,8 @@ export default async ({ page, shot, log }) => {
     'trace peek': '[data-turn-trace] [data-slot="aui_thinking-body"][data-preview] p',
     'routine when': '.portal-routine-when',
     'routine label': '.portal-routine-peek-facts dt, .portal-routine-peek-title span, .portal-routine-peek-open',
+    // The chats column's compact header: status chips, the Agents count and the machine name.
+    'sidebar chip': '.portal-status-chip, .portal-section-count, .portal-machine-name',
     'trace well': '[data-turn-trace] [data-slot="tool-entry-body"] code, [data-turn-trace] [data-slot="tool-entry-body"] code + span, [data-turn-trace] [data-slot="tool-entry-body"] pre',
     // Pages: titles, descriptions and rows, including the agent page header that sits on the hero art.
     'page title': '[data-page-surface] h1, .agent-management h1',

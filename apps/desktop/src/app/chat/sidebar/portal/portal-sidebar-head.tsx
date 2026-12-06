@@ -3,17 +3,21 @@ import { type RefObject, useCallback, useEffect, useId, useRef, useState } from 
 
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { KbdCombo } from '@/components/ui/kbd'
 import { SearchField } from '@/components/ui/search-field'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
-import { Search } from '@/lib/icons'
+import { ChevronDown, Pencil, Search } from '@/lib/icons'
 import { useStoreSelector } from '@/lib/use-session-slice'
+import { recordAction } from '@/store/desktop-metrics'
 import { recordIaAction } from '@/store/ia-metrics'
 import { $bindings, bindingsFor } from '@/store/keybinds'
 import { SESSION_SEARCH_FOCUS_EVENT } from '@/store/layout'
 import { $unreadFinishedSessionIds, markAllSessionsRead } from '@/store/session'
 import { ackAllSessionsRead } from '@/store/session-unread'
+import { requestSimplifiedNewSession } from '@/store/simplified-new-session'
+import { $themeCompactSidebarHead } from '@/store/theme-switches'
 
 import { PortalFilterMenu } from './portal-filter-menu'
 
@@ -66,6 +70,78 @@ export function usePortalSidebarSearch(setQuery: (query: string) => void): Porta
 export function PortalSidebarHead({ search }: { search: PortalSidebarSearch }) {
   const { t } = useI18n()
   const hasUnread = useStoreSelector($unreadFinishedSessionIds, ids => ids.length > 0)
+  const compact = useStore($themeCompactSidebarHead)
+
+  const markAllRead = () => {
+    markAllSessionsRead()
+    ackAllSessionsRead()
+  }
+
+  const searchToggle = (
+    <Tip label={t.sidebar.searchAria}>
+      <Button
+        aria-controls={search.open ? search.id : undefined}
+        aria-expanded={search.open}
+        aria-label={t.sidebar.searchAria}
+        className="portal-sidebar-search-toggle"
+        onClick={() => (search.open ? search.close() : search.reveal())}
+        ref={search.toggleRef}
+        size="icon"
+        variant="ghost"
+      >
+        <Search aria-hidden />
+      </Button>
+    </Tip>
+  )
+
+  // The compact header (`--portal-sidebar-compact-head`): the heading opens the sort & filter menu
+  // (Mark all as read at its top), New chat and search sit beside it as icons.
+  if (compact) {
+    return (
+      <div className="portal-sidebar-head" data-compact="">
+        <PortalFilterMenu
+          leading={
+            hasUnread ? (
+              <DropdownMenuItem onSelect={markAllRead}>
+                <Codicon aria-hidden className="text-muted-foreground" name="check-all" size="0.8125rem" />
+                {t.sidebar.markAllRead}
+              </DropdownMenuItem>
+            ) : null
+          }
+          trigger={
+            <Button
+              aria-label={`${t.simplifiedAgents.chats}: ${t.sidebar.filter.filters}`}
+              className="portal-sidebar-brand portal-sidebar-title-menu"
+              type="button"
+              variant="ghost"
+            >
+              <span className="portal-sidebar-wordmark">{t.simplifiedAgents.chats}</span>
+              <ChevronDown aria-hidden className="portal-section-chevron" />
+            </Button>
+          }
+        />
+        <div className="flex shrink-0 items-center gap-1">
+          {searchToggle}
+          <Tip label={t.sidebar.nav['new-session']}>
+            <Button
+              aria-label={t.sidebar.nav['new-session']}
+              className="portal-sidebar-search-toggle portal-sidebar-new-chat"
+              data-slot="portal-sidebar-new-chat"
+              onClick={() => {
+                recordAction('session.new', 'click')
+                recordIaAction('ia.new_session.sidebar')
+                requestSimplifiedNewSession()
+              }}
+              size="icon"
+              variant="ghost"
+            >
+              <Pencil aria-hidden />
+            </Button>
+          </Tip>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="portal-sidebar-head">
@@ -78,10 +154,7 @@ export function PortalSidebarHead({ search }: { search: PortalSidebarSearch }) {
             <Button
               aria-label={t.sidebar.markAllRead}
               className="portal-sidebar-search-toggle"
-              onClick={() => {
-                markAllSessionsRead()
-                ackAllSessionsRead()
-              }}
+              onClick={markAllRead}
               size="icon"
               variant="ghost"
             >
@@ -90,20 +163,7 @@ export function PortalSidebarHead({ search }: { search: PortalSidebarSearch }) {
           </Tip>
         ) : null}
         <PortalFilterMenu />
-        <Tip label={t.sidebar.searchAria}>
-          <Button
-            aria-controls={search.open ? search.id : undefined}
-            aria-expanded={search.open}
-            aria-label={t.sidebar.searchAria}
-            className="portal-sidebar-search-toggle"
-            onClick={() => (search.open ? search.close() : search.reveal())}
-            ref={search.toggleRef}
-            size="icon"
-            variant="ghost"
-          >
-            <Search aria-hidden />
-          </Button>
-        </Tip>
+        {searchToggle}
       </div>
     </div>
   )

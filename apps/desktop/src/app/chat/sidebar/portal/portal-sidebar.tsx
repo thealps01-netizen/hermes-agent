@@ -45,6 +45,7 @@ import { $gatewayState, $selectedStoredSessionId, knownSessionOwner, sessionPinI
 import { $removedSessionIds } from '@/store/session-removal'
 import { $archivedSessions } from '@/store/sidebar-archive'
 import { $sidebarSnapshotRefreshing } from '@/store/sidebar-snapshot'
+import { $themeCompactSidebarHead } from '@/store/theme-switches'
 
 import type { ChatSidebar } from '../index'
 import { SidebarLoadMoreRow } from '../load-more-row'
@@ -67,7 +68,7 @@ import { CreateAccountCard } from './create-account-card'
 import { PortalAgentProjects } from './portal-agent-projects'
 import { PortalBotAgentDialogs } from './portal-bot-agent-items'
 import { PortalCreateProjectDialog } from './portal-create-project-dialog'
-import { PortalActiveFilterBar } from './portal-filter-menu'
+import { PORTAL_STATUS_CHIPS, PortalActiveFilterBar, PortalStatusChips } from './portal-filter-menu'
 import {
   type GroupChatMatches,
   PortalGroupChats,
@@ -518,6 +519,7 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
   const archivedSessions = useStore($archivedSessions)
   const archivedSessionIds = new Set(archivedSessions.map(row => row.id))
   const pendingProjectNewChat = useStore($pendingPortalProjectForNewChat)
+  const compactHead = useStore($themeCompactSidebarHead)
   const selectedStoredSessionId = useStore($selectedStoredSessionId)
   const activeConnection = useStore($activeConnectionId)
   const activeProfile = useStore($activeGatewayProfile)
@@ -905,8 +907,9 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
         {searchBox.open && (
           <PortalSidebarSearchField onChange={setQuery} pending={search.pending} query={query} search={searchBox} />
         )}
+        {compactHead && !searchBox.open && <PortalStatusChips />}
         <SimplifiedNewSession
-          hidden={searchBox.open}
+          hidden={searchBox.open || compactHead}
           onFallback={() => {
             $newChatProfile.set(null)
             props.onNavigate({
@@ -921,7 +924,7 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
           sessions={all}
         />
         <SidebarStorageCorruptNotice />
-        <PortalActiveFilterBar />
+        <PortalActiveFilterBar omitStatuses={compactHead ? PORTAL_STATUS_CHIPS : undefined} />
         {search.failed && (
           <p className="text-[length:var(--portal-type-meta-size)] text-destructive" role="alert">
             {t.errors.genericFailure}

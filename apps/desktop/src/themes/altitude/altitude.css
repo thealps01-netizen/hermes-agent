@@ -76,6 +76,8 @@
   --portal-run-trace: on;
   /* Routines in the Overview pane: a state dot and a peek beside the row (store/theme-switches.ts). */
   --portal-routine-peek: on;
+  /* The chats column's compact header: New chat and search beside the heading, status chips under it. */
+  --portal-sidebar-compact-head: on;
   --portal-routine-scheduled: var(--alt-trace);
   --portal-routine-attention: var(--alt-attn);
 }
@@ -565,6 +567,79 @@
 :root[data-shell='portal'][data-custom-skin] .portal-machine-status {
   font-weight: 500;
   letter-spacing: 0.04em;
+}
+
+/* ── Chats column header (compact head, store/theme-switches.ts) ───────────────────────────────── */
+/* The heading opens the sort & filter menu; search and New chat are plain icons beside it. The status
+   chips sit in a quiet well; a pressed chip takes the selected row's fill, so "on" reads the same
+   everywhere in the column. */
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar-head[data-compact] .portal-sidebar-search-toggle {
+  background: none;
+  color: var(--ui-text-secondary);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar-head[data-compact] .portal-sidebar-search-toggle:hover,
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar-head[data-compact] .portal-sidebar-search-toggle[aria-expanded='true'] {
+  background: var(--alt-hover);
+  color: var(--ui-text-primary);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-status-chips {
+  margin-block: 2px 4px;
+  border-radius: 10px;
+  /* From the column's own ink, so the well is a shade of whatever the column is (Ink's column is dark
+     while its --alt-well is the light trace card's). */
+  background: color-mix(in srgb, var(--ui-text-primary) 6%, transparent);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-status-chip {
+  border-radius: 7px;
+  font-family: var(--dt-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-status-chip:hover {
+  background: var(--alt-hover);
+}
+
+/* Working's dot is Hermes' accent, which is Ink's near-black: lost on Ink's dark column. It takes the
+   trace's blue, the colour Altitude gives running work everywhere else. */
+:root[data-shell='portal'][data-custom-skin] .portal-status-chip[data-status='working'] > span {
+  background: var(--alt-trace);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-status-chip[aria-pressed='true'] {
+  background: var(--alt-sel);
+  color: var(--alt-sel-ink);
+}
+
+/* "Agents 4": the count is plain quiet text, not a pill. */
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar .portal-section-count {
+  margin-inline-start: 2px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--ui-text-tertiary);
+  font-weight: 500;
+}
+
+/* The machine row reads "This device" in sentence case; the status word shows only when it is not
+   connected (the leading dot already says connected). It stays readable to assistive tech. */
+:root[data-shell='portal'][data-custom-skin] .portal-machine-name {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+:root[data-shell='portal'][data-custom-skin] [data-tone='online'] > .portal-machine-status > :not(.portal-status-dot) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='gateway-heading'] > .portal-section-action {

@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/react'
+import type { ReactNode } from 'react'
 
 import { sessionDotClassName } from '@/app/chat/session-status-dot'
 import { Button } from '@/components/ui/button'
@@ -59,9 +60,16 @@ export function resetPortalSidebarFilters(): void {
   }
 }
 
+interface PortalFilterMenuProps {
+  /** The element that opens the menu, in place of the filter icon button (it must forward a ref). */
+  trigger?: ReactNode
+  /** Items above the menu's own, set off by a separator (e.g. Mark all as read). */
+  leading?: ReactNode
+}
+
 /** Redesign sidebar filter & sort menu (HADESK-247): reuses the shared sidebar sort/status/archived
  *  stores and localized copy so choices stay consistent across Classic and Redesign. */
-export function PortalFilterMenu() {
+export function PortalFilterMenu({ trigger, leading }: PortalFilterMenuProps = {}) {
   const { t } = useI18n()
   const f = t.sidebar.filter
   const ordering = effectivePortalOrdering(useStore($sidebarOrdering))
@@ -87,23 +95,33 @@ export function PortalFilterMenu() {
 
   return (
     <DropdownMenu>
-      <Tip label={f.filters}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            aria-label={f.filters}
-            className="portal-sidebar-search-toggle"
-            data-active={customized ? 'true' : undefined}
-            data-slot="portal-sidebar-filter-toggle"
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <Codicon aria-hidden name="list-filter" size="1rem" />
-          </Button>
-        </DropdownMenuTrigger>
-      </Tip>
+      {trigger ? (
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      ) : (
+        <Tip label={f.filters}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              aria-label={f.filters}
+              className="portal-sidebar-search-toggle"
+              data-active={customized ? 'true' : undefined}
+              data-slot="portal-sidebar-filter-toggle"
+              size="icon"
+              type="button"
+              variant="ghost"
+            >
+              <Codicon aria-hidden name="list-filter" size="1rem" />
+            </Button>
+          </DropdownMenuTrigger>
+        </Tip>
+      )}
 
-      <DropdownMenuContent align="end" className="min-w-52">
+      <DropdownMenuContent align={trigger ? 'start' : 'end'} className="min-w-52">
+        {leading ? (
+          <>
+            <DropdownMenuGroup>{leading}</DropdownMenuGroup>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         <DropdownMenuGroup>
           <DropdownMenuLabel>{f.ordering}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
@@ -164,14 +182,48 @@ export function PortalFilterMenu() {
   )
 }
 
-export function PortalActiveFilterBar() {
+/** The statuses the compact sidebar header offers as chips (`--portal-sidebar-compact-head`). */
+export const PORTAL_STATUS_CHIPS: readonly SessionStatusBucket[] = ['working', 'needs-input', 'unread']
+
+/** The compact header's status chips: each toggles its status in the shared filter, as the menu's
+ *  Status items do, so the two never disagree; none pressed shows every chat. */
+export function PortalStatusChips() {
+  const { t } = useI18n()
+  const f = t.sidebar.filter
+  const statusFilter = useStore($sidebarStatusFilter)
+  const labels: Record<string, string> = { 'needs-input': f.needsInput, unread: f.unread, working: f.working }
+
+  return (
+    <div aria-label={f.status} className="portal-status-chips" data-slot="portal-status-chips" role="group">
+      {PORTAL_STATUS_CHIPS.map(id => (
+        <button
+          aria-pressed={statusFilter.includes(id)}
+          className="portal-status-chip"
+          data-status={id}
+          key={id}
+          onClick={() => toggleSidebarStatusFilter(id)}
+          type="button"
+        >
+          <span aria-hidden className={cn('shrink-0', sessionDotClassName(id))} />
+          {labels[id]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The bar naming a customised view. `omitStatuses`: statuses something on screen already shows as
+ *  pressed (the compact header's chips), left out so the bar does not repeat them. */
+export function PortalActiveFilterBar({ omitStatuses = [] }: { omitStatuses?: readonly SessionStatusBucket[] } = {}) {
   const { t } = useI18n()
   const f = t.sidebar.filter
   const ordering = effectivePortalOrdering(useStore($sidebarOrdering))
   const statusFilter = useStore($sidebarStatusFilter)
   const showArchived = useStore($sidebarShowArchived)
 
-  if (!isPortalFilterViewCustomized(statusFilter, showArchived, ordering)) {
+  const shownStatuses = statusFilter.filter(status => !omitStatuses.includes(status))
+
+  if (!isPortalFilterViewCustomized(shownStatuses, showArchived, ordering)) {
     return null
   }
 
@@ -198,7 +250,7 @@ export function PortalActiveFilterBar() {
     parts.push(f.archived)
   }
 
-  for (const status of statusFilter) {
+  for (const status of shownStatuses) {
     parts.push(statusLabels[status])
   }
 
