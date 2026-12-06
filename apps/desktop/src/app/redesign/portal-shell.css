@@ -2437,8 +2437,16 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
   padding: 0.5rem;
 }
 
-/* The routine readout is drawn for the bar's strip; in the corner's column it would run its parts
-   together. A theme that turns the corner on shows routines elsewhere (the Overview pane). */
+/* The routine readout is drawn for the bar's strip; in a column it runs its parts together ("Next
+   runNightly digest in 2 hr." floating mid-row). A theme that turns the corner on shows routines
+   elsewhere (the Overview pane), so the readout stands down in every system list: the corner's panel,
+   and Settings ▸ System, which shows the same list while the bar is down. */
 .portal-system-corner-panel :is([data-slot='routine-ticker'], div:has(> [data-slot='routine-ticker'])) {
   display: none;
+}
+
+@container style(--portal-status-corner: on) {
+  [data-slot='portal-system-status'] :is([data-slot='routine-ticker'], div:has(> [data-slot='routine-ticker'])) {
+    display: none;
+  }
 }
