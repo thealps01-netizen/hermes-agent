@@ -1,6 +1,8 @@
 import { useStore } from '@nanostores/react'
 import { type RefObject, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 
+import { NEW_CHAT_ROUTE } from '@/app/routes'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
@@ -69,6 +71,7 @@ export function usePortalSidebarSearch(setQuery: (query: string) => void): Porta
  *  with filter & search controls at the end. */
 export function PortalSidebarHead({ search }: { search: PortalSidebarSearch }) {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const hasUnread = useStoreSelector($unreadFinishedSessionIds, ids => ids.length > 0)
   const compact = useStore($themeCompactSidebarHead)
 
@@ -130,7 +133,12 @@ export function PortalSidebarHead({ search }: { search: PortalSidebarSearch }) {
               onClick={() => {
                 recordAction('session.new', 'click')
                 recordIaAction('ia.new_session.sidebar')
-                requestSimplifiedNewSession()
+
+                // A New-chat row with nothing to start yet (its roster still loading) hands it back:
+                // a plain new chat, as the command palette's New chat opens.
+                if (!requestSimplifiedNewSession()) {
+                  void navigate(NEW_CHAT_ROUTE)
+                }
               }}
               size="icon"
               variant="ghost"

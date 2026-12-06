@@ -37,6 +37,7 @@ import { clearAgentPluginRestartsForConnectionSwitch } from '@/store/agent-plugi
 import { $billingSettingsRequest } from '@/store/billing-block'
 import { $desktopBoot } from '@/store/boot'
 import { requestVoiceConversationStart } from '@/store/composer'
+import { $composerStatusHosts } from '@/store/composer-status-host'
 import { $activeConnectionId } from '@/store/connections'
 import { $cronReviewRequest, setCronFocusJobId } from '@/store/cron'
 import { reconnectGateway } from '@/store/gateway-reconnect'
@@ -223,14 +224,16 @@ function useRouteRequestNavigation(navigate: ReturnType<typeof useNavigate>): vo
   }, [navigate, routeRequest])
 }
 
-/** The redesign's status bar: its toggle always, and the statusbar's data only while it is open (the
- *  status poll goes with it). */
-function PortalStatusBarSource(props: {
+interface StatusSurfaceProps {
   actions: WiringActions
   agentsOpen: boolean
   chatOpen: boolean
   commandCenterOpen: boolean
-}) {
+}
+
+/** The redesign's status bar: its toggle always, and the statusbar's data only while it is open (the
+ *  status poll goes with it). */
+function PortalStatusBarSource(props: StatusSurfaceProps) {
   const advanced = useStore($showsAdvancedChrome)
   const open = useStore($portalStatusBarOpen)
 
@@ -238,17 +241,13 @@ function PortalStatusBarSource(props: {
 }
 
 /** The composer's chat readouts (--portal-composer-status): the statusbar's data, mounted while a theme
- *  asks for them, portalled into the focused composer. The status poll runs as it does while the
- *  redesign's bar is open, which the same themes take down. */
-function PortalComposerStatusSource(props: {
-  actions: WiringActions
-  agentsOpen: boolean
-  chatOpen: boolean
-  commandCenterOpen: boolean
-}) {
+ *  asks for them and a composer is on screen to hold them, portalled into the focused composer. The
+ *  status poll runs as it does while the redesign's bar is open, which the same themes take down. */
+function PortalComposerStatusSource(props: StatusSurfaceProps) {
   const on = useStore($themeComposerStatus)
+  const hosts = useStore($composerStatusHosts)
 
-  return on ? <StatusbarSurface {...props} variant="composer" /> : null
+  return on && hosts.length > 0 ? <StatusbarSurface {...props} variant="composer" /> : null
 }
 
 function useStatusbarSurfaces(
@@ -270,40 +269,40 @@ function useStatusbarSurfaces(
       )
 
       return {
-      statusbarNode: (
-        <StatusbarSurface
-          actions={actions}
-          agentsOpen={agentsOpen}
-          chatOpen={chatOpen}
-          commandCenterOpen={commandCenterOpen}
-        />
-      ),
-      systemStatusNode,
-      globalNavNode: (
-        <SimplifiedNavigationSurface
-          footer={
-            <>
-              <NotificationBell />
-              <NewVersionNotice />
-              <PortalFreeTierSignIn />
-              <PortalStatusBarSource
-                actions={actions}
-                agentsOpen={agentsOpen}
-                chatOpen={chatOpen}
-                commandCenterOpen={commandCenterOpen}
-              />
-              <PortalSystemCorner>{systemStatusNode}</PortalSystemCorner>
-              <PortalComposerStatusSource
-                actions={actions}
-                agentsOpen={agentsOpen}
-                chatOpen={chatOpen}
-                commandCenterOpen={commandCenterOpen}
-              />
-            </>
-          }
-          onNavigate={item => actions.onNavigate(item)}
-        />
-      )
+        statusbarNode: (
+          <StatusbarSurface
+            actions={actions}
+            agentsOpen={agentsOpen}
+            chatOpen={chatOpen}
+            commandCenterOpen={commandCenterOpen}
+          />
+        ),
+        systemStatusNode,
+        globalNavNode: (
+          <SimplifiedNavigationSurface
+            footer={
+              <>
+                <NotificationBell />
+                <NewVersionNotice />
+                <PortalFreeTierSignIn />
+                <PortalStatusBarSource
+                  actions={actions}
+                  agentsOpen={agentsOpen}
+                  chatOpen={chatOpen}
+                  commandCenterOpen={commandCenterOpen}
+                />
+                <PortalSystemCorner>{systemStatusNode}</PortalSystemCorner>
+                <PortalComposerStatusSource
+                  actions={actions}
+                  agentsOpen={agentsOpen}
+                  chatOpen={chatOpen}
+                  commandCenterOpen={commandCenterOpen}
+                />
+              </>
+            }
+            onNavigate={item => actions.onNavigate(item)}
+          />
+        )
       }
     },
     [actions, agentsOpen, chatOpen, commandCenterOpen]

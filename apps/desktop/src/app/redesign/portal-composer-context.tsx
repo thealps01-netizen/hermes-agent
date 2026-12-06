@@ -8,12 +8,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useI18n } from '@/i18n'
 import { $composerStatusHosts, pickComposerStatusHost } from '@/store/composer-status-host'
 import { $focusedSessionIsTile, $focusedStoredSessionId } from '@/store/session-focus'
-import { $themeComposerStatus } from '@/store/theme-switches'
 
 /** The chat readouts that move from the status bar into the composer (`--portal-composer-status`):
  *  the context meter is the pill; the rest are rows in its popover, under the context breakdown. */
-export const COMPOSER_CONTEXT_ID = 'context-usage'
-export const COMPOSER_CONTEXT_ROWS: readonly string[] = ['cache-hit-rate', 'tokens-per-second', 'session-timer']
+const COMPOSER_CONTEXT_ID = 'context-usage'
+const COMPOSER_CONTEXT_ROWS: readonly string[] = ['cache-hit-rate', 'tokens-per-second', 'session-timer']
 /** Everything the composer carries with the theme's switch on, the approval mode included (its own
  *  pill in the tool row); the system corner leaves these out. */
 export const COMPOSER_CARRIED_IDS: ReadonlySet<string> = new Set([
@@ -24,7 +23,7 @@ export const COMPOSER_CARRIED_IDS: ReadonlySet<string> = new Set([
 
 /** A popover row from a status item: a timer is a name with a live value (label + detail); a readout
  *  is a value (label) named by its toggle. Nothing while it waits for its first value. */
-export function contextRow(item: StatusbarItem): null | { name: React.ReactNode; value: React.ReactNode } {
+function contextRow(item: StatusbarItem): null | { name: React.ReactNode; value: React.ReactNode } {
   if (item.hidden || item.label === STATUSBAR_WAITING || item.label === undefined) {
     return null
   }
@@ -40,12 +39,11 @@ export function contextRow(item: StatusbarItem): null | { name: React.ReactNode;
  */
 export function PortalComposerContext({ items }: { items: readonly StatusbarItem[] }) {
   const { t } = useI18n()
-  const on = useStore($themeComposerStatus)
   const hosts = useStore($composerStatusHosts)
   const focused = useStore($focusedStoredSessionId)
   const focusedIsTile = useStore($focusedSessionIsTile)
   const [open, setOpen] = useState(false)
-  const host = on ? pickComposerStatusHost(hosts, focusedIsTile, focused) : null
+  const host = pickComposerStatusHost(hosts, focusedIsTile, focused)
   const context = items.find(item => item.id === COMPOSER_CONTEXT_ID)
 
   if (!host || !context || context.hidden) {

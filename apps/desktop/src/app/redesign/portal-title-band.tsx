@@ -6,7 +6,7 @@ import { useNewSessionCopy } from '@/app/chat/sidebar/simplified-new-session-cop
 import { startSimplifiedAgentSession } from '@/app/chat/sidebar/simplified-new-session-model'
 import { useSimplifiedAgents } from '@/app/chat/sidebar/use-simplified-agents'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
-import { $workspaceIsPage, COMMAND_CENTER_ROUTE } from '@/app/routes'
+import { $workspaceIsPage, COMMAND_CENTER_ROUTE, NEW_CHAT_ROUTE } from '@/app/routes'
 import { $historyPosition, canGoBack, canGoForward, goBack, historyForward } from '@/app/shell/history-position'
 import { Codicon } from '@/components/ui/codicon'
 import {
@@ -28,7 +28,7 @@ import { $profiles, profileLabel } from '@/store/profile'
 import { $sessions, knownSessionOwner, sessionMatchesStoredId } from '@/store/session'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 import { requestSimplifiedNewSession } from '@/store/simplified-new-session'
-import { $themeTitleBandHeight } from '@/store/theme-switches'
+import { $themeTitleBand, $themeTitleBandHeight } from '@/store/theme-switches'
 
 import { PortalBandLive } from './portal-band-live'
 
@@ -66,18 +66,25 @@ export function titleBandTrail(
 
 /**
  * A band across the top of the window, above the rail and the panels: where the focused chat lives on
- * the left and a command search in the middle; the window's own controls sit at its right end. The
- * Portal look keeps it hidden (portal-shell.css) and a theme opts in by showing
- * `[data-slot='portal-title-band']` (the Altitude themes do). The band drags the window.
+ * the left and a command search in the middle; the window's own controls sit at its right end. A
+ * theme opts in with `--portal-title-band: on` and shows `[data-slot='portal-title-band']` (the
+ * Altitude themes do); off, only the native-controls sync below stays mounted. The band drags the
+ * window.
  */
 export function PortalTitleBand() {
+  const on = useStore($themeTitleBand)
   const bandHeight = useStore($themeTitleBandHeight)
 
-  // The native window controls sit in the band, so their height follows the theme's band height.
+  // The native window controls sit in the band, so their height follows the theme's band height
+  // (null, the shell's own, when the band is off).
   useEffect(() => {
     window.hermesDesktop?.setTitleBarBand?.({ height: bandHeight })
   }, [bandHeight])
 
+  return on ? <PortalTitleBandContent /> : null
+}
+
+function PortalTitleBandContent() {
   const { t } = useI18n()
   const sessions = useStore($sessions)
   const profiles = useStore($profiles)
@@ -165,8 +172,6 @@ function PortalBandHistory() {
  *  not repeated here: the open tab under the band shows it, and its menu is the sidebar row's. */
 function PortalBandAgent({ agent }: { agent: string }) {
   const c = useNewSessionCopy()
-  const sessions = useStore($sessions)
-  const { agents } = useSimplifiedAgents(sessions)
 
   return (
     <DropdownMenu>
@@ -180,14 +185,22 @@ function PortalBandAgent({ agent }: { agent: string }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-52">
         <DropdownMenuLabel>{c.newSessionIn}</DropdownMenuLabel>
-        {agents.map(item => (
-          <DropdownMenuItem key={item.id} onSelect={() => startSimplifiedAgentSession(item)}>
-            {item.label}
-          </DropdownMenuItem>
-        ))}
+        <PortalBandAgentItems />
       </DropdownMenuContent>
     </DropdownMenu>
   )
+}
+
+/** The menu's agents, worked out only while the menu is open (its content mounts then). */
+function PortalBandAgentItems() {
+  const sessions = useStore($sessions)
+  const { agents } = useSimplifiedAgents(sessions)
+
+  return agents.map(item => (
+    <DropdownMenuItem key={item.id} onSelect={() => startSimplifiedAgentSession(item)}>
+      {item.label}
+    </DropdownMenuItem>
+  ))
 }
 
 /** New chat, the terminal and Command Center, one click each from anywhere. The side panel's toggle is
@@ -203,7 +216,12 @@ function PortalBandTools() {
         label={t.sidebar.nav['new-session']}
         onClick={() => {
           recordAction('session.new', 'click')
-          requestSimplifiedNewSession()
+
+          // No sidebar row to claim it (the chats column folded or not mounted): a plain new chat,
+          // as the command palette's New chat opens.
+          if (!requestSimplifiedNewSession()) {
+            void navigate(NEW_CHAT_ROUTE)
+          }
         }}
       >
         <Codicon aria-hidden name="edit" />

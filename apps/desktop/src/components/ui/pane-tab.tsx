@@ -7,6 +7,7 @@ import { OverflowTip, Tip } from '@/components/ui/tooltip'
 import { translateNow } from '@/i18n'
 import { isMetaClose, middleClickHandlers } from '@/lib/middle-click'
 import { cn } from '@/lib/utils'
+import { usePortalPresentation } from '@/store/shell-presentation'
 
 /** Inset stroke for a vertical tab rail — content-facing edge. */
 export const PANE_TAB_STRIP_LINE_LEFT = 'shadow-[inset_1px_0_0_var(--ui-stroke-tertiary)]'
@@ -386,7 +387,7 @@ type TabGlide = { height: number; left: number; top: number; width: number }
  *  coordinates (scroll offset included, so it scrolls with the tabs). Remeasured when a tab
  *  activates, moves, appears, or resizes. `ready` stays false for the first placement, so the card
  *  lands without gliding in from the strip's start. */
-function useTabGlide(scrollerRef: React.RefObject<HTMLDivElement | null>) {
+function useTabGlide(scrollerRef: React.RefObject<HTMLDivElement | null>, on: boolean) {
   const [glide, setGlide] = React.useState<TabGlide | null>(null)
   const [ready, setReady] = React.useState(false)
 
@@ -424,7 +425,7 @@ function useTabGlide(scrollerRef: React.RefObject<HTMLDivElement | null>) {
   React.useLayoutEffect(() => {
     const el = scrollerRef.current
 
-    if (!el) {
+    if (!el || !on) {
       return
     }
 
@@ -464,12 +465,14 @@ function useTabGlide(scrollerRef: React.RefObject<HTMLDivElement | null>) {
       ro?.disconnect()
       mo?.disconnect()
     }
-  }, [measure, scrollerRef])
+  }, [measure, on, scrollerRef])
 
   // A selection change re-renders the strip: place the card in the same frame, before paint. The
   // observers above cover what changes without a render (a title growing, a dragged tab).
   React.useLayoutEffect(() => {
-    measure()
+    if (on) {
+      measure()
+    }
   })
 
   React.useEffect(() => {
@@ -489,7 +492,8 @@ export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(
 ) {
   const scrollerRef = React.useRef<HTMLDivElement | null>(null)
   const { overflow, scrollByDirection } = useTabStripOverflow(scrollerRef)
-  const { glide, ready } = useTabGlide(scrollerRef)
+  // Only the portal shell shows the sliding card (portal-shell.css); elsewhere it measures nothing.
+  const { glide, ready } = useTabGlide(scrollerRef, usePortalPresentation())
   const overflows = overflow.left || overflow.right
 
   const bindList = React.useCallback(
@@ -545,7 +549,6 @@ export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(
           // shown elsewhere (portal-shell.css).
           <span
             aria-hidden
-            className="pane-tab-glide"
             data-ready={ready || undefined}
             data-slot="pane-tab-glide"
             style={

@@ -55,7 +55,8 @@ export const $portalProjectOrderByAgent = persistentAtom<Record<string, string[]
 
 type Direction = -1 | 1
 
-function moveWithinOrder(keys: string[], id: string, delta: Direction): string[] {
+/** `keys` with `id` moved one place by `delta`; unchanged when it is absent or already at that end. */
+export function moveWithinOrder(keys: string[], id: string, delta: Direction): string[] {
   const index = keys.indexOf(id)
   const target = index + delta
 

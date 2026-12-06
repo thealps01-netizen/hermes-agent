@@ -389,8 +389,6 @@ function hasKeyboardFocus(): boolean {
   return lastInputModality() === 'keyboard'
 }
 
-/** Manages global nav sidebar width CSS var sync, `[` keyboard toggle, edge drag-resize/collapse and
- *  the splitter's keyboard/resize contract (HADESK-326). */
 /** Something on screen that is placed by `--portal-rail-width` and must follow the rail while it moves:
  *  a page beside the rail, an open sheet, a narrow overlay, or the short-viewport drag pill. The chat
  *  view's own columns follow the rail through layout and need none of it. */
@@ -401,6 +399,8 @@ export function railWidthFollowed(root: HTMLElement): boolean {
   )
 }
 
+/** Manages global nav sidebar width CSS var sync, `[` keyboard toggle, edge drag-resize/collapse and
+ *  the splitter's keyboard/resize contract (HADESK-326). */
 function useGlobalNavResize() {
   const widthClass = useStore($widthClass)
   const compact = widthClass === 'compact'
@@ -1184,7 +1184,13 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
           <RailCustomize
             candidates={customizable}
             collapsed={collapsed}
-            onOpenMarket={() => onNavigate(coreItem(movable[1]))}
+            onOpenMarket={() => {
+              const market = movable.find(item => item.id === 'capabilities')
+
+              if (market) {
+                onNavigate(coreItem(market))
+              }
+            }}
             openRequest={customizeOpenTick}
             shownIds={shownMovable.map(item => item.id)}
           />

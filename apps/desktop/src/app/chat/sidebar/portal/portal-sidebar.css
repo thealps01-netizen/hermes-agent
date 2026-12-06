@@ -2202,6 +2202,10 @@ button.portal-section-title:hover {
   animation: portal-subagent-breathe 1.6s ease-in-out infinite;
 }
 
+:root[data-renderer-animations-paused] [data-slot='session-subagent-node'] {
+  animation-play-state: paused;
+}
+
 [data-slot='session-subagent'][data-status='failed'] [data-slot='session-subagent-node'] {
   background: var(--portal-subagent-failed, var(--portal-sidebar-amber));
 }

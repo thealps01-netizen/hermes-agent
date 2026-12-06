@@ -1,7 +1,7 @@
-import { IconBrain } from '@tabler/icons-react'
 import type * as React from 'react'
 
 import { Codicon } from '@/components/ui/codicon'
+import { Brain } from '@/lib/icons'
 import { pixelForCodicon } from '@/lib/pixel-icons'
 import { cn } from '@/lib/utils'
 import { useLineToolIcons, usePixelIcons } from '@/store/shell-presentation'
@@ -56,7 +56,7 @@ export function ToolIcon({ className, name, size = '0.875rem' }: ToolIconProps) 
 
   if (line) {
     return name === 'brain' ? (
-      <IconBrain aria-hidden className={cn('shrink-0', className)} size={size} />
+      <Brain aria-hidden className={cn('shrink-0', className)} size={size} />
     ) : (
       <Codicon className={className} name={name} size={size} />
     )

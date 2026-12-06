@@ -2,7 +2,8 @@
    and day.css as the theme's customCSS while Altitude is the chosen theme. Every value comes from the
    mode's --alt-* variables (night.css in dark mode, day.css in light). Selectors start with
    :root[data-shell='portal'][data-custom-skin] so they outrank Hermes' own rules
-   (:root[data-shell='portal'] …) without !important, and they style only the redesigned shell. Hermes source: apps/desktop/src/app/redesign/
+   (:root[data-shell='portal'] …), and they style only the redesigned shell. Two rules in the run trace
+   still need !important, against Hermes' own !important fill and Codicon's inline font size. Hermes source: apps/desktop/src/app/redesign/
    (tokens/color.css, tokens/sidebar.css, portal-artwork.css, portal-shell.css) and
    app/chat/sidebar/portal/ (portal-sidebar.css, portal-sidebar-indicators.css, portal-live-mark.tsx). */
 
@@ -52,6 +53,12 @@
   /* Floating surfaces (menus, popovers, selects) and the browser's own surfaces take the palette. */
   --ui-bg-elevated: var(--alt-menu);
   --ui-selection-background: var(--alt-selection);
+  /* The same in every look: the springy settle, the gap between the column cards, the switches'
+     knob, and how far an open agent card's cover lifts. */
+  --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
+  --alt-column-gap: 8px;
+  --alt-switch-knob: #ffffff;
+  --alt-cover-open: 0.9;
   --dt-scrollbar-thumb: var(--alt-scrollbar);
   /* The title band (portal-title-band.tsx): where the chat lives, and the command search. */
   --portal-title-band: on;
@@ -59,7 +66,7 @@
      (store/theme-switches.ts), and the cards start right under it (no workspace inset), so the
      search and the window controls sit centred in all the sky there is. */
   --portal-title-band-native: 36;
-  --portal-title-band-height: max(36px, var(--window-native-top, 0px));
+  --portal-title-band-height: max(calc(var(--portal-title-band-native) * 1px), var(--window-native-top, 0px));
   --portal-workspace-inset-top: 0px;
   /* The floor under the cards holds the status bar: 28px, the bar's 18px centred in it. */
   --portal-status-bar-open-inset: 28px;
@@ -202,7 +209,7 @@
 
 /* An open rail moves its icons 0.75rem left (portal-shell.css, the row's padding at --nav-p 1), so the
    pair follows them and stays over the column. */
-:root[data-shell='portal'][data-custom-skin]:has([data-slot='global-nav']:not([data-collapsed='true'])) [data-slot='portal-title-band'] {
+:root[data-shell='portal'][data-custom-skin][data-global-nav-collapsed='false'] [data-slot='portal-title-band'] {
   padding-inline-start: max(calc(var(--alt-column-gap) + 4.33px - 0.75rem), var(--window-native-start, 0px));
 }
 
@@ -994,7 +1001,17 @@
 
 /* Paused like every other continuous animation: a hidden tab, a minimised window. */
 :root[data-shell='portal'][data-custom-skin] .glyph-spinner[data-paused='true'],
-:root[data-renderer-animations-paused][data-custom-skin] :is(.glyph-spinner, .portal-indicator-glyph[data-glyph='spinner']) {
+/* While the app pauses its renderer loops (an unviewed window, WCAG 2.2.2), every endless motion the
+   theme adds pauses with Hermes' own: the ring spinners, the attention nod, the pending corner dot
+   and the routine ticker's orbit and nod. */
+:root[data-renderer-animations-paused][data-custom-skin]
+  :is(
+    .glyph-spinner,
+    .portal-indicator-glyph[data-glyph='spinner'],
+    .portal-indicator-dot--attention,
+    .portal-system-corner-dot,
+    [data-slot='routine-ticker-mark']
+  ) {
   animation-play-state: paused;
 }
 
@@ -1328,7 +1345,8 @@
     margin-block-start: 22px;
   }
 
-  /* Text written between steps: a narration on its diamond node, level with the steps' text. */
+  /* Text written between steps: a narration, level with the steps' text; it draws no node, the lane
+     runs past it. */
   [data-trace-part='say'] {
     padding-block: 6px;
     padding-inline-start: 36px;

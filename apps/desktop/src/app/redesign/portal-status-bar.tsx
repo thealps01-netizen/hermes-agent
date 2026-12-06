@@ -5,6 +5,7 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from '
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router'
 
+import { MACHINE_TONE } from '@/app/chat/sidebar/portal/new-agent-offers'
 import {
   STATUSBAR_WAITING,
   StatusbarControls,
@@ -134,14 +135,20 @@ export function statusBarItems(
   ]
 }
 
+/** Readouts drawn for the bar's strip only: in a column the routine ticker runs its parts together
+ *  ("Next runNightly digest in 2 hr."), and the Overview pane already shows routines. */
+const BAR_ONLY_IDS: ReadonlySet<string> = new Set(['routine-ticker'])
+
 /** Everything else the classic bar held; the bar's own items too while it is collapsed, so
- *  collapsing it never strands a readout. */
+ *  collapsing it never strands a readout (the bar-only ones aside). */
 export function systemStatusItems(
   items: readonly StatusbarItem[],
   contributed: ReadonlySet<string>,
   barOpen: boolean
 ): StatusbarItem[] {
-  return items.filter(item => !CARRIED_BY_CHROME.has(item.id) && !(barOpen && onBar(item, contributed)))
+  return items.filter(
+    item => !CARRIED_BY_CHROME.has(item.id) && !BAR_ONLY_IDS.has(item.id) && !(barOpen && onBar(item, contributed))
+  )
 }
 
 /** Whether the open bar's frame owns the right-click menu root. The frame must stay the trigger —
@@ -268,14 +275,6 @@ export function PortalSystemStatus(props: { contributed: ReadonlySet<string>; it
   )
 }
 
-const GATEWAY_TONE: Record<string, 'offline' | 'online' | 'pending'> = {
-  closed: 'offline',
-  connecting: 'pending',
-  error: 'offline',
-  idle: 'pending',
-  open: 'online'
-}
-
 /** The rail's system corner (`--portal-status-corner`): a dot in the gateway's health that opens
  *  everything the status bar carried (`children`: the system status surface, mounted only while open,
  *  so its status poll runs only then). Nothing without the theme's switch. */
@@ -299,7 +298,7 @@ export function PortalSystemCorner({ children }: { children: ReactNode }) {
             aria-label={copy.system}
             className="portal-nav-row portal-system-corner"
             data-slot="portal-system-corner"
-            data-tone={GATEWAY_TONE[gatewayState] ?? 'pending'}
+            data-tone={MACHINE_TONE[gatewayState]}
             type="button"
           >
             <span aria-hidden className="portal-nav-row-icon">

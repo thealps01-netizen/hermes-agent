@@ -301,7 +301,7 @@ describe('OverviewPane routine peeks', () => {
     fireEvent.click(within(peek).getByRole('button', { name: 'Run now' }))
     await waitFor(() => expect(api.triggerCronJob).toHaveBeenCalledWith('brief', { connectionId: null, profile: 'default' }))
 
-    fireEvent.click(within(peek).getByRole('switch', { name: 'Disable Morning brief' }))
+    fireEvent.click(within(peek).getByRole('switch', { name: 'Pause Morning brief' }))
     await waitFor(() => expect(api.pauseCronJob).toHaveBeenCalledWith('brief', { connectionId: null, profile: 'default' }))
 
     fireEvent.click(within(peek).getByRole('button', { name: /Open Routines/ }))

@@ -12,6 +12,15 @@ import type { useSimplifiedAgents } from '../use-simplified-agents'
 
 export type MachineState = 'open' | 'connecting' | 'idle' | 'closed' | 'error'
 
+/** Figma's three machine tones: green online, orange in transition, grey offline. */
+export const MACHINE_TONE: Record<MachineState, 'online' | 'pending' | 'offline'> = {
+  open: 'online',
+  connecting: 'pending',
+  idle: 'pending',
+  closed: 'offline',
+  error: 'offline'
+}
+
 /** A machine's state as the app knows it: the gateway's own for the window's machine, the roster's
  *  reach for another. */
 export function machineState(

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RootTooltipProvider } from '@/components/ui/tooltip'
@@ -67,9 +68,11 @@ describe('compact sidebar header status chips', () => {
 describe('compact sidebar header', () => {
   it('stays the classic header while the theme leaves the switch off', () => {
     render(
-      <RootTooltipProvider>
-        <Head />
-      </RootTooltipProvider>
+      <MemoryRouter>
+        <RootTooltipProvider>
+          <Head />
+        </RootTooltipProvider>
+      </MemoryRouter>
     )
 
     expect(screen.getByRole('button', { name: f.filters })).toBeTruthy()
@@ -84,9 +87,11 @@ describe('compact sidebar header', () => {
     const release = claimSimplifiedNewSession(command)
 
     render(
-      <RootTooltipProvider>
-        <Head />
-      </RootTooltipProvider>
+      <MemoryRouter>
+        <RootTooltipProvider>
+          <Head />
+        </RootTooltipProvider>
+      </MemoryRouter>
     )
 
     expect(screen.queryByRole('button', { name: f.filters })).toBeNull()

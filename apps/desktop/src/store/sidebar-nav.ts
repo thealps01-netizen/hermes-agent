@@ -34,15 +34,15 @@ export interface SidebarNavPrefsContribution {
 /** Rows a preference may move but never hide: `capabilities` hosts the Plugins
  *  tab, the user's only path to a plugin's own off-switch. */
 export const NEVER_HIDDEN_NAV_IDS: ReadonlySet<string> = new Set(['capabilities'])
-const NEVER_HIDDEN = NEVER_HIDDEN_NAV_IDS
 
-const cleanIds = (ids: unknown): string[] =>
+/** The non-empty string ids in `ids`, or none when it is not an array. */
+export const cleanIds = (ids: unknown): string[] =>
   Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string' && id.trim() !== '') : []
 
 /** Apply every `sidebarNav.prefs` contribution to the nav rows, in the order
  *  given (the caller passes `registry.getArea`, so lowest `order` first, then
  *  registration). Pure so the arbitration is testable without a DOM:
- *  hidden = union of every `hide` minus `NEVER_HIDDEN` (hide beats order);
+ *  hidden = union of every `hide` minus `NEVER_HIDDEN_NAV_IDS` (hide beats order);
  *  `order` = first contribution first, later contributions place only ids not
  *  yet placed; rows no order names keep their default relative order after
  *  the named ones; unknown ids are inert. */
@@ -57,7 +57,7 @@ export function applySidebarNavPrefs<T extends { id: string }>(
     const prefs = c.data as SidebarNavPrefsContribution | undefined
 
     cleanIds(prefs?.hide).forEach(id => {
-      if (!NEVER_HIDDEN.has(id)) {
+      if (!NEVER_HIDDEN_NAV_IDS.has(id)) {
         hidden.add(id)
       }
     })

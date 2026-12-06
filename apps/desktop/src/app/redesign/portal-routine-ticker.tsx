@@ -8,7 +8,9 @@ import { routineNeedsAttention, routineTitle } from '@/app/routines/routine-mode
 import { useRoutinesCopy } from '@/app/routines/routines-copy'
 import { refOf, selectRoutine } from '@/app/routines/routines-store'
 import { Tip } from '@/components/ui/tooltip'
+import { useViewedInterval } from '@/hooks/use-viewed-interval'
 import { useI18n } from '@/i18n'
+import { formatDuration } from '@/lib/statusbar'
 import { relativeTime } from '@/lib/time'
 import { $cronJobs } from '@/store/cron'
 import type { CronJob } from '@/types/cron'
@@ -62,31 +64,11 @@ export function routineTicker(jobs: readonly CronJob[], nowMs: number, finished:
   return next ? { ...next, kind: 'next' } : null
 }
 
-/** "0:42", "12:03", "1:05:03": a run's elapsed time, without units so it ticks in place. */
-export function formatElapsed(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = String(total % 60).padStart(2, '0')
-
-  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
-}
-
-/** A clock that ticks every `everyMs` while `on`. */
+/** A clock that ticks every `everyMs` while `on` and the window is being viewed (it catches up on return). */
 function useNow(on: boolean, everyMs: number): number {
   const [now, setNow] = useState(() => Date.now())
 
-  useEffect(() => {
-    setNow(Date.now())
-
-    if (!on) {
-      return
-    }
-
-    const id = window.setInterval(() => setNow(Date.now()), everyMs)
-
-    return () => window.clearInterval(id)
-  }, [on, everyMs])
+  useViewedInterval(() => setNow(Date.now()), everyMs, on)
 
   return now
 }
@@ -108,7 +90,8 @@ function useJustFinished(): ReadonlySet<string> {
         return
       }
 
-      setFinished(new Set(ended))
+      // Merged, so a second run ending inside the hold does not drop the first's readout.
+      setFinished(previous => new Set([...previous, ...ended]))
       window.clearTimeout(timer)
       timer = window.setTimeout(() => setFinished(new Set()), FINISHED_HOLD_MS)
     })
@@ -134,7 +117,7 @@ export function PortalRoutineTicker() {
   const navigate = useNavigate()
   const finished = useJustFinished()
   const anyRunning = jobs.some(jobRunInFlight)
-  const now = useNow(true, anyRunning ? 1000 : 30_000)
+  const now = useNow(jobs.length > 0, anyRunning ? 1000 : 30_000)
   const ticker = routineTicker(jobs, now, finished)
 
   if (!ticker) {
@@ -157,7 +140,7 @@ export function PortalRoutineTicker() {
     ticker.kind === 'running'
       ? ticker.startedMs === null
         ? ''
-        : formatElapsed(now - ticker.startedMs)
+        : formatDuration(now - ticker.startedMs)
       : ticker.kind === 'next'
         ? relativeTime(ticker.atMs, now, locale)
         : ''

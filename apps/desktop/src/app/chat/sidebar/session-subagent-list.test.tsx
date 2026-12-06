@@ -20,6 +20,7 @@ describe('SessionSubagentList', () => {
   afterEach(() => {
     cleanup()
     vi.useRealTimers()
+    vi.restoreAllMocks()
   })
 
   it('opens while a subagent runs and closes on its own once all have ended', () => {
@@ -50,6 +51,8 @@ describe('SessionSubagentList', () => {
 
   it('ticks a running subagent’s time and shows the tool it runs', () => {
     vi.useFakeTimers()
+    // The clock ticks only while the window is viewed (useViewedInterval).
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
     render(<SessionSubagentList onOpen={vi.fn()} rows={[row('a', { currentTool: 'terminal', startedAt: Date.now() })]} />)
 
     act(() => {

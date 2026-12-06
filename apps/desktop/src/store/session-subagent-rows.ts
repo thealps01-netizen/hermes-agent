@@ -5,7 +5,7 @@ import { $portalProjectSessions } from './portal-projects'
 import { $sessions, lineageAliases } from './session'
 import { $sessionStates } from './session-states'
 import { $sessionSubagentSummaryById } from './session-subagent-summary'
-import { $subagentsBySession, type SubagentProgress, type SubagentStatus } from './subagents'
+import { $subagentsBySession, isSubagentLive, type SubagentProgress, type SubagentStatus } from './subagents'
 
 /** One subagent under its parent chat's sidebar row. */
 export interface SessionSubagentRow {
@@ -25,8 +25,6 @@ export interface SessionSubagentRow {
 
 const EMPTY: readonly SessionSubagentRow[] = Object.freeze([])
 
-const isLive = (status: SubagentStatus) => status === 'running' || status === 'queued'
-
 /**
  * The subagents a chat's sidebar row lists: the direct children of its latest turn, oldest first.
  * Hermes keeps a turn's finished children until the chat's next turn starts (subagents.ts), so they
@@ -39,7 +37,7 @@ export function subagentRows(items: readonly SubagentProgress[]): readonly Sessi
     .filter(item => !item.parentId || !ids.has(item.parentId))
     .sort((a, b) => a.startedAt - b.startedAt || a.taskIndex - b.taskIndex || a.id.localeCompare(b.id))
     .map(item => ({
-      currentTool: isLive(item.status) ? item.currentTool : undefined,
+      currentTool: isSubagentLive(item.status) ? item.currentTool : undefined,
       durationSeconds: item.durationSeconds,
       goal: item.goal,
       id: item.id,

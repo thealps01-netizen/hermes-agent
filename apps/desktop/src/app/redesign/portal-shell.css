@@ -2217,13 +2217,17 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
   padding: 0.375rem;
 }
 
-.portal-band-live-head {
-  margin: 0.375rem 0.5rem 0.25rem;
+/* The captions over the band's live list and the rail's panels: one quiet uppercase label. */
+:is(.portal-band-live-head, .portal-rail-panel-head) {
   color: var(--ui-text-tertiary);
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.portal-band-live-head {
+  margin: 0.375rem 0.5rem 0.25rem;
 }
 
 .portal-band-live-row {
@@ -2270,7 +2274,7 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
 }
 
 [data-state='needs-input'] > .portal-band-live-mark {
-  background: var(--portal-status-attention, #e5484d);
+  background: var(--portal-status-attention);
 }
 
 /* The rail's customize "+" and its panel (rail-customize.tsx, `--portal-rail-customize`). The "+" is a rail
@@ -2304,11 +2308,6 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
 
 .portal-rail-panel-head {
   margin: 0.625rem 0.5rem 0.25rem;
-  color: var(--ui-text-tertiary);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .portal-rail-panel-list {
@@ -2367,7 +2366,7 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
 }
 
 .portal-rail-panel-act[data-danger]:hover {
-  color: var(--portal-status-attention, #e5484d);
+  color: var(--portal-status-attention);
 }
 
 .portal-rail-panel-act:disabled {
@@ -2421,15 +2420,15 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
   block-size: 0.5rem;
   margin: auto;
   border-radius: 50%;
-  background: var(--portal-status-online, #3fb950);
+  background: var(--portal-status-online);
 }
 
 [data-slot='portal-system-corner'][data-tone='pending'] .portal-system-corner-dot {
-  background: var(--portal-status-pending, #d29922);
+  background: var(--portal-status-pending);
 }
 
 [data-slot='portal-system-corner'][data-tone='offline'] .portal-system-corner-dot {
-  background: var(--portal-status-attention, #e5484d);
+  background: var(--portal-status-attention);
 }
 
 .portal-system-corner-panel {
@@ -2439,16 +2438,3 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
   padding: 0.5rem;
 }
 
-/* The routine readout is drawn for the bar's strip; in a column it runs its parts together ("Next
-   runNightly digest in 2 hr." floating mid-row). A theme that turns the corner on shows routines
-   elsewhere (the Overview pane), so the readout stands down in every system list: the corner's panel,
-   and Settings ▸ System, which shows the same list while the bar is down. */
-.portal-system-corner-panel :is([data-slot='routine-ticker'], div:has(> [data-slot='routine-ticker'])) {
-  display: none;
-}
-
-@container style(--portal-status-corner: on) {
-  [data-slot='portal-system-status'] :is([data-slot='routine-ticker'], div:has(> [data-slot='routine-ticker'])) {
-    display: none;
-  }
-}

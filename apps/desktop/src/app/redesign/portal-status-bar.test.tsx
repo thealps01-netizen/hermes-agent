@@ -85,6 +85,13 @@ describe('the redesign’s split of the statusbar', () => {
     expect(ids(systemStatusItems(BAR, PLUGINS, true))).toEqual(['agents'])
   })
 
+  it('never lists the bar-only routine ticker in the System popover, with the bar open or collapsed', () => {
+    const withTicker = [...BAR, item('routine-ticker')]
+
+    expect(ids(systemStatusItems(withTicker, PLUGINS, true))).not.toContain('routine-ticker')
+    expect(ids(systemStatusItems(withTicker, PLUGINS, false))).not.toContain('routine-ticker')
+  })
+
   it('closes the bar with the update pills, app then backend, even when the user hid them', () => {
     const pills = [
       item('version-backend', { lockedVisible: true, toggleLabel: 'Backend version' }),

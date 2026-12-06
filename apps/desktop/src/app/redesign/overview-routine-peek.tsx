@@ -29,6 +29,21 @@ export function routineDotState(job: CronJob, nowMs = Date.now()): RoutineDotSta
   return status === 'on' ? 'scheduled' : 'paused'
 }
 
+/** The dot itself; a running one carries three beads for its hop. */
+function RoutineDot({ state }: { state: RoutineDotState }) {
+  return (
+    <span aria-hidden className="portal-routine-dot" data-state={state}>
+      {state === 'running' && (
+        <>
+          <i />
+          <i />
+          <i />
+        </>
+      )}
+    </span>
+  )
+}
+
 /** "in 4h" / "in 2d": how soon a run is, in the largest whole unit; '' for a past or bad stamp. */
 export function untilWords(at: null | string | undefined, locale: string, nowMs = Date.now()): string {
   const ms = Date.parse(at ?? '') - nowMs
@@ -100,15 +115,7 @@ export function RoutinePeekRow({ busy, job, onOpenPage, onRunNow, onToggle }: Ro
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger asChild>
         <button className="portal-overview-row" data-routine-state={state} data-slot="routine-peek-row" type="button">
-          <span aria-hidden className="portal-routine-dot" data-state={state}>
-            {state === 'running' && (
-              <>
-                <i />
-                <i />
-                <i />
-              </>
-            )}
-          </span>
+          <RoutineDot state={state} />
           <span className="portal-overview-row-main">{title}</span>
           {when && <span className="portal-routine-when">{when}</span>}
         </button>
@@ -120,25 +127,17 @@ export function RoutinePeekRow({ busy, job, onOpenPage, onRunNow, onToggle }: Ro
         collisionPadding={12}
         role="dialog"
         side="left"
-        variant="menu"
         sideOffset={14}
+        variant="menu"
       >
         <header className="portal-routine-peek-head">
-          <span aria-hidden className="portal-routine-dot" data-state={state}>
-            {state === 'running' && (
-              <>
-                <i />
-                <i />
-                <i />
-              </>
-            )}
-          </span>
+          <RoutineDot state={state} />
           <div className="portal-routine-peek-title">
             <strong>{title}</strong>
             <span>{copy.status[status]}</span>
           </div>
           <Switch
-            aria-label={`${paused ? 'Enable' : 'Disable'} ${title}`}
+            aria-label={`${paused ? t.cron.resumeTitle : t.cron.pauseTitle} ${title}`}
             checked={!paused}
             className="portal-overview-switch"
             disabled={busy}

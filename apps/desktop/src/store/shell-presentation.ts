@@ -48,7 +48,6 @@ export function usePixelIcons(): boolean {
   return portal && !classic
 }
 
-/** The current value, for code outside React (the runtime translator). */
 /** The portal shell with the theme's classic set: tool rows draw line glyphs (the codicon font), not
  *  the classic shell's filled ones, so they match the thin-line icons around them. */
 export function useLineToolIcons(): boolean {
@@ -58,6 +57,7 @@ export function useLineToolIcons(): boolean {
   return portal && classic
 }
 
+/** The current value, for code outside React (the runtime translator). */
 export function portalPresentation(): boolean {
   return source.get()
 }

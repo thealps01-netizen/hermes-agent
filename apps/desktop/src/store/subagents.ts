@@ -447,8 +447,14 @@ export function buildSubagentTree(items: readonly SubagentProgress[]): SubagentN
   return roots
 }
 
+/** Still at work: queued or running. */
+export const isSubagentLive = (status: string): boolean => status === 'queued' || status === 'running'
+
+/** Ended without finishing: failed or interrupted. */
+export const isSubagentFailed = (status: string): boolean => status === 'failed' || status === 'interrupted'
+
 export const activeSubagentCount = (items: readonly SubagentProgress[]) =>
-  items.filter(item => item.status === 'queued' || item.status === 'running').length
+  items.filter(item => isSubagentLive(item.status)).length
 
 /** Spawn-tree panel scope (#75505): running/queued rows from EVERY session —
  *  cross-session visibility is the point, a background session's live work
@@ -461,11 +467,11 @@ export const subagentsForPanel = (
   activeSessionId: string | null
 ): SubagentProgress[] =>
   Object.entries(bySession).flatMap(([sid, items]) =>
-    sid === activeSessionId ? items : items.filter(item => item.status === 'running' || item.status === 'queued')
+    sid === activeSessionId ? items : items.filter(item => isSubagentLive(item.status))
   )
 
 export const failedSubagentCount = (items: readonly SubagentProgress[]) =>
-  items.filter(item => item.status === 'failed' || item.status === 'interrupted').length
+  items.filter(item => isSubagentFailed(item.status)).length
 
 /** Flatten every session's subagents — the scope the Spawn-tree panel and the
  *  status-bar indicator must agree on. */

@@ -37,7 +37,7 @@ export interface TracePart {
   inCard: boolean
   steps: {
     head: HTMLElement
-    /** `say`: the agent's text between steps, drawn as a narration node and never counted as a step. */
+    /** `say`: the agent's text between steps; it draws no node and is never counted as a step. */
     kind: 'say' | 'step'
     lane: TraceLane
     row: HTMLElement
@@ -104,7 +104,7 @@ export function traceParts(group: HTMLElement): TracePart[] {
   parts.forEach((part, index) => {
     part.inCard = index <= last
 
-    // Text between steps sits on the lane as a narration node, level with its first line.
+    // Text between steps sits on the lane (it draws no node), level with its first line.
     if (part.kind === 'say' && part.inCard) {
       part.steps.push({ head: part.element, kind: 'say', lane: 0, row: part.element, state: 'done', subagent: false })
     }

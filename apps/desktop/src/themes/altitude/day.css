@@ -2,13 +2,11 @@
    one dark ink accent (#141C2E) for the open agent and the send button; berry (#A33A5F) for
    "needs you", deep Cruising blue (#2F7DE1 → #1F5FBF for text) for live work. */
 :root:not(.dark)[data-shell='portal'][data-custom-skin] {
-  --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
   --alt-window-ground: #d3dce4;
   --alt-window:
     radial-gradient(60% 50% at 0% 0%, rgba(255, 255, 255, 0.9), transparent 70%),
     linear-gradient(180deg, #dfe6ec, #d3dce4);
   --alt-sheet: #e6ecf1;
-  --alt-sheet-top: #e6ecf1;
   --alt-stage: #e9eef3;
   --alt-card: #f4f7fa;
   --alt-card-hi: #ffffff;
@@ -19,12 +17,10 @@
   --alt-hover: rgba(255, 255, 255, 0.55);
   --alt-chip: #dce3ea;
   --alt-line: rgba(27, 36, 51, 0.08);
-  --alt-column-gap: 8px;
   --alt-column-shadow: 0 18px 40px -26px rgba(30, 50, 80, 0.35);
   --alt-rail: rgba(255, 255, 255, 0.5);
   --alt-field: rgba(255, 255, 255, 0.72);
   --alt-trace: #2f7de1;
-  --alt-trace-2: #8db8f2;
   --alt-trace-halo: rgba(47, 125, 225, 0.18);
   --alt-trace-bg: #f4f7fa;
   /* An opened step's well (a command, its output, an error), set into the trace card. */
@@ -42,14 +38,13 @@
   --alt-step-track: rgba(27, 36, 51, 0.18);
   /* The wing stands on the light rail: ink, not white. */
   --alt-wing: linear-gradient(180deg, #2a3f7a, #443784 60%, #6d4a9a);
-  /* The subagent lane, opaque (shared.css): the line colour it had over the sheet. */
+  /* The subagent lane, opaque: the line colour it had over the sheet. */
   --alt-lane: #b5bcc3;
   /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */
   --alt-lane-main: #6a7584;
   --alt-lane-sub: #b5bcc3;
   --alt-selection: rgba(47, 125, 225, 0.22);
   --alt-scrollbar: #1b2433;
-  --alt-switch-knob: #ffffff;
   --alt-hero-opacity: 0.4;
   --alt-accent: #141c2e;
   --alt-accent-ink: #ffffff;
@@ -65,7 +60,6 @@
   --alt-sel-ink-2: rgba(255, 255, 255, 0.92);
   /* Agent covers: resting brightness, and the text-side veil's three stops (left to right). */
   --alt-cover-rest: 0.36;
-  --alt-cover-open: 0.9;
   --alt-cover-veil-0: rgba(14, 20, 36, 0.8);
   --alt-cover-veil-1: rgba(14, 20, 36, 0.7);
   --alt-cover-veil-2: rgba(14, 20, 36, 0.28);

@@ -13,17 +13,8 @@ import { $connectionsRegistry } from '@/store/connection-registry-state'
 
 import { ActiveMachineStatusPanel, MachineStatusPanel } from '../../redesign/portal-gateway-menu-panel'
 
-import { type MachineState, type NewAgentOffer, useMachineStatusText } from './portal/new-agent-offers'
+import { MACHINE_TONE, type NewAgentOffer, useMachineStatusText } from './portal/new-agent-offers'
 import { useRestingHover } from './use-resting-hover'
-
-/** Figma's three machine tones: green online, orange in transition, grey offline. */
-const TONE: Record<MachineState, 'online' | 'pending' | 'offline'> = {
-  open: 'online',
-  connecting: 'pending',
-  idle: 'pending',
-  closed: 'offline',
-  error: 'offline'
-}
 
 interface SimplifiedGatewayHeaderProps {
   /** The machine, and where New agent stands for it. */
@@ -56,7 +47,7 @@ export function SimplifiedGatewayHeader({ machine, open, onToggle, onNewAgent }:
       aria-current={selected ? 'true' : undefined}
       aria-label={label}
       data-slot="gateway-heading"
-      data-tone={TONE[state]}
+      data-tone={MACHINE_TONE[state]}
       role="group"
     >
       {/* Only what the row does not already say: a tip repeating the name it sits on is noise. */}

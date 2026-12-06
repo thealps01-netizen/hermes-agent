@@ -1,7 +1,8 @@
 import type { Contribution } from '@/contrib/types'
 import { persistentAtom } from '@/lib/persisted'
 
-import { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from './sidebar-nav'
+import { moveWithinOrder } from './portal-agent-order'
+import { cleanIds, SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from './sidebar-nav'
 
 /**
  * The user's own rail preference: which movable destinations (core pages and plugin pages) the rail
@@ -17,8 +18,7 @@ export interface RailUserPrefs {
 
 const RAIL_PREFS_STORAGE_KEY = 'hermes.desktop.railUserPrefs'
 
-const clean = (value: unknown): string[] =>
-  Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string' && id !== ''))] : []
+const clean = (value: unknown): string[] => [...new Set(cleanIds(value))]
 
 export const $railUserPrefs = persistentAtom<RailUserPrefs>(RAIL_PREFS_STORAGE_KEY, { hide: [], order: [] }, {
   decode: raw => {
@@ -47,14 +47,9 @@ export function setRailItemShown(id: string, shown: boolean): void {
  *  whole order, so the move holds however plugins come and go. */
 export function moveRailItem(visibleIds: readonly string[], id: string, step: -1 | 1): void {
   const ids = [...visibleIds]
-  const from = ids.indexOf(id)
-  const to = from + step
+  const order = moveWithinOrder(ids, id, step)
 
-  if (from < 0 || to < 0 || to >= ids.length) {
-    return
+  if (order !== ids) {
+    $railUserPrefs.set({ ...$railUserPrefs.get(), order })
   }
-
-  ids.splice(from, 1)
-  ids.splice(to, 0, id)
-  $railUserPrefs.set({ ...$railUserPrefs.get(), order: ids })
 }

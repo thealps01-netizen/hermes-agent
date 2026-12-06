@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { CronJob } from '@/types/cron'
 
-import { formatElapsed, routineTicker } from './portal-routine-ticker'
+import { routineTicker } from './portal-routine-ticker'
 
 const NOW = Date.parse('2026-12-05T20:00:00Z')
 
@@ -45,14 +45,5 @@ describe('routineTicker', () => {
     expect(routineTicker(jobs, NOW, new Set())).toMatchObject({ job: { id: 'soon' }, kind: 'next' })
     expect(routineTicker([job('paused', { enabled: false })], NOW, new Set())).toBeNull()
     expect(routineTicker([], NOW, new Set())).toBeNull()
-  })
-})
-
-describe('formatElapsed', () => {
-  it('ticks in minutes and seconds, adding hours only past one', () => {
-    expect(formatElapsed(42_000)).toBe('0:42')
-    expect(formatElapsed(723_000)).toBe('12:03')
-    expect(formatElapsed(3_903_000)).toBe('1:05:03')
-    expect(formatElapsed(-5)).toBe('0:00')
   })
 })

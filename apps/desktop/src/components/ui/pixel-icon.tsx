@@ -30,9 +30,6 @@ export interface PixelIconProps extends React.SVGProps<SVGSVGElement> {
   name: PixelIconName
 }
 
-/** A Pixelarticons glyph: `currentColor` fill on the set's 24-unit grid. Rendered with the
- *  browser's default anti-aliasing, as Figma draws these at 12–20px: `crispEdges` snaps the
- *  2-unit strokes to uneven 1/2px widths at every size that is not a multiple of 24. */
 /** Classic twins for the pixel names that screens draw directly (not through `shellIcon` or
  *  `Codicon`), for a theme that asks for the classic set (`--portal-classic-icons`). A name without
  *  one keeps its pixel glyph. */
@@ -55,6 +52,9 @@ const CLASSIC_TWIN: Partial<Record<PixelIconName, Icon>> = {
   'zoom-out': IconZoomOut
 }
 
+/** A Pixelarticons glyph: `currentColor` fill on the set's 24-unit grid. Rendered with the
+ *  browser's default anti-aliasing, as Figma draws these at 12–20px: `crispEdges` snaps the
+ *  2-unit strokes to uneven 1/2px widths at every size that is not a multiple of 24. */
 export function PixelIcon({ name, ...props }: PixelIconProps) {
   const pixel = usePixelIcons()
   const Twin = CLASSIC_TWIN[name]

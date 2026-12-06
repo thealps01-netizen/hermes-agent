@@ -1,29 +1,19 @@
-import { ChevronDown } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { formatElapsed } from '@/app/redesign/portal-routine-ticker'
 import { Tip } from '@/components/ui/tooltip'
+import { useViewedInterval } from '@/hooks/use-viewed-interval'
 import { useI18n } from '@/i18n'
+import { ChevronDown } from '@/lib/icons'
 import { displayModelName } from '@/lib/model-status-label'
+import { formatDuration } from '@/lib/statusbar'
 import type { SessionSubagentRow } from '@/store/session-subagent-rows'
+import { isSubagentFailed, isSubagentLive } from '@/store/subagents'
 
-const isLive = (row: SessionSubagentRow) => row.status === 'running' || row.status === 'queued'
-const isFailed = (row: SessionSubagentRow) => row.status === 'failed' || row.status === 'interrupted'
-
-/** A clock that ticks each second while `on`. */
+/** A clock that ticks each second while `on` and the window is being viewed. */
 function useSecondClock(on: boolean): number {
   const [now, setNow] = useState(() => Date.now())
 
-  useEffect(() => {
-    if (!on) {
-      return
-    }
-
-    setNow(Date.now())
-    const id = window.setInterval(() => setNow(Date.now()), 1000)
-
-    return () => window.clearInterval(id)
-  }, [on])
+  useViewedInterval(() => setNow(Date.now()), 1000, on)
 
   return now
 }
@@ -53,7 +43,7 @@ interface SessionSubagentListProps {
  */
 export function SessionSubagentList({ onOpen, rows }: SessionSubagentListProps) {
   const { t } = useI18n()
-  const liveCount = rows.filter(isLive).length
+  const liveCount = rows.filter(row => isSubagentLive(row.status)).length
   const [open, toggle] = useDisclosure(liveCount > 0)
   const now = useSecondClock(open && liveCount > 0)
   const copy = t.assistant.tool
@@ -73,16 +63,16 @@ export function SessionSubagentList({ onOpen, rows }: SessionSubagentListProps) 
       {open && (
         <ul aria-label={label} data-slot="session-subagents-list">
           {rows.map(row => {
-            const live = isLive(row)
-            const failed = isFailed(row)
+            const live = isSubagentLive(row.status)
+            const failed = isSubagentFailed(row.status)
             const status = live ? copy.statusRunning : failed ? copy.statusError : copy.statusDone
 
             const time = live
-              ? formatElapsed(now - row.startedAt)
+              ? formatDuration(now - row.startedAt)
               : failed
                 ? copy.statusError
                 : row.durationSeconds
-                  ? formatElapsed(row.durationSeconds * 1000)
+                  ? formatDuration(row.durationSeconds * 1000)
                   : ''
 
             const model = row.model ? displayModelName(row.model) : ''

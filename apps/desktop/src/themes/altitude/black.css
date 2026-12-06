@@ -5,11 +5,9 @@
    blues. Slate's blue (#58a6ff) is live work, the run trace and links; its red (#cf4848) is "needs
    you". One look in both colour modes. */
 :root[data-shell='portal'][data-custom-skin] {
-  --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
   --alt-window-ground: #090d13;
   --alt-window: #090d13;
   --alt-sheet: #0d1117;
-  --alt-sheet-top: #0d1117;
   --alt-stage: #0d1117;
   --alt-card: rgba(201, 209, 217, 0.05);
   --alt-card-hi: rgba(201, 209, 217, 0.1);
@@ -20,12 +18,10 @@
   --alt-hover: rgba(201, 209, 217, 0.06);
   --alt-chip: #21262d;
   --alt-line: #30363d;
-  --alt-column-gap: 8px;
   --alt-column-shadow: none;
   --alt-rail: #0d1117;
   --alt-field: #161b22;
   --alt-trace: #58a6ff;
-  --alt-trace-2: #8b949e;
   --alt-trace-halo: rgba(88, 166, 255, 0.22);
   --alt-trace-bg: #161b22;
   /* An opened step's well (a command, its output, an error), set into the trace card. */
@@ -48,7 +44,6 @@
   --alt-lane-sub: #484f58;
   --alt-selection: rgba(88, 166, 255, 0.3);
   --alt-scrollbar: #8b949e;
-  --alt-switch-knob: #ffffff;
   --alt-hero-opacity: 0.5;
   --alt-accent: #c9d1d9;
   --alt-accent-ink: #0d1117;
@@ -63,7 +58,6 @@
   --alt-sel-ink: #e6edf3;
   --alt-sel-ink-2: rgba(230, 237, 243, 0.86);
   --alt-cover-rest: 0.33;
-  --alt-cover-open: 0.9;
   --alt-cover-veil-0: rgba(9, 13, 19, 0.8);
   --alt-cover-veil-1: rgba(9, 13, 19, 0.66);
   --alt-cover-veil-2: rgba(9, 13, 19, 0.3);

@@ -15,7 +15,7 @@ import { AlertCircle, CheckCircle2 } from '@/lib/icons'
 import { displayModelName } from '@/lib/model-status-label'
 import { useSessionSlice } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
-import { $subagentsBySession } from '@/store/subagents'
+import { $subagentsBySession, isSubagentFailed } from '@/store/subagents'
 import { openSessionInNewWindow } from '@/store/windows'
 
 import {
@@ -73,24 +73,13 @@ function DelegateRowView({ row }: { row: DelegateRow }) {
   const elapsed = useElapsedSeconds(live, `delegate:${row.id}`)
   const activity = row.activity.slice(-TICKER_DEPTH)
 
-  const statusLabel = live
-    ? copy.statusRunning
-    : row.status === 'failed' || row.status === 'interrupted'
-      ? copy.statusError
-      : copy.statusDone
-
-  const model = row.model ? displayModelName(row.model) : ''
-  const duration = !live && row.durationSeconds ? formatDurationSeconds(row.durationSeconds) : ''
-
   // What a theme can hang a layout on (Hermes' own look ignores it): the row's state, and each part
   // of the line in its own slot, the model and the duration apart though they read as one meta.
-  const status = live
-    ? 'live'
-    : row.status === 'failed' || row.status === 'interrupted'
-      ? 'failed'
-      : row.status === 'dispatched'
-        ? 'dispatched'
-        : 'done'
+  const failed = !live && isSubagentFailed(row.status)
+  const status = live ? 'live' : failed ? 'failed' : row.status === 'dispatched' ? 'dispatched' : 'done'
+  const statusLabel = live ? copy.statusRunning : failed ? copy.statusError : copy.statusDone
+  const model = row.model ? displayModelName(row.model) : ''
+  const duration = !live && row.durationSeconds ? formatDurationSeconds(row.durationSeconds) : ''
 
   // Only a child that reported its own session id has somewhere to go.
   const open = sessionId ? () => void openSessionInNewWindow(sessionId, { watch: true, parentSessionId }) : undefined

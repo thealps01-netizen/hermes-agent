@@ -265,8 +265,9 @@ const ThinkingDisclosure: FC<{
   const open = userOpen ?? showPreview
   const isPreview = userOpen === null && showPreview
   // A theme that draws the turn as a trace (store/theme-switches.ts) shows a closed thought's first line on
-  // its own row, so a thought loaded from history reads like one that streamed.
-  const peek = useStore($themeRunTrace) && !open
+  // its own row, so a thought loaded from history reads like one that streamed. It is a preview, so the
+  // collapsed-by-default preference turns it off with the others.
+  const peek = useStore($themeRunTrace) && !open && !reasoningCollapsedByDefault
 
   // Three ways a finished block can report itself. With a measured duration it
   // says so, unless the timer's whole seconds round it to "0s" — accurate and

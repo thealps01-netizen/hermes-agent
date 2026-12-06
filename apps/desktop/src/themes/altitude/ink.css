@@ -2,11 +2,9 @@
    (black.css), the title band and the stage are white paper with graphite ink. One look in both
    colour modes. */
 :root[data-shell='portal'][data-custom-skin] {
-  --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
   --alt-window-ground: #f4f4f5;
   --alt-window: #f4f4f5;
   --alt-sheet: #0d1117;
-  --alt-sheet-top: #0d1117;
   --alt-stage: #ffffff;
   --alt-card: #f7f7f8;
   --alt-card-hi: #ffffff;
@@ -17,12 +15,10 @@
   --alt-hover: rgba(20, 20, 22, 0.04);
   --alt-chip: #ececee;
   --alt-line: rgba(20, 20, 22, 0.09);
-  --alt-column-gap: 8px;
   --alt-column-shadow: 0 18px 40px -26px rgba(20, 20, 22, 0.35);
   --alt-rail: #0d1117;
   --alt-field: #ffffff;
   --alt-trace: #2f7de1;
-  --alt-trace-2: #9aa3b2;
   --alt-trace-halo: rgba(47, 125, 225, 0.16);
   --alt-trace-bg: #f7f7f8;
   /* An opened step's well (a command, its output, an error), set into the trace card. */
@@ -48,7 +44,6 @@
   --alt-tabstrip: #f0f0f1;
   --alt-selection: rgba(47, 125, 225, 0.2);
   --alt-scrollbar: #141416;
-  --alt-switch-knob: #ffffff;
   --alt-hero-opacity: 0.4;
   --alt-accent: #141416;
   --alt-accent-ink: #ffffff;
@@ -63,7 +58,6 @@
   --alt-sel-ink: #e6edf3;
   --alt-sel-ink-2: rgba(230, 237, 243, 0.86);
   --alt-cover-rest: 0.33;
-  --alt-cover-open: 0.9;
   --alt-cover-veil-0: rgba(9, 13, 19, 0.8);
   --alt-cover-veil-1: rgba(9, 13, 19, 0.66);
   --alt-cover-veil-2: rgba(9, 13, 19, 0.3);
