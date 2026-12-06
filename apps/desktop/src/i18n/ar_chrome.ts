@@ -529,6 +529,7 @@ export const arChrome = {
           working: 'جارٍ الضغط…'
         }
       },
+      composerContext: 'السياق',
       focusedSince: 'منذ التركيز',
       focusedSinceTitle: 'الوقت منذ تركيز هذه المحادثة — وليس مدة الدور',
       yoloOn: 'YOLO مفعل',

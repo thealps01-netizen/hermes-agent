@@ -83,6 +83,7 @@ import {
 import { reportPendingUpdateRun } from '@/store/shared-metrics'
 import { usePortalShell } from '@/store/shell-variant'
 import { $archivedSessions } from '@/store/sidebar-archive'
+import { $themeComposerStatus } from '@/store/theme-switches'
 import { armWakeWord, stopClientCapture } from '@/store/wake-word'
 import { isAuxiliaryWindow, isBrowserWindow, isHudWindow } from '@/store/windows'
 import { useSkinCommand } from '@/themes/use-skin-command'
@@ -236,6 +237,20 @@ function PortalStatusBarSource(props: {
   return <PortalStatusBar>{advanced && open && <StatusbarSurface {...props} chatStatus />}</PortalStatusBar>
 }
 
+/** The composer's chat readouts (--portal-composer-status): the statusbar's data, mounted while a theme
+ *  asks for them, portalled into the focused composer. The status poll runs as it does while the
+ *  redesign's bar is open, which the same themes take down. */
+function PortalComposerStatusSource(props: {
+  actions: WiringActions
+  agentsOpen: boolean
+  chatOpen: boolean
+  commandCenterOpen: boolean
+}) {
+  const on = useStore($themeComposerStatus)
+
+  return on ? <StatusbarSurface {...props} variant="composer" /> : null
+}
+
 function useStatusbarSurfaces(
   actions: WiringActions,
   agentsOpen: boolean,
@@ -278,6 +293,12 @@ function useStatusbarSurfaces(
                 commandCenterOpen={commandCenterOpen}
               />
               <PortalSystemCorner>{systemStatusNode}</PortalSystemCorner>
+              <PortalComposerStatusSource
+                actions={actions}
+                agentsOpen={agentsOpen}
+                chatOpen={chatOpen}
+                commandCenterOpen={commandCenterOpen}
+              />
             </>
           }
           onNavigate={item => actions.onNavigate(item)}

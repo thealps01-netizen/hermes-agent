@@ -3489,6 +3489,7 @@ export const ruOverrides = {
         title: 'Использование контекста',
         tokenSummary: (used, max) => `${used} / ${max} токенов`
       },
+      composerContext: 'Контекст',
       focusedSince: 'В фокусе с',
       focusedSinceTitle: 'Время с момента фокуса этого чата — не длительность хода',
       yoloOn: 'YOLO включён — автоматическое подтверждение опасных команд. Shift-клик переключает глобально.',

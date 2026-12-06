@@ -82,6 +82,9 @@ export interface StatusbarItem {
   title?: string
   to?: string
   variant?: 'action' | 'link' | 'menu' | 'text'
+  /** A gauge's reading as numbers, for a surface that draws its own meter (the composer's Context
+   *  pill, --portal-composer-status) instead of the bar's text label. */
+  meter?: { estimated: boolean; percent: number; used: number }
   /** Plain-text name for the bar's right-click show/hide menu. An item without
    *  one is never listed there and always shows — the safe default for plugin
    *  contributions that don't opt in. */

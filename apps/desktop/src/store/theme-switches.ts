@@ -106,6 +106,23 @@ onMount($themeStatusCorner, () => {
   return onThemeRepaint(read)
 })
 
+/**
+ * `--portal-composer-status: on` — what belongs to the chat at hand moves into its composer's tool
+ * row: the approval mode, and "Context" (a fill bar and the tokens in use) whose popover holds the
+ * context breakdown, compaction, cache hits, speed and the chat timer
+ * (app/redesign/portal-composer-context.tsx). The system corner keeps only what is the same in any
+ * chat. Re-read on every theme repaint.
+ */
+export const $themeComposerStatus = atom(false)
+
+onMount($themeComposerStatus, () => {
+  const read = () => $themeComposerStatus.set(readThemeSwitch('--portal-composer-status'))
+
+  read()
+
+  return onThemeRepaint(read)
+})
+
 /** A theme number: a custom property a skin's customCSS sets on `:root` to a plain integer (px).
  *  Reads null outside a browser, when unset, or for anything that is not a whole number. */
 export function readThemeNumber(name: string, root: Element | null = globalThis.document?.documentElement ?? null): null | number {

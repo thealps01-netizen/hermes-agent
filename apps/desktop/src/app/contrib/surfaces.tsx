@@ -35,6 +35,7 @@ import {
   InboxView,
   MessagingView
 } from '../page-views'
+import { PortalComposerContext } from '../redesign/portal-composer-context'
 import { PortalStatusBarItems, PortalSystemStatus } from '../redesign/portal-status-bar'
 import { TerminalPaneChrome } from '../right-sidebar/terminal/chrome'
 import {
@@ -165,8 +166,9 @@ export const StatusbarSurface = memo(function StatusbarSurface({
   /** The redesign's status bar chips, in place of the classic bar. */
   chatStatus?: boolean
   commandCenterOpen: boolean
-  /** The Settings ▸ System readout: the status items only, without the bar's chrome. */
-  variant?: 'system'
+  /** The Settings ▸ System readout: the status items only, without the bar's chrome. `composer`: the
+   *  chat readouts portalled into the focused composer (--portal-composer-status). */
+  variant?: 'composer' | 'system'
 }) {
   const portal = usePortalShell()
   const activeConnectionId = useStore($activeConnectionId)
@@ -214,6 +216,10 @@ export const StatusbarSurface = memo(function StatusbarSurface({
 
   if (variant === 'system') {
     return <PortalSystemStatus contributed={contributed} items={portalItems} />
+  }
+
+  if (variant === 'composer') {
+    return <PortalComposerContext items={portalItems} />
   }
 
   return <StatusbarControls items={statusbarItems} leftItems={leftStatusbarItems} sidebar={portal} />

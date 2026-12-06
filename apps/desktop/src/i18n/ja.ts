@@ -3229,6 +3229,7 @@ export const jaOverrides = {
         title: 'コンテキスト使用状況',
         tokenSummary: (used, max) => `${used} / ${max} Tokens`
       },
+      composerContext: 'コンテキスト',
       focusedSince: 'フォーカスしてから',
       focusedSinceTitle: 'このチャットをフォーカスしてからの時間。ターンの実行時間ではありません',
       yoloOn: 'YOLO オン — 危険なコマンドを自動承認中。Shift+クリックで全体に切り替え。',

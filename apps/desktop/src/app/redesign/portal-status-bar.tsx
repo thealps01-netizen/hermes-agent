@@ -25,8 +25,9 @@ import { $activeGatewayProfile } from '@/store/profile'
 import { $gatewayState } from '@/store/session'
 import { $portalShell } from '@/store/shell-variant'
 import { $statusbarHiddenIds } from '@/store/statusbar-prefs'
-import { $themeStatusCorner } from '@/store/theme-switches'
+import { $themeComposerStatus, $themeStatusCorner } from '@/store/theme-switches'
 
+import { COMPOSER_CARRIED_IDS } from './portal-composer-context'
 import { usePortalStatusBarCopy } from './portal-status-bar-copy'
 import { useRailMenuCollisionPadding } from './portal-status-menu'
 
@@ -251,12 +252,16 @@ export function PortalSystemStatus(props: { contributed: ReadonlySet<string>; it
   const advanced = useStore($showsAdvancedChrome)
   const open = useStore($portalStatusBarOpen)
   const corner = useStore($themeStatusCorner)
+  const inComposer = useStore($themeComposerStatus)
   const hiddenByViewport = useBarHiddenByViewport()
+  const items = systemStatusItems(props.items, props.contributed, advanced && open && !corner && !hiddenByViewport)
 
   return (
     <div data-slot="portal-system-status">
       <StatusbarControls
-        items={systemStatusItems(props.items, props.contributed, advanced && open && !corner && !hiddenByViewport)}
+        // The chat's own readouts sit in its composer when the theme puts them there; the system list
+        // keeps what is the same in any chat.
+        items={inComposer ? items.filter(item => !COMPOSER_CARRIED_IDS.has(item.id)) : items}
         sidebar
       />
     </div>

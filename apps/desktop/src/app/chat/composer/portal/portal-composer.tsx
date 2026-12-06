@@ -2,15 +2,19 @@ import { useAuiState } from '@assistant-ui/react'
 import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 
+import { useSessionView } from '@/app/chat/session-view'
 import { Slot as ContribSlot } from '@/contrib/react/slot'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
+import { registerComposerStatusHost } from '@/store/composer-status-host'
 import { $interfaceMode } from '@/store/interface-mode'
+import { $themeComposerStatus } from '@/store/theme-switches'
 
 import { AttachmentList } from '../attachments'
 import { COMPOSER_AREAS } from '../contrib'
 import { ModelPill } from '../model-pill'
 import { ReasoningPill } from '../reasoning-pill'
+import { ComposerApprovalPill } from '../workspace-controls'
 
 import { PortalPrimaryActions } from './portal-actions'
 import { PortalAttachMenu } from './portal-attach-menu'
@@ -173,6 +177,7 @@ export function PortalComposer(props: PortalComposerProps) {
       </div>
       {!dictating && (
         <div className="portal-composer-tools" data-slot="composer-tools">
+          <PortalComposerChatStatus disabled={disabled} profile={profile} />
           {!hideModelPill && (
             <div className="portal-composer-model" data-slot="portal-composer-model-slot">
               <ModelPill disabled={disabled} model={model} />
@@ -230,6 +235,37 @@ export function PortalComposer(props: PortalComposerProps) {
       )}
       <ContribSlot area={COMPOSER_AREAS.bottom} />
       {region}
+    </div>
+  )
+}
+
+/**
+ * The chat's own readouts in the tool row (`--portal-composer-status`): the approval mode, and a slot
+ * the status surface portals "Context" into (app/redesign/portal-composer-context.tsx; the data lives
+ * there). The slot says which chat it belongs to, so the readouts land in the focused chat's composer.
+ */
+function PortalComposerChatStatus({ disabled, profile }: { disabled: boolean; profile?: null | string }) {
+  const on = useStore($themeComposerStatus)
+  const view = useSessionView()
+  const storedId = useStore(view.$storedId)
+  const [slot, setSlot] = useState<HTMLSpanElement | null>(null)
+
+  useEffect(() => {
+    if (!on || !slot) {
+      return
+    }
+
+    return registerComposerStatusHost({ el: slot, kind: view.kind, storedId })
+  }, [on, slot, storedId, view.kind])
+
+  if (!on) {
+    return null
+  }
+
+  return (
+    <div className="portal-composer-status" data-slot="portal-composer-status">
+      <ComposerApprovalPill disabled={disabled} profile={profile} />
+      <span className="portal-composer-context-slot" data-slot="portal-composer-context-slot" ref={setSlot} />
     </div>
   )
 }

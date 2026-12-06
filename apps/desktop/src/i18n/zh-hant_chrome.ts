@@ -467,6 +467,7 @@ export const zhHantChrome = {
         title: '上下文使用量',
         tokenSummary: (used, max) => `${used} / ${max} Tokens`
       },
+      composerContext: '上下文',
       focusedSince: '聚焦以來',
       focusedSinceTitle: '自本次聚焦此對話以來的時間，不是回合執行時長',
       yoloOn: 'YOLO 已開啟 — 自動核准危險指令。Shift+點擊可全域切換。',

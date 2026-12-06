@@ -3836,6 +3836,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         title: string
         tokenSummary: (used: string, max: string) => string
       }
+      composerContext: string
       focusedSince: string
       focusedSinceTitle: string
       yoloOn: string

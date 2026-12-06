@@ -76,6 +76,7 @@ import { usePortalShell } from '@/store/shell-variant'
 import { $statusbarHiddenIds } from '@/store/statusbar-prefs'
 import { $subagentsBySession, activeSubagentCount, failedSubagentCount } from '@/store/subagents'
 import { $gatewayRestarting } from '@/store/system-actions'
+import { $themeComposerStatus } from '@/store/theme-switches'
 import {
   $backendUpdateApply,
   $backendUpdateStatus,
@@ -342,11 +343,13 @@ export function useStatusbarItems({
   // screen. Gated on the gauge being shown — the bar itself is unmounted while
   // toggled off, so this covers the rest.
   const contextItemHidden = useStore($statusbarHiddenIds).includes('context-usage')
+  // A theme that puts Context in the composer (--portal-composer-status) shows it whatever the bar says.
+  const contextInComposer = useStore($themeComposerStatus)
 
   const { breakdown: contextBreakdown, loading: contextBreakdownLoading } = useContextBreakdown({
     busy,
     compressions: currentUsage.compressions,
-    enabled: !contextItemHidden,
+    enabled: !contextItemHidden || contextInComposer,
     requestGateway,
     sessionId: activeSessionId
   })
@@ -750,6 +753,13 @@ export function useStatusbarItems({
         // "another item took its spot".
         id: 'context-usage',
         label: contextUsage || STATUSBAR_WAITING,
+        meter: gaugeUsage.context_max
+          ? {
+              estimated: Boolean(gaugeUsage.context_estimated),
+              percent: Math.max(0, Math.min(100, gaugeUsage.context_percent ?? 0)),
+              used: gaugeUsage.context_used ?? 0
+            }
+          : undefined,
         menuAlign: 'end',
         menuClassName: 'w-auto border-(--ui-stroke-secondary) p-0',
         menuContent: (

@@ -1528,3 +1528,82 @@
   [data-slot='composer-surface'] {
   --composer-input-max-height: var(--composer-input-max-height-tight);
 }
+
+/* The chat's own readouts in the tool row (portal-composer.tsx, `--portal-composer-status`): the approval
+   mode's pill, then Context (word, fill bar, tokens in use) whose popover holds the context breakdown
+   and the chat's cache, speed and timer (app/redesign/portal-composer-context.tsx). */
+:root[data-shell='portal'] .portal-composer-status {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-end: auto;
+}
+
+:root[data-shell='portal'] .portal-composer-context-slot {
+  display: contents;
+}
+
+:root[data-shell='portal'] .portal-composer-context {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  block-size: 1.625rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--portal-radius-control);
+  color: var(--ui-text-secondary);
+  font-size: 0.78125rem;
+  white-space: nowrap;
+}
+
+:root[data-shell='portal'] .portal-composer-context:hover,
+:root[data-shell='portal'] .portal-composer-context[data-state='open'] {
+  background-color: var(--portal-surface-control-hover);
+  color: var(--ui-text-primary);
+}
+
+:root[data-shell='portal'] .portal-composer-context-bar {
+  display: block;
+  inline-size: 3.25rem;
+  block-size: 0.3125rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+:root[data-shell='portal'] .portal-composer-context-bar > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--portal-text-brand);
+}
+
+:root[data-shell='portal'] .portal-composer-context-used {
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-composer-context-panel {
+  padding: 0;
+}
+
+.portal-composer-context-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.625rem 0.75rem 0.75rem;
+  border-block-start: 1px solid var(--portal-stroke-hairline, var(--ui-stroke-secondary));
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.portal-composer-context-rows > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.portal-composer-context-value {
+  color: var(--ui-text-primary);
+  font-variant-numeric: tabular-nums;
+}
