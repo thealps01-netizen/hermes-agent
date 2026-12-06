@@ -69,7 +69,7 @@ export function createUiTestProjects(
       isolate: false,
       sequence: { shuffle: true },
       // The Altitude theme ships its stylesheets as text (`?raw`); keep that text in tests.
-      css: { include: [/themes[\\/]altitude[\\/](altitude|night|day)\.css(\?|$)/] },
+      css: { include: [/themes[\\/]altitude[\\/](altitude|night|day|black|ink)\.css(\?|$)/] },
       setupFiles: ['./vitest.node-setup.ts'],
       include: ['src/**/*.test.ts'],
       exclude: [...configDefaults.exclude, ...jsdomTsFiles],

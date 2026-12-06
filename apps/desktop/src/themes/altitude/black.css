@@ -1,0 +1,72 @@
+/* Altitude · Black. The Altitude rules on true black: a #000 window, graphite panels with no hue,
+   white ink; cruising blue (#64C5FC) stays for live work and the run trace, Sunrise rose (#FCA3A4)
+   for "needs you". One look in both colour modes. */
+:root[data-shell='portal'][data-custom-skin] {
+  --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
+  --alt-window-ground: #000000;
+  --alt-window: #000000;
+  --alt-sheet: #0c0c0d;
+  --alt-sheet-top: #0c0c0d;
+  --alt-stage: #070707;
+  --alt-card: rgba(255, 255, 255, 0.05);
+  --alt-card-hi: rgba(255, 255, 255, 0.1);
+  --alt-card-rule: rgba(255, 255, 255, 0.08);
+  --alt-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px -6px rgba(0, 0, 0, 0.6);
+  --alt-hover: rgba(255, 255, 255, 0.06);
+  --alt-chip: rgba(255, 255, 255, 0.09);
+  --alt-line: rgba(255, 255, 255, 0.1);
+  --alt-column-gap: 8px;
+  --alt-column-shadow: none;
+  --alt-rail: #0c0c0d;
+  --alt-field: rgba(255, 255, 255, 0.06);
+  --alt-trace: #64c5fc;
+  --alt-trace-2: #a9b4c8;
+  --alt-trace-halo: rgba(100, 197, 252, 0.2);
+  --alt-trace-bg: #0e0e10;
+  --alt-trace-line: rgba(255, 255, 255, 0.08);
+  --alt-trace-drop: 0 0 #0000;
+  --alt-trace-lift: rgba(255, 255, 255, 0.07);
+  --alt-trace-lift-shadow: none;
+  --alt-menu: #141416;
+  --alt-menu-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 56px -18px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  --alt-menu-fill: #141416;
+  --alt-menu-lift: rgba(255, 255, 255, 0.08);
+  --alt-menu-lift-shadow: none;
+  --alt-star: #e7a33e;
+  --alt-step-track: rgba(255, 255, 255, 0.2);
+  --alt-badge: linear-gradient(180deg, #1a1a1d, #000000);
+  --alt-badge-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.8);
+  --alt-wing: linear-gradient(180deg, #fee2ce, #fca3a4 55%, #e78da5);
+  --alt-lane: #3a3a3f;
+  --alt-selection: rgba(100, 197, 252, 0.3);
+  --alt-scrollbar: #a1a1aa;
+  --alt-switch-knob: #ffffff;
+  --alt-hero-opacity: 0.5;
+  --alt-accent: #f2f2f3;
+  --alt-accent-ink: #000000;
+  --alt-accent-text: #64c5fc;
+  --alt-live: #64c5fc;
+  --alt-live-text: #64c5fc;
+  --alt-attn: #fca3a4;
+  --alt-attn-text: #fca3a4;
+  --alt-attn-halo: rgba(252, 163, 164, 0.16);
+  --alt-sel: linear-gradient(180deg, #2a2a2e, #1c1c1f);
+  --alt-sel-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --alt-sel-ink: #ffffff;
+  --alt-sel-ink-2: rgba(255, 255, 255, 0.86);
+  --alt-dusk-1: rgba(231, 80, 96, 0.85);
+  --alt-dusk-2: rgba(252, 163, 164, 0.45);
+  --alt-cover-rest: 0.55;
+  --alt-cover-open: 0.9;
+  --alt-cover-veil-0: rgba(0, 0, 0, 0.78);
+  --alt-cover-veil-1: rgba(0, 0, 0, 0.66);
+  --alt-cover-veil-2: rgba(0, 0, 0, 0.3);
+  --alt-composer: #111113;
+  --alt-composer-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 18px 40px -18px rgba(0, 0, 0, 0.9);
+  --alt-bubble: #1f1f23;
+  --alt-bubble-ink: #ffffff;
+  --alt-bubble-code: rgba(0, 0, 0, 0.4);
+  --alt-ladder-low: #fca3a4;
+  --alt-ladder-high: #64c5fc;
+}

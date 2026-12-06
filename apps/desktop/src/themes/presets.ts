@@ -20,7 +20,7 @@
 
 import { THEME_PRESET_PALETTES } from '@hermes/shared'
 
-import { altitudeTheme } from './altitude'
+import { ALTITUDE_THEMES } from './altitude'
 import { EMOJI_FALLBACK, THAI_SANS_FALLBACK } from './font-stacks'
 import { portalTheme } from './portal'
 import { skinToDesktopTheme } from './skin'
@@ -515,7 +515,7 @@ export const slateTheme: DesktopTheme = {
 
 export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
   portal: portalTheme,
-  altitude: altitudeTheme,
+  ...ALTITUDE_THEMES,
   nous: nousTheme,
   github: githubTheme,
   catppuccin: catppuccinTheme,
@@ -546,9 +546,9 @@ export function defaultSkinName(portalShell: boolean): string {
   return portalShell ? PORTAL_SKIN_NAME : DEFAULT_SKIN_NAME
 }
 
-/** Skins made for the redesigned shell only: the Portal palette, and Altitude, whose CSS styles
- *  nothing outside it. */
-const PORTAL_ONLY_SKINS = new Set([PORTAL_SKIN_NAME, 'altitude'])
+/** Skins made for the redesigned shell only: the Portal palette, and the Altitude themes, whose CSS
+ *  styles nothing outside it. */
+const PORTAL_ONLY_SKINS = new Set([PORTAL_SKIN_NAME, ...Object.keys(ALTITUDE_THEMES)])
 
 /** Whether `name` belongs to this shell's skin set. Classic neither lists nor paints a redesign-only
  *  skin (its picker is main's), so a stored pick of one reads as "no pick" there — classic paints its

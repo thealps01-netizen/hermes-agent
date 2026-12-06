@@ -49,8 +49,16 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   Type: Cormorant Garamond for display (page and panel titles, agent names on their covers), Inter for every other
   line, JetBrains Mono kept for code and the status line. Both faces are bundled under `src/fonts/` with their SIL
   OFL licences (Cormorant Garamond 1.2 MB, Inter 0.9 MB, full character sets); a font the person picks in
-  Appearance still leads. Tests: `themes/altitude/altitude.test.ts` (the `ui-node` Vitest project keeps the three
+  Appearance still leads. Tests: `themes/altitude/altitude.test.ts` (the `ui-node` Vitest project keeps the
   stylesheets' text, `vitest.config.ts`).
+
+  Two more built-in themes use the same rules with their own variables, one look in both colour modes:
+  **Altitude · Black** (`black.css`: a #000 window, graphite panels, white ink, cruising blue for live work) and
+  **Altitude · Ink** (`ink.css`: the rail and chat list black, the title band and the stage white). Hermes computes
+  its ink tokens (`--portal-text-*`, `--ui-text-*`, the raw ink ramp, the sidebar inks) once on `:root` from
+  `--ui-base`, so Ink declares them again on the black panels from a light `--ui-base`, with the panels' own
+  `--alt-*` surfaces and the roles altitude.css derives from them. A token Hermes adds later and derives the same
+  way would show dark-on-dark in Ink's panels until it is added there too.
 - **Agent card covers** (`app/chat/sidebar/portal/agent-covers.ts`, used by `portal-agent-groups.tsx`). The app
   ships six public-domain paintings of Hermes (Mercury), cropped to the card's 5:1 strip (`assets/agent-cover-*.avif`,
   63 KB together), and hands each card its own as the `--agent-cover` variable with `data-agent-cover`. The default

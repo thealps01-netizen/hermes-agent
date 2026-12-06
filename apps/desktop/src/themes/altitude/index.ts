@@ -1,54 +1,64 @@
 /**
- * Altitude: a built-in theme for the redesigned shell. Dark mode is Night (violet window, navy panels,
- * cruising-blue accent), light mode is Day (grey-blue surfaces, ink accent). Its look lives in three
- * stylesheets injected as the theme's customCSS: altitude.css (rules for both modes, reading --alt-*
- * variables), night.css and day.css (each mode's variables). fonts.css bundles its faces.
+ * Altitude: built-in themes for the redesigned shell, sharing one set of rules.
+ * - Altitude: dark mode is Night (violet window, navy panels, cruising-blue accent), light mode is Day
+ *   (grey-blue surfaces, ink accent).
+ * - Altitude · Black: true black and graphite, one look in both modes.
+ * - Altitude · Ink: black side panels on a white page, one look in both modes.
+ * altitude.css holds the rules and reads only --alt-* variables; night.css, day.css, black.css and
+ * ink.css each set those variables. Each theme's customCSS is the rules plus its own variables, and
+ * the app injects it only while that theme is chosen. fonts.css bundles the faces they all use.
  */
 import './fonts.css'
 
 import { EMOJI_FALLBACK, THAI_SANS_FALLBACK } from '../font-stacks'
 import { skinToDesktopTheme } from '../skin'
-import type { DesktopTheme, DesktopThemeColors } from '../types'
+import type { DesktopTheme, DesktopThemeColors, DesktopThemeTypography } from '../types'
 
 import rules from './altitude.css?raw'
+import black from './black.css?raw'
 import day from './day.css?raw'
+import ink from './ink.css?raw'
 import night from './night.css?raw'
 
 /** Palette seeds in Hermes skin keys; skinToDesktopTheme derives every other surface from them, the
  *  same way it paints a skin from $HERMES_HOME/skins. */
-const NIGHT_SEEDS = {
-  background: '#061538',
-  ui_text: '#EEF2FF',
-  banner_text: '#EEF2FF',
-  ui_accent: '#64C5FC',
-  banner_accent: '#64C5FC',
-  ui_border: '#1F2D55',
-  banner_border: '#1F2D55',
-  banner_dim: '#97A3CF',
-  session_border: '#1F2D55',
-  ui_error: '#F28B95',
-  completion_menu_bg: '#0F1E4A',
-  status_bar_bg: '#061538',
-  status_bar_text: '#EEF2FF'
-}
+type Seeds = Record<string, string>
+
+const seeds = (
+  background: string,
+  text: string,
+  accent: string,
+  border: string,
+  dim: string,
+  error: string,
+  menu: string
+): Seeds => ({
+  background,
+  ui_text: text,
+  banner_text: text,
+  ui_accent: accent,
+  banner_accent: accent,
+  ui_border: border,
+  banner_border: border,
+  banner_dim: dim,
+  session_border: border,
+  ui_error: error,
+  completion_menu_bg: menu,
+  status_bar_bg: background,
+  status_bar_text: text
+})
+
+const NIGHT_SEEDS = seeds('#061538', '#EEF2FF', '#64C5FC', '#1F2D55', '#97A3CF', '#F28B95', '#0F1E4A')
 
 const DAY_SEEDS = {
-  background: '#E9EEF3',
-  ui_text: '#1B2433',
-  banner_text: '#1B2433',
-  ui_accent: '#141C2E',
-  banner_accent: '#141C2E',
-  ui_border: '#D3DBE3',
-  banner_border: '#D3DBE3',
-  banner_dim: '#5E6A7B',
-  session_border: '#D3DBE3',
-  ui_error: '#B4233F',
-  completion_menu_bg: '#F4F7FA',
-  status_bar_bg: '#E6ECF1',
-  status_bar_text: '#1B2433'
+  ...seeds('#E9EEF3', '#1B2433', '#141C2E', '#D3DBE3', '#5E6A7B', '#B4233F', '#F4F7FA'),
+  status_bar_bg: '#E6ECF1'
 }
 
-function palette(name: string, colors: Record<string, string>): DesktopThemeColors {
+const BLACK_SEEDS = seeds('#070707', '#F2F2F3', '#64C5FC', '#232326', '#A1A1AA', '#F28B95', '#141416')
+const INK_SEEDS = seeds('#FFFFFF', '#141416', '#141416', '#E4E4E7', '#5F6168', '#B4233F', '#F7F7F8')
+
+function palette(name: string, colors: Seeds): DesktopThemeColors {
   const theme = skinToDesktopTheme({ name, colors })
 
   if (!theme) {
@@ -58,17 +68,50 @@ function palette(name: string, colors: Record<string, string>): DesktopThemeColo
   return theme.colors
 }
 
+const typography: Partial<DesktopThemeTypography> = {
+  fontSans: `"Inter", ${THAI_SANS_FALLBACK}, system-ui, sans-serif, ${EMOJI_FALLBACK}`,
+  fontUrl: '',
+  lineHeight: '1.5',
+  letterSpacing: '0'
+}
+
 export const altitudeTheme: DesktopTheme = {
   name: 'altitude',
   label: 'Altitude',
   description: 'Night: violet sky, navy panels, cruising blue. Day: calm grey-blue, ink accent.',
   colors: palette('altitude-day', DAY_SEEDS),
   darkColors: palette('altitude', NIGHT_SEEDS),
-  typography: {
-    fontSans: `"Inter", ${THAI_SANS_FALLBACK}, system-ui, sans-serif, ${EMOJI_FALLBACK}`,
-    fontUrl: '',
-    lineHeight: '1.5',
-    letterSpacing: '0'
-  },
+  typography,
   customCSS: `${rules}\n${night}\n${day}`
+}
+
+const blackPalette = palette('altitude-black', BLACK_SEEDS)
+
+export const altitudeBlackTheme: DesktopTheme = {
+  name: 'altitude-black',
+  label: 'Altitude · Black',
+  description: 'True black and graphite with white ink; cruising blue for live work.',
+  colors: blackPalette,
+  darkColors: blackPalette,
+  typography,
+  customCSS: `${rules}\n${black}`
+}
+
+const inkPalette = palette('altitude-ink', INK_SEEDS)
+
+export const altitudeInkTheme: DesktopTheme = {
+  name: 'altitude-ink',
+  label: 'Altitude · Ink',
+  description: 'Black side panels on a white page.',
+  colors: inkPalette,
+  darkColors: inkPalette,
+  typography,
+  customCSS: `${rules}\n${ink}`
+}
+
+/** The Altitude themes, by name; their CSS styles only the redesigned shell. */
+export const ALTITUDE_THEMES: Record<string, DesktopTheme> = {
+  [altitudeTheme.name]: altitudeTheme,
+  [altitudeBlackTheme.name]: altitudeBlackTheme,
+  [altitudeInkTheme.name]: altitudeInkTheme
 }

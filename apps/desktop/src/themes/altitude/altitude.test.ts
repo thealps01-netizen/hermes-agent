@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { luminance } from '../color'
 import { BUILTIN_THEMES, skinInShell } from '../presets'
 
-import { altitudeTheme } from '.'
+import { ALTITUDE_THEMES, altitudeBlackTheme, altitudeInkTheme, altitudeTheme } from '.'
 
 describe('altitude theme', () => {
   it('is a built-in theme, listed only in the redesigned shell', () => {
@@ -31,5 +31,27 @@ describe('altitude theme', () => {
     expect(css.slice(dayAt)).toContain('--alt-window:')
     expect(css).toContain("--portal-font-display: var(--dt-font-chosen, 'Cormorant Garamond')")
     expect(altitudeTheme.typography?.fontSans).toMatch(/^"Inter"/)
+  })
+
+  it('registers Black and Ink as redesign-only themes with one look in both modes', () => {
+    for (const theme of [altitudeBlackTheme, altitudeInkTheme]) {
+      expect(BUILTIN_THEMES[theme.name]).toBe(theme)
+      expect(skinInShell(theme.name, false)).toBe(false)
+      expect(theme.darkColors).toBe(theme.colors)
+      expect(theme.customCSS).toContain('--alt-window:')
+    }
+
+    expect(Object.keys(ALTITUDE_THEMES)).toEqual(['altitude', 'altitude-black', 'altitude-ink'])
+  })
+
+  it('Ink draws black panels on a white page', () => {
+    const css = altitudeInkTheme.customCSS ?? ''
+    const panels = css.indexOf(":root[data-shell='portal'][data-custom-skin] :is([data-slot='global-nav'], .portal-sidebar) {")
+
+    expect(css).toContain('--alt-stage: #ffffff;')
+    expect(panels).toBeGreaterThan(0)
+    // The panels take light ink and their own --alt-* surfaces, declared on the panels themselves.
+    expect(css.slice(panels)).toContain('--ui-base: #f2f2f3;')
+    expect(css.slice(panels)).toContain('--portal-sidebar-agent-fill: var(--alt-card);')
   })
 })
