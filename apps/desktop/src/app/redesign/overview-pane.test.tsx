@@ -23,6 +23,7 @@ import {
   setSelectedStoredSessionId,
   setSessions
 } from '@/store/session'
+import { $themeRoutinePeek } from '@/store/theme-switches'
 import type { SessionInfo } from '@/types/hermes'
 
 import { OverviewPane } from './overview-pane'
@@ -31,7 +32,8 @@ const api = vi.hoisted(() => ({
   getCronJobs: vi.fn(),
   getSessionMessages: vi.fn(),
   pauseCronJob: vi.fn(),
-  resumeCronJob: vi.fn()
+  resumeCronJob: vi.fn(),
+  triggerCronJob: vi.fn()
 }))
 
 vi.mock('@/hermes', async importOriginal => ({ ...(await importOriginal<typeof HermesApi>()), ...api }))
@@ -57,6 +59,7 @@ beforeEach(() => {
   api.getCronJobs.mockResolvedValue([])
   api.pauseCronJob.mockResolvedValue({})
   api.resumeCronJob.mockResolvedValue({})
+  api.triggerCronJob.mockResolvedValue({})
 })
 
 afterEach(() => {
@@ -70,6 +73,7 @@ afterEach(() => {
   $fleetRoster.set(null)
   $gatewayState.set('idle')
   $routineSelection.set(null)
+  $themeRoutinePeek.set(false)
   commitCronJobsRequest(beginCronJobsRequest('\u0000all'), [])
   invalidateCronJobsRequests()
   setActiveSessionId(null)
@@ -220,5 +224,108 @@ describe('OverviewPane', () => {
 
     fireEvent.click(within(items).getByRole('button', { name: 'All' }))
     expect(within(items).getByRole('button', { name: /Helper\.ts/ })).toBeTruthy()
+  })
+})
+
+// A theme can ask for routine peeks (`--portal-routine-peek: on`, store/theme-switches.ts): each row
+// shows its state as a dot and when it runs next, and a click opens the routine's details beside the
+// row instead of leaving the chat for the Routines page.
+describe('OverviewPane routine peeks', () => {
+  const HOUR = 3_600_000
+
+  function showRoutines(jobs: CronJob[]) {
+    setSessions([row('active', 'Launch plan')])
+    setSelectedStoredSessionId('active')
+    commitCronJobsRequest(beginCronJobsRequest('\u0000all'), jobs)
+  }
+
+  const brief = (): CronJob => ({
+    ...routine('brief', 'Morning brief', 'default'),
+    deliver: 'local',
+    last_run_at: new Date(Date.now() - 20 * HOUR).toISOString(),
+    last_status: 'ok',
+    model: 'claude-opus-5-5',
+    next_run_at: new Date(Date.now() + 4 * HOUR + 60_000).toISOString(),
+    schedule: { kind: 'interval', minutes: 60 }
+  })
+
+  it('shows each routine’s state as a dot and when it runs next', async () => {
+    $themeRoutinePeek.set(true)
+    showRoutines([
+      brief(),
+      { ...routine('sync', 'Repo sync', 'default'), latest_execution: { id: 'x1', status: 'running' } },
+      { ...routine('report', 'Weekly report', 'default'), enabled: false, state: 'paused' },
+      { ...routine('feed', 'Feed check', 'default'), last_error: 'Timed out', last_status: 'error' }
+    ])
+
+    const { container } = renderPane()
+    const rows = await waitFor(() => {
+      const found = container.querySelectorAll<HTMLElement>('[data-section="routines"] [data-routine-state]')
+
+      expect(found.length).toBe(4)
+
+      return [...found]
+    })
+
+    const state = (name: string) => rows.find(row => row.textContent?.includes(name))!
+
+    expect(state('Morning brief').dataset.routineState).toBe('scheduled')
+    expect(state('Morning brief').textContent).toMatch(/in 4\s?h\b/)
+    expect(state('Repo sync').dataset.routineState).toBe('running')
+    expect(state('Repo sync').textContent).toContain('Running')
+    expect(state('Weekly report').dataset.routineState).toBe('paused')
+    expect(state('Weekly report').textContent).toContain('Paused')
+    expect(state('Feed check').dataset.routineState).toBe('attention')
+    // The switch lives in the peek now, not on the row.
+    expect(screen.queryByRole('switch', { name: 'Disable Morning brief' })).toBeNull()
+  })
+
+  it('opens the routine’s details beside its row and stays in the chat', async () => {
+    $themeRoutinePeek.set(true)
+    showRoutines([brief()])
+    // Each change re-reads the list; the routine is still there afterwards.
+    api.getCronJobs.mockResolvedValue([brief()])
+    renderPane()
+
+    fireEvent.click(await screen.findByRole('button', { name: /Morning brief/ }))
+
+    const peek = await screen.findByRole('dialog', { name: 'Morning brief' })
+
+    expect(within(peek).getByText('Every 1 hour')).toBeTruthy()
+    expect(within(peek).getByText('Next run')).toBeTruthy()
+    expect(within(peek).getByText('Last ran')).toBeTruthy()
+    expect(within(peek).getByText('claude-opus-5-5')).toBeTruthy()
+    expect(within(peek).getByText('Send results to')).toBeTruthy()
+    expect($routineSelection.get()).toBeNull()
+
+    fireEvent.click(within(peek).getByRole('button', { name: 'Run now' }))
+    await waitFor(() => expect(api.triggerCronJob).toHaveBeenCalledWith('brief', { connectionId: null, profile: 'default' }))
+
+    fireEvent.click(within(peek).getByRole('switch', { name: 'Disable Morning brief' }))
+    await waitFor(() => expect(api.pauseCronJob).toHaveBeenCalledWith('brief', { connectionId: null, profile: 'default' }))
+
+    fireEvent.click(within(peek).getByRole('button', { name: /Open Routines/ }))
+    expect($routineSelection.get()).toEqual({ id: 'brief', profile: 'default' })
+  })
+
+  it('names a failed run’s error in the peek', async () => {
+    $themeRoutinePeek.set(true)
+    showRoutines([{ ...brief(), last_error: 'The feed timed out after 30s', last_status: 'error' }])
+    renderPane()
+
+    fireEvent.click(await screen.findByRole('button', { name: /Morning brief/ }))
+
+    expect(within(await screen.findByRole('dialog')).getByText('The feed timed out after 30s')).toBeTruthy()
+  })
+
+  it('keeps the page link and the row switch without the theme’s peeks', async () => {
+    showRoutines([brief()])
+    const { container } = renderPane()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Morning brief' }))
+
+    expect($routineSelection.get()).toEqual({ id: 'brief', profile: 'default' })
+    expect(screen.getByRole('switch', { name: 'Disable Morning brief' })).toBeTruthy()
+    expect(container.querySelector('[data-routine-state]')).toBeNull()
   })
 })

@@ -29,6 +29,21 @@ onMount($themeRunTrace, () => {
   return onThemeRepaint(read)
 })
 
+/**
+ * `--portal-routine-peek: on` — the Overview pane's routines show their state as a dot and when they run
+ * next, and a click opens the routine's details beside its row (app/redesign/overview-routine-peek.tsx)
+ * instead of leaving the chat for the Routines page. Re-read on every theme repaint.
+ */
+export const $themeRoutinePeek = atom(false)
+
+onMount($themeRoutinePeek, () => {
+  const read = () => $themeRoutinePeek.set(readThemeSwitch('--portal-routine-peek'))
+
+  read()
+
+  return onThemeRepaint(read)
+})
+
 /** A theme number: a custom property a skin's customCSS sets on `:root` to a plain integer (px).
  *  Reads null outside a browser, when unset, or for anything that is not a whole number. */
 export function readThemeNumber(name: string, root: Element | null = globalThis.document?.documentElement ?? null): null | number {

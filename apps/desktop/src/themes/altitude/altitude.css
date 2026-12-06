@@ -72,6 +72,10 @@
   --portal-status-bar-floor: 5px;
   /* The run trace (store/theme-switches.ts): a working turn's steps stay open as a list. */
   --portal-run-trace: on;
+  /* Routines in the Overview pane: a state dot and a peek beside the row (store/theme-switches.ts). */
+  --portal-routine-peek: on;
+  --portal-routine-scheduled: var(--alt-trace);
+  --portal-routine-attention: var(--alt-attn);
 }
 
 /* ── Columns: rail, chats and stage are three separate cards ────────────────── */

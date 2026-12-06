@@ -19,7 +19,7 @@ import { AgentOrb } from '@/components/ui/agent-orb'
 import { PixelIcon } from '@/components/ui/pixel-icon'
 import { Switch } from '@/components/ui/switch'
 import type { DesktopAgentRoster } from '@/global'
-import { type CronJob, pauseCronJob, resumeCronJob } from '@/hermes'
+import { type CronJob, type CronOwnerScope, pauseCronJob, resumeCronJob, triggerCronJob } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { localPreviewTarget } from '@/lib/local-preview'
@@ -29,7 +29,7 @@ import { artifactPreviewTarget, type ArtifactRecord } from '@/store/artifacts'
 import { $clarifyRequests } from '@/store/clarify'
 import { getCronJobsSnapshotScope } from '@/store/cron'
 import { $fleetRoster } from '@/store/fleet-roster'
-import { notifyError } from '@/store/notifications'
+import { notify, notifyError } from '@/store/notifications'
 import { openPreview } from '@/store/preview'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $approvalRequests, $secretRequests, $sudoRequests } from '@/store/prompts'
@@ -37,8 +37,10 @@ import { $activeSessionId, $gatewayState } from '@/store/session'
 import { $delegatingSessionIds, $sessionDotStateById } from '@/store/session-dot-state'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 import { $sessionStates } from '@/store/session-states'
+import { $themeRoutinePeek } from '@/store/theme-switches'
 import { $toolProgress } from '@/store/tool-progress'
 
+import { RoutinePeekRow } from './overview-routine-peek'
 import { OVERVIEW_STATUS_LABELS, useDebouncedOverviewStatus } from './overview-status'
 
 export const OVERVIEW_PANE_ID = 'portal-overview'
@@ -255,29 +257,38 @@ function useRoutineToggle(connectionId: null | string | undefined, profile: null
       return next
     })
 
-  const toggle = async (job: CronJob) => {
+  // Pause, resume or run one routine, then re-read the same list the pane was built from, not just
+  // this agent's slice, or the change would drop every other agent's routines from the shared snapshot.
+  const change = async (job: CronJob, call: (id: string, scope: CronOwnerScope) => Promise<unknown>) => {
     const targetProfile = job.profile ?? profile ?? 'default'
     const key = `${targetProfile}\u0000${job.id}`
-    const paused = routinePaused(job)
     const scope = { connectionId: connectionId ?? null, profile: targetProfile }
-    // Re-read the same list the pane was built from, not just this agent's slice, or a toggle
-    // would drop every other agent's routines from the shared snapshot.
     const listProfile = getCronJobsSnapshotScope().split('\u0000')[1] || 'all'
 
     mark(key, true)
 
     try {
-      await mutateAndRefreshCronJobs(listProfile, () =>
-        paused ? resumeCronJob(job.id, scope) : pauseCronJob(job.id, scope)
-      )
+      await mutateAndRefreshCronJobs(listProfile, () => call(job.id, scope))
+
+      return true
     } catch (error) {
       notifyError(error, t.cron.failedUpdate)
+
+      return false
     } finally {
       mark(key, false)
     }
   }
 
-  return { pending, toggle }
+  const toggle = (job: CronJob) => change(job, routinePaused(job) ? resumeCronJob : pauseCronJob)
+
+  const runNow = async (job: CronJob) => {
+    if (await change(job, triggerCronJob)) {
+      notify({ kind: 'info', message: routineTitle(job), title: t.cron.triggerNow })
+    }
+  }
+
+  return { pending, runNow, toggle }
 }
 
 /** The side panel's Overview pane (Figma M0/M1/M5/M6): the current chat's agent, anything that
@@ -303,7 +314,8 @@ function OverviewPaneContent() {
   const items = useChatItems(focusedId, owner)
   const needs = useNeedsItems(runtimeId, focusedId)
   const status = useAgentStatus(owner.connectionId, runtimeId, focusedId, needs.length > 0)
-  const { pending, toggle } = useRoutineToggle(owner.connectionId, owner.profile)
+  const { pending, runNow, toggle } = useRoutineToggle(owner.connectionId, owner.profile)
+  const routinePeeks = useStore($themeRoutinePeek)
   const profile = owner.profile ?? ambientProfile
   const name = !profile || profile === 'default' ? 'Hermes' : agentLabel(profile)
   const [itemFilter, setItemFilter] = useState<'all' | 'artifacts' | 'files' | 'links'>('all')
@@ -413,6 +425,19 @@ function OverviewPaneContent() {
               routines.map(job => {
                 const paused = routinePaused(job)
                 const key = `${job.profile ?? profile ?? 'default'}\u0000${job.id}`
+
+                if (routinePeeks) {
+                  return (
+                    <RoutinePeekRow
+                      busy={pending.has(key)}
+                      job={job}
+                      key={key}
+                      onOpenPage={() => openRoutine(job)}
+                      onRunNow={() => void runNow(job)}
+                      onToggle={() => void toggle(job)}
+                    />
+                  )
+                }
 
                 return (
                   <div className="portal-overview-row" key={key}>
