@@ -3,7 +3,7 @@ import type * as React from 'react'
 
 import { pixelForCodicon } from '@/lib/pixel-icons'
 import { cn } from '@/lib/utils'
-import { usePortalPresentation } from '@/store/shell-presentation'
+import { usePixelIcons } from '@/store/shell-presentation'
 
 import { PixelIcon } from './pixel-icon'
 
@@ -18,7 +18,7 @@ export interface CodiconProps extends React.HTMLAttributes<HTMLElement> {
  *  codicon by font-size and class applies to it unchanged. */
 export function Codicon({ className, name, size, spinning, style, ...props }: CodiconProps) {
   const pixel = pixelForCodicon(name)
-  const portal = usePortalPresentation()
+  const portal = usePixelIcons()
   const classes = cn('codicon', `codicon-${name}`, spinning && 'codicon-modifier-spin', className)
   const sized = { ...(size != null && size !== '' ? { fontSize: size } : {}), ...style }
 

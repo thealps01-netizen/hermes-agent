@@ -78,6 +78,8 @@
   --portal-routine-peek: on;
   /* The chats column's compact header: New chat and search beside the heading, status chips under it. */
   --portal-sidebar-compact-head: on;
+  /* Icons: the classic thin-line set (Tabler and the codicon font) instead of the pixel set. */
+  --portal-classic-icons: on;
   --portal-routine-scheduled: var(--alt-trace);
   --portal-routine-attention: var(--alt-attn);
 }
@@ -572,6 +574,18 @@
 :root[data-shell='portal'][data-custom-skin] .portal-machine-status {
   font-weight: 500;
   letter-spacing: 0.04em;
+}
+
+/* ── Icons (--portal-classic-icons): Tabler's line drawn at 1.5 instead of its default 2, so the line
+   icons sit as light as the serif headings and the 1.5px trace lane. */
+:root[data-shell='portal'][data-custom-skin] svg.tabler-icon:not([class*='-filled']) {
+  stroke-width: 1.5;
+}
+
+/* A Tabler glyph carries about 2px of empty edge in its 24-unit box; at the head of a status-bar item that
+   left the item's hover fill wider on the icon side than on the text side. */
+:root[data-shell='portal'][data-custom-skin] [data-slot='portal-status-bar'] button > svg.tabler-icon:first-child {
+  margin-inline-start: -2px;
 }
 
 /* ── Chats column header (compact head, store/theme-switches.ts) ───────────────────────────────── */

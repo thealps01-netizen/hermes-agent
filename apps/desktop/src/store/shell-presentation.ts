@@ -31,6 +31,23 @@ export function usePortalPresentation(): boolean {
   return useStore(source)
 }
 
+/** The theme's ask for the classic icon set in the portal shell (`--portal-classic-icons`), provided
+ *  by `shell-variant` from `theme-switches` at boot, the same way as the presentation above. */
+let classicIcons: ReadableAtom<boolean> = atom(false)
+
+export function provideClassicIcons(store: ReadableAtom<boolean>): void {
+  classicIcons = store
+}
+
+/** Whether the icon layer draws the Pixelarticons set: under the portal shell, unless the theme asks
+ *  for the classic set (Tabler and the codicon font) instead. */
+export function usePixelIcons(): boolean {
+  const portal = useStore(source)
+  const classic = useStore(classicIcons)
+
+  return portal && !classic
+}
+
 /** The current value, for code outside React (the runtime translator). */
 export function portalPresentation(): boolean {
   return source.get()

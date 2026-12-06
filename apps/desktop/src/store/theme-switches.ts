@@ -60,6 +60,21 @@ onMount($themeCompactSidebarHead, () => {
   return onThemeRepaint(read)
 })
 
+/**
+ * `--portal-classic-icons: on` — the portal shell draws the classic icon set (Tabler and the codicon
+ * font) instead of its Pixelarticons twins (components/ui/pixel-icon.tsx, codicon.tsx). Re-read on
+ * every theme repaint; shell-variant hands it to the icon layer's leaf (store/shell-presentation.ts).
+ */
+export const $themeClassicIcons = atom(false)
+
+onMount($themeClassicIcons, () => {
+  const read = () => $themeClassicIcons.set(readThemeSwitch('--portal-classic-icons'))
+
+  read()
+
+  return onThemeRepaint(read)
+})
+
 /** A theme number: a custom property a skin's customCSS sets on `:root` to a plain integer (px).
  *  Reads null outside a browser, when unset, or for anything that is not a whole number. */
 export function readThemeNumber(name: string, root: Element | null = globalThis.document?.documentElement ?? null): null | number {

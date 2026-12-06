@@ -5,7 +5,8 @@ import { atom, computed } from 'nanostores'
 import { persistentAtom } from '@/lib/persisted'
 
 import { DESKTOP_BUTTON_ACTIONS, recordAction, recordFeatureToggle } from './desktop-metrics'
-import { provideClassicRecovery, providePortalPresentation } from './shell-presentation'
+import { provideClassicIcons, provideClassicRecovery, providePortalPresentation } from './shell-presentation'
+import { $themeClassicIcons } from './theme-switches'
 import { isBrowserWindow } from './windows'
 
 export { PORTAL_SHELL_RELEASE_ENABLED }
@@ -64,6 +65,7 @@ export const rendersPortalShell = (
 export const $portalShell = computed([$shellChoice, $shellForced], choice => rendersPortalShell(choice))
 // The icon layer reads this through the dependency-free `shell-presentation` leaf.
 providePortalPresentation($portalShell)
+provideClassicIcons($themeClassicIcons)
 // The root error boundary's escape hatch, through the same leaf (it must not import this store).
 provideClassicRecovery(() => setPortalPreferred(false))
 
