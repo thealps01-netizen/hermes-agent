@@ -180,9 +180,28 @@
 /* The command search in the title band is a field on the sky, sized to the slim band. */
 :root[data-shell='portal'][data-custom-skin] .portal-title-band-search {
   block-size: 24px;
+  /* The same 10px on both sides, measured to what shows: the magnifier's stroke (16px icon, 1px in
+     from its box) and the K key's edge. Hermes' 12px / 6px left 14 and 7. */
+  padding-inline: 8px 9px;
   border-color: var(--alt-line);
   background-color: var(--alt-field);
   font-size: 12.5px;
+}
+
+/* Hover fills that frame their content evenly (steps/hover-sweep.mjs; "centred" means the drawn glyph
+   or chip edge, not the icon's square). Hermes trims the chevron side by its own padding; the chevron
+   glyph sits ~2-3px inside its box, so that side read wider. */
+:root[data-shell='portal'][data-custom-skin] .portal-sidebar .portal-new-session-picker {
+  /* The agent tag 11px from the start, the chevron 11px from the end (12px left 14.3). */
+  padding-inline-end: 9px;
+}
+
+:root[data-shell='portal'][data-custom-skin]
+  [data-portal-composer]
+  .portal-composer-tools
+  :is([data-testid='model-pill'], [data-testid='reasoning-pill']) {
+  /* 10px from the start, 10px from the chevron's stroke to the end (6px left 7.9). */
+  padding-inline-end: 8px;
 }
 
 /* Its shortcut keys sit inside the 24px field with room around them, not edge to edge. */
@@ -270,7 +289,9 @@
 
 :root[data-shell='portal'][data-custom-skin]
   :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'], [data-slot='context-menu-content'], [data-slot='context-menu-sub-content'])
-  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'])[data-highlighted] {
+  /* Not a group heading that folds its group (Hermes marks it group/label and keeps it unfilled with
+     !bg-transparent): the lift's shadow alone drew an empty ring round it. */
+  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'])[data-highlighted]:not(.group\/label) {
   background: var(--alt-menu-lift);
   box-shadow: var(--alt-menu-lift-shadow);
 }

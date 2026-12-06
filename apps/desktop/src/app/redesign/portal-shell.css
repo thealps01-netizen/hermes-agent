@@ -1262,8 +1262,14 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   opacity: 1;
 }
 
-/* Chat tabs in Engineer mode: fixed-width 160px shrinking to ~100px, no chat icon, hover/focus × (Figma E3/N1). */
-:root[data-shell='portal'] [data-tree-group][data-zone-pane='workspace'] > [data-panel-header] [role='tab'] {
+/* Chat tabs in Engineer mode: fixed-width 160px shrinking to ~100px, no chat icon, hover/focus × (Figma E3/N1).
+   The group names its active pane (zone-frame.ts): `workspace` for the first chat, `session-tile:<id>`
+   for every chat opened since. Both are chat strips, so the sizing holds whichever chat is selected;
+   matching `workspace` alone resized every tab between 176px and 192px on selection. */
+:root[data-shell='portal']
+  [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:'])
+  > [data-panel-header]
+  [role='tab'] {
   flex: 0 1 11rem;
   min-inline-size: 5rem;
   max-inline-size: 11rem;

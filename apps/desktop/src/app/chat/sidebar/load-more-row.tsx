@@ -22,7 +22,7 @@ export function SidebarLoadMoreRow({ step, onClick, loading = false, labelled = 
     return (
       <button
         aria-label={label}
-        className="portal-session-more w-full justify-center gap-1.5"
+        className="portal-session-more portal-session-load-more justify-center gap-1.5"
         disabled={loading}
         onClick={onClick}
         type="button"

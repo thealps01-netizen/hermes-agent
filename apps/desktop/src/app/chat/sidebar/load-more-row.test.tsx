@@ -53,6 +53,16 @@ describe('SidebarLoadMoreRow', () => {
 
     expect(screen.getByRole('button', { name: 'Load more' }).className).toContain('portal-session-more')
   })
+
+  it('marks the labelled button as the centred Load more, not a full-width fold row', () => {
+    render(<SidebarLoadMoreRow labelled onClick={() => {}} step={0} />)
+
+    const button = screen.getByRole('button', { name: 'Load more' })
+
+    expect(button.className).toContain('portal-session-load-more')
+    // Its width comes from the rule below (the chat rows' inset), not from w-full.
+    expect(button.className).not.toContain('w-full')
+  })
 })
 
 describe('sidebar pagination layout', () => {
@@ -65,6 +75,13 @@ describe('sidebar pagination layout', () => {
 
   it('lets Show more fill only its horizontal row', () => {
     expect(ruleBody('.portal-session-more-row > .portal-session-more')).toMatch(/flex:\s*1;/)
+  })
+
+  it('centres Load more on the chat rows: their inset, and the same space on both sides of its label', () => {
+    const body = ruleBody('.portal-session-load-more')
+
+    expect(body).toMatch(/margin-inline:\s*var\(--portal-sidebar-agent-inset\);/)
+    expect(body).toMatch(/padding-inline:\s*var\(--portal-sidebar-chat-end\);/)
   })
 
   it('keeps an expanded Show more | Show less in flow, so it never paints over a chat row', () => {

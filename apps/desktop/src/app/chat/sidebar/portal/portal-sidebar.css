@@ -1348,6 +1348,14 @@ button.portal-section-title:hover {
   flex: 1;
 }
 
+/* The column's own Load more centres its label, so it takes the same space on both sides (the fold
+   row's start padding lines a label up with chat titles and pushed this one off-centre), and the
+   chat rows' inset (.portal-machine-agents), so its hover fill lines up with theirs. */
+.portal-session-load-more {
+  margin-inline: var(--portal-sidebar-agent-inset);
+  padding-inline: var(--portal-sidebar-chat-end);
+}
+
 .portal-session-more.portal-session-less {
   flex: none;
   padding-inline: 0.5rem;

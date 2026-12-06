@@ -19,14 +19,21 @@ what the owner saw in the running app; those items are not measured yet.
      lane (a port of the mockup's `draw()`); Hermes' own look keeps today's rendering.
    - First check: whether a finished subagent's step history reaches the parent chat, or must be
      read from the child session.
-2. **Hover fills are not centred or aligned** (reported). The hover fills Altitude added or changed
-   sit off-centre on their content and out of line with their neighbours.
-   - Fix: for every control the theme styles (title band, rail, sidebar rows and cards, tabs, menus,
-     trace rows, status line), the hover fill's box is centred on the content (equal space each side)
-     and lines up with the same control's selected state and with its siblings.
-3. **Chat tabs change width when one is selected** (reported). Separate from the sliding tab card:
-   the tabs themselves grow or shrink. Fix: find what changes size on selection (weight, padding,
-   the live-mark slot, the close button) and keep each tab's width the same selected or not.
+2. ~~Hover fills are not centred or aligned~~ Done. `steps/hover-sweep.mjs` hovers every control in
+   the title band, rail, sidebar, tab strip, chat bar, composer and status line (and, with
+   `MENU=model`, the model picker's rows) and measures the fill against the drawn content. Fixed:
+   the title-band search (14px / 7px, now 10 / 10), the new-chat agent picker (11 / 14.3, now
+   11 / 11.3), the model and effort pills (10 / 7.9, now 10 / 9.9), Load more (off-centre and 8px
+   wider than the chat rows; a Hermes bug, fixed in `portal-sidebar.css` with
+   `.portal-session-load-more`), and a menu group heading that drew an empty shadow ring on hover
+   in Day. 0 flagged in Night, Day, Black and Ink.
+3. ~~Chat tabs change width when one is selected~~ Done. Hermes sized chat tabs only while the
+   group's active pane was `workspace` (the first chat); with a later chat (`session-tile:<id>`)
+   selected every tab grew from 176px to 192px. The rule in `portal-shell.css` now matches both.
+   - Same cause, not fixed: the toast anchor rule (`portal-shell.css`, `[data-zone-pane='workspace']
+     … composer-dock`) only anchors toasts above the composer while the first chat is selected.
+   - Not a width change: selecting a chat can hide or show the Overview pane beside it (Hermes keeps
+     it per chat), which widens or narrows the strip; the tabs keep their size and place.
 4. **Agent Station** from the mockup (the right column: main agent state, subagents, tokens,
    changes). Not built.
 5. **Finished trace card's header** (the summary line a settled run folds into). Not designed yet;
@@ -66,10 +73,13 @@ what the owner saw in the running app; those items are not measured yet.
 
 The first four are new; the earlier rounds only checked static screens with nothing under the pointer.
 
-- **Hover:** hover every control the change touches; measure the hover fill's box against the
-  content's box (left and right space equal within 1px, top and bottom too) and against its siblings.
+- **Hover:** `steps/hover-sweep.mjs` (and `MENU=model` for the model picker), in every theme: 0
+  flagged. It measures the hover fill against what shows (a glyph's stroke, a chip's edge, text
+  clipped to its ellipsis) and flags a centre more than 1px off; `hover-sheet.py` puts the flagged
+  controls, hovered and zoomed, on one sheet for a look by eye.
 - **State changes:** measure each element's box before and after select, open, collapse and
-  running→done. Nothing outside the changed element may move or resize.
+  running→done (`steps/tabs-select.mjs` for the tab strip). Nothing outside the changed element may
+  move or resize.
 - **Real data, not only the mock's short cases:** long titles, many tabs, a run with thinking and
   text between tool groups, several subagents.
 - **The owner's screenshot as the test:** when the owner reports a problem, reproduce that exact
