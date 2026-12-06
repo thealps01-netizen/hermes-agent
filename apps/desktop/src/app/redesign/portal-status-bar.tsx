@@ -28,6 +28,7 @@ import { $statusbarHiddenIds } from '@/store/statusbar-prefs'
 import { $themeStatusCorner } from '@/store/theme-switches'
 
 import { usePortalStatusBarCopy } from './portal-status-bar-copy'
+import { useRailMenuCollisionPadding } from './portal-status-menu'
 
 /** The classic statusbar's live readouts that belong on the redesign's bar, in bar order:
  *  the routine readout first (it holds the bar's start, portal-status-bar.css), then workspace, then turn/cache/usage/resource readouts, then approval mode. */
@@ -279,6 +280,7 @@ export function PortalSystemCorner({ children }: { children: ReactNode }) {
   const gatewayState = useStore($gatewayState)
   const copy = usePortalStatusBarCopy()
   const [open, setOpen] = useState(false)
+  const collisionPadding = useRailMenuCollisionPadding()
 
   if (!corner || !portal) {
     return null
@@ -302,7 +304,14 @@ export function PortalSystemCorner({ children }: { children: ReactNode }) {
           </button>
         </PopoverTrigger>
       </Tip>
-      <PopoverContent align="end" className="portal-system-corner-panel" side="right" sideOffset={12} variant="menu">
+      <PopoverContent
+        align="end"
+        className="portal-rail-popover portal-system-corner-panel"
+        collisionPadding={collisionPadding}
+        side="right"
+        sideOffset={0}
+        variant="menu"
+      >
         {open && children}
       </PopoverContent>
     </Popover>

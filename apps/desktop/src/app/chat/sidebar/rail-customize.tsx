@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { type ComponentType, useEffect, useState } from 'react'
 
+import { useRailMenuCollisionPadding } from '@/app/redesign/portal-status-menu'
 import { Codicon } from '@/components/ui/codicon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
@@ -36,6 +37,7 @@ export function RailCustomize({ candidates, collapsed, onOpenMarket, openRequest
   const r = t.sidebar.rail
   const prefs = useStore($railUserPrefs)
   const [open, setOpen] = useState(false)
+  const collisionPadding = useRailMenuCollisionPadding()
 
   useEffect(() => {
     if (openRequest > 0) {
@@ -58,7 +60,14 @@ export function RailCustomize({ candidates, collapsed, onOpenMarket, openRequest
           </button>
         </PopoverTrigger>
       </Tip>
-      <PopoverContent align="start" className="portal-rail-panel" side="right" sideOffset={12} variant="menu">
+      <PopoverContent
+        align="end"
+        className="portal-rail-popover portal-rail-panel"
+        collisionPadding={collisionPadding}
+        side="right"
+        sideOffset={0}
+        variant="menu"
+      >
         <h3 className="portal-rail-panel-title">{r.customize}</h3>
         <p className="portal-rail-panel-hint">{r.hint}</p>
         <h4 className="portal-rail-panel-head">{r.onRail}</h4>
