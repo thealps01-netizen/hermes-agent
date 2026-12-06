@@ -39,6 +39,7 @@ import { onboardingChatStore } from '@/store/onboarding-session'
 import { $reasoningCollapsedByDefault, $showReasoning } from '@/store/reasoning-disclosure'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
 import { useForcedTextDirection } from '@/store/text-direction'
+import { $themeRunTrace } from '@/store/theme-switches'
 import { $showToolActivity } from '@/store/tool-activity'
 
 type TimelineToolCallProps = ToolCallMessagePartProps & { completedAt?: number; timestamp?: number }
@@ -263,6 +264,9 @@ const ThinkingDisclosure: FC<{
   const showPreview = !reasoningCollapsedByDefault && (pending || sawLivePreview)
   const open = userOpen ?? showPreview
   const isPreview = userOpen === null && showPreview
+  // A theme that draws the turn as a trace (store/theme-switches.ts) shows a closed thought's first line on
+  // its own row, so a thought loaded from history reads like one that streamed.
+  const peek = useStore($themeRunTrace) && !open
 
   // Three ways a finished block can report itself. With a measured duration it
   // says so, unless the timer's whole seconds round it to "0s" — accurate and
@@ -348,6 +352,11 @@ const ThinkingDisclosure: FC<{
       >
         <span className={cn(SCAFFOLD_LABEL_CLASS, pending && 'shimmer')}>{thoughtLabel}</span>
       </ScaffoldRow>
+      {peek && (
+        <div aria-hidden className="min-w-0" data-preview="" data-slot="aui_thinking-body">
+          {children}
+        </div>
+      )}
       {open && (
         <div
           className={cn(
@@ -359,6 +368,7 @@ const ThinkingDisclosure: FC<{
             'mt-0.5 w-full min-w-0 max-w-full overflow-auto overscroll-x-contain overscroll-y-auto wrap-anywhere pb-1',
             isPreview && 'max-h-40'
           )}
+          data-preview={isPreview ? '' : undefined}
           data-slot="aui_thinking-body"
           ref={scrollRef}
         >

@@ -51,4 +51,14 @@ describe('traceLayout', () => {
   it('draws nothing for no steps', () => {
     expect(traceLayout([])).toEqual({ nodes: [], paths: [] })
   })
+
+  it('draws a narration node as a diamond on the main lane, joined like any step', () => {
+    const { nodes, paths } = traceLayout([step(0, 17), { lane: 0, state: 'done', y: 40, kind: 'say' }, step(0, 70)])
+
+    expect(paths).toEqual([
+      { d: 'M26 17 V40', lane: 0 },
+      { d: 'M26 40 V70', lane: 0 }
+    ])
+    expect(nodes.map(n => n.shape)).toEqual(['dot', 'diamond', 'dot'])
+  })
 })

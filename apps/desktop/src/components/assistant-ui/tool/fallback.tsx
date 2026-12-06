@@ -711,6 +711,7 @@ function ToolEntry({ part }: ToolEntryProps) {
           ? 'opacity-80'
           : 'opacity-0 group-hover/disclosure-row:opacity-80 group-focus-within/disclosure-row:opacity-80'
       )}
+      data-slot="tool-dismiss"
       onClick={event => {
         event.stopPropagation()
         dismissToolRow(disclosureId)
@@ -738,6 +739,7 @@ function ToolEntry({ part }: ToolEntryProps) {
       data-slot="tool-block"
       data-tool-open={open ? '' : undefined}
       data-tool-row=""
+      data-tool-status={view.status}
       ref={enterRef}
     >
       <div className={cn(open && 'border-b border-(--ui-stroke-tertiary) px-2 py-1.5')}>

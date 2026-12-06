@@ -35,7 +35,15 @@ export interface TracePart {
   kind: TracePartKind
   /** In the card (true), or the answer after the turn's last step (false). */
   inCard: boolean
-  steps: { head: HTMLElement; lane: TraceLane; row: HTMLElement; state: TraceNodeState; subagent: boolean }[]
+  steps: {
+    head: HTMLElement
+    /** `say`: the agent's text between steps, drawn as a narration node and never counted as a step. */
+    kind: 'say' | 'step'
+    lane: TraceLane
+    row: HTMLElement
+    state: TraceNodeState
+    subagent: boolean
+  }[]
 }
 
 function rowState(row: HTMLElement): TraceNodeState {
@@ -46,11 +54,11 @@ function rowState(row: HTMLElement): TraceNodeState {
     return status === 'failed' ? 'failed' : status === 'live' ? 'live' : 'done'
   }
 
-  if (row.querySelector('[data-tool-error], .text-destructive')) {
+  if (row.dataset.toolStatus === 'error') {
     return 'failed'
   }
 
-  return row.querySelector('.glyph-spinner') ? 'live' : 'done'
+  return row.dataset.toolStatus === 'running' || row.querySelector('.glyph-spinner') ? 'live' : 'done'
 }
 
 /**
@@ -63,7 +71,7 @@ export function traceParts(group: HTMLElement): TracePart[] {
 
     if (element.matches("[data-slot='aui_thinking-disclosure'], [data-slot='aui_background-result']")) {
       const head = element.querySelector<HTMLElement>("[data-slot='disclosure-row']") ?? element
-      steps.push({ head, lane: 0, row: element, state: element.querySelector('.glyph-spinner') ? 'live' : 'done', subagent: false })
+      steps.push({ head, kind: 'step', lane: 0, row: element, state: element.querySelector('.glyph-spinner') ? 'live' : 'done', subagent: false })
     } else {
       for (const row of element.querySelectorAll<HTMLElement>(STEP_ROW_SELECTOR)) {
         const subagent = row.matches("[data-slot='delegate-row']")
@@ -76,13 +84,13 @@ export function traceParts(group: HTMLElement): TracePart[] {
         const head =
           row.querySelector<HTMLElement>(subagent ? "[data-slot='delegate-head']" : "[data-slot='disclosure-row']") ?? row
 
-        steps.push({ head, lane: subagent ? 1 : 0, row, state: rowState(row), subagent })
+        steps.push({ head, kind: 'step', lane: subagent ? 1 : 0, row, state: rowState(row), subagent })
       }
 
       // A run folded to its summary, or a tool card with no rows, is one step.
       if (!steps.length && element.matches("[data-slot='tool-block'], [data-tool-group]")) {
         const head = element.querySelector<HTMLElement>('[data-tool-summary]') ?? element
-        steps.push({ head, lane: 0, row: element, state: element.querySelector('.glyph-spinner') ? 'live' : 'done', subagent: false })
+        steps.push({ head, kind: 'step', lane: 0, row: element, state: element.querySelector('.glyph-spinner') ? 'live' : 'done', subagent: false })
       }
     }
 
@@ -95,6 +103,11 @@ export function traceParts(group: HTMLElement): TracePart[] {
 
   parts.forEach((part, index) => {
     part.inCard = index <= last
+
+    // Text between steps sits on the lane as a narration node, level with its first line.
+    if (part.kind === 'say' && part.inCard) {
+      part.steps.push({ head: part.element, kind: 'say', lane: 0, row: part.element, state: 'done', subagent: false })
+    }
   })
 
   return parts
@@ -131,7 +144,10 @@ function measure(group: HTMLElement, header: HTMLElement | null, folded: boolean
     part.element.toggleAttribute('data-trace-first-tail', part.element === firstTail)
   }
 
-  const counts = { steps: all.filter(step => !step.subagent).length, subagents: all.filter(step => step.subagent).length }
+  const counts = {
+    steps: all.filter(step => !step.subagent && step.kind === 'step').length,
+    subagents: all.filter(step => step.subagent).length
+  }
   const live = all.some(step => step.state === 'live')
 
   if (!all.length) {
@@ -147,8 +163,10 @@ function measure(group: HTMLElement, header: HTMLElement | null, folded: boolean
 
   const steps: TraceStep[] = all.map(step => {
     const box = step.head.getBoundingClientRect()
+    // A narration may wrap: its node is level with the first line (padding 6px + half a 20px line).
+    const middle = step.kind === 'say' ? Math.min(box.height / 2, 16) : box.height / 2
 
-    return { lane: step.lane, state: step.state, y: Math.round((box.top - top + box.height / 2) * 10) / 10 }
+    return { kind: step.kind, lane: step.lane, state: step.state, y: Math.round((box.top - top + middle) * 10) / 10 }
   })
 
   const lastInCard = parts.filter(part => part.inCard).at(-1)?.element
@@ -341,17 +359,30 @@ export const TurnTrace: FC<TurnTraceProps> = ({ children, ids }) => {
               {geometry.paths.map(path => (
                 <path d={path.d} data-lane={path.lane} fill="none" key={`${path.lane}:${path.d}`} />
               ))}
-              {geometry.nodes.map(node => (
-                <circle
-                  cx={node.cx}
-                  cy={node.cy}
-                  data-hollow={node.hollow ? '' : undefined}
-                  data-lane={node.lane}
-                  data-state={node.state}
-                  key={`${node.lane}:${node.cy}`}
-                  r={node.r}
-                />
-              ))}
+              {geometry.nodes.map(node =>
+                node.shape === 'diamond' ? (
+                  <rect
+                    data-lane={node.lane}
+                    data-shape="diamond"
+                    height={6}
+                    key={`${node.lane}:${node.cy}`}
+                    transform={`rotate(45 ${node.cx} ${node.cy})`}
+                    width={6}
+                    x={node.cx - 3}
+                    y={node.cy - 3}
+                  />
+                ) : (
+                  <circle
+                    cx={node.cx}
+                    cy={node.cy}
+                    data-hollow={node.hollow ? '' : undefined}
+                    data-lane={node.lane}
+                    data-state={node.state}
+                    key={`${node.lane}:${node.cy}`}
+                    r={node.r}
+                  />
+                )
+              )}
             </svg>
           )}
           <button

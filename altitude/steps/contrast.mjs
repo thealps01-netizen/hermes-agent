@@ -21,6 +21,8 @@ export default async ({ page, shot, log }) => {
     // The turn trace: its header, each step's title and time, a subagent's goal, the quiet lines.
     'trace text': '[data-slot="turn-trace-title"], [data-slot="turn-trace-meta"], [data-turn-trace] [data-slot="tool-title"], [data-turn-trace] [data-slot="activity-timer"], [data-turn-trace] [data-slot="tool-duration"], [data-turn-trace] [data-slot="delegate-goal"], [data-turn-trace] [data-slot="disclosure-row-toggle"]',
     'trace quiet line': '[data-trace-part="say"] p, [data-turn-trace] [data-slot="delegate-activity"]',
+    'trace peek': '[data-turn-trace] [data-slot="aui_thinking-body"][data-preview] p',
+    'trace well': '[data-turn-trace] [data-slot="tool-entry-body"] code, [data-turn-trace] [data-slot="tool-entry-body"] code + span, [data-turn-trace] [data-slot="tool-entry-body"] pre',
     // Pages: titles, descriptions and rows, including the agent page header that sits on the hero art.
     'page title': '[data-page-surface] h1, .agent-management h1',
     'page text': '[data-page-surface] header p, .agent-management header p, .agent-management [data-slot="page-header"] *',

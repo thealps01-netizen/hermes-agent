@@ -15,6 +15,7 @@ import { $onboardingSession } from '@/store/onboarding-session'
 import { $reasoningCollapsedByDefault, setShowReasoningFromConfig } from '@/store/reasoning-disclosure'
 import { $activeSessionId } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
+import { $themeRunTrace } from '@/store/theme-switches'
 
 import { stubThreadEnvironment, stubThreadViewportSize, ThreadRuntime } from '../test-utils'
 
@@ -752,6 +753,36 @@ describe('assistant-ui streaming renderer', () => {
     expect(reasoningParts.length).toBe(2)
     expect(reasoningParts[0]?.textContent).toBe('First thought.')
     expect(reasoningParts[1]?.textContent).toBe('Second thought.')
+  })
+
+  // A theme that draws the turn as a trace (store/theme-switches.ts) shows a closed thought's text as a
+  // one-line peek on its row; opening the thought swaps the peek for the full body.
+  it('peeks a closed thought on its row when the theme draws a trace', () => {
+    window.document.documentElement.style.setProperty('--portal-run-trace', 'on')
+    // The switch is read when the store mounts; an earlier test may have left it mounted with the old value.
+    $themeRunTrace.set(true)
+
+    try {
+      const { container } = render(<GroupedReasoningHarness />)
+      const disclosure = container.querySelector('[data-slot="aui_thinking-disclosure"]')!
+      const peek = () => disclosure.querySelector('[data-slot="aui_thinking-body"][data-preview]')
+
+      expect(peek()?.textContent).toContain('First thought.')
+      expect(peek()?.getAttribute('aria-hidden')).toBe('true')
+
+      fireEvent.click(disclosure.querySelector('button')!)
+      expect(peek()).toBeNull()
+      expect(disclosure.querySelectorAll('[data-slot="aui_reasoning-text"]').length).toBe(2)
+    } finally {
+      window.document.documentElement.style.removeProperty('--portal-run-trace')
+      $themeRunTrace.set(false)
+    }
+  })
+
+  it('shows no peek on a closed thought without the trace', () => {
+    const { container } = render(<GroupedReasoningHarness />)
+
+    expect(container.querySelector('[data-slot="aui_thinking-body"]')).toBeNull()
   })
 
   it('does not reopen an earlier completed thinking group when a later group is running', () => {

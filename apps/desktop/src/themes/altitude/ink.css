@@ -22,6 +22,11 @@
   --alt-trace-2: #9aa3b2;
   --alt-trace-halo: rgba(47, 125, 225, 0.16);
   --alt-trace-bg: #f7f7f8;
+  /* An opened step's well (a command, its output, an error), set into the trace card. */
+  --alt-well: #ececee;
+  /* The thought's peek in the trace: full ink, its thin italic reads light (altitude.css). */
+  --alt-peek: var(--ui-text-primary);
+  --alt-peek-weight: 700;
   --alt-trace-line: rgba(20, 20, 22, 0.07);
   --alt-trace-drop: 0 8px 24px -16px rgba(20, 20, 22, 0.3);
   --alt-trace-lift: #ffffff;

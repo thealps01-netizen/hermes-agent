@@ -25,6 +25,8 @@
   --alt-trace-2: #b7cafa;
   --alt-trace-halo: rgba(100, 197, 252, 0.22);
   --alt-trace-bg: rgba(6, 18, 66, 0.55);
+  /* An opened step's well (a command, its output, an error), set into the trace card. */
+  --alt-well: rgba(2, 10, 36, 0.6);
   --alt-trace-line: rgba(183, 202, 250, 0.12);
   --alt-trace-drop: 0 0 #0000;
   --alt-trace-lift: rgba(183, 202, 250, 0.08);

@@ -357,6 +357,9 @@ function messageReactions(metadata: SessionMessage['display_metadata']): Message
 // Only parse producer-owned boundaries, never render the model's task preamble.
 // Older backends can persist an unwrapped result rather than an envelope.
 function asyncResultBody(content: string): string | undefined {
+  // The gateway's provenance footer (gateway/run_notifications.py INTERNAL_NOTIFICATION_FOOTER) closes every
+  // model-facing notification; it is for the model, and while it sits last nothing before it is the end.
+  content = content.replace(/\s*\[INTERNAL NOTIFICATION — [^\]]*\]\s*$/, '')
   let bodies = [content]
 
   if (content.startsWith('[IMPORTANT: ')) {

@@ -16,8 +16,8 @@ const message = (parts: string) =>
   `<div data-slot="aui_assistant-message-root"><div data-slot="aui_assistant-message-content">${parts}</div></div>`
 
 const toolRun = (rows: string) => `<div data-slot="tool-block" data-tool-group>${rows}</div>`
-const toolRow = (live = false) =>
-  `<div data-tool-row><div><div data-slot="disclosure-row">${live ? '<span class="glyph-spinner"></span>' : ''}</div></div></div>`
+const toolRow = (live = false, status = live ? 'running' : 'success') =>
+  `<div data-tool-row data-tool-status="${status}"><div><div data-slot="disclosure-row">${live ? '<span class="glyph-spinner"></span>' : ''}</div></div></div>`
 const subagent = (status: string) => `<div data-slot="delegate-row" data-status="${status}"><div data-slot="delegate-head"></div></div>`
 
 describe('traceParts', () => {
@@ -41,7 +41,16 @@ describe('traceParts', () => {
       ['steps', true],
       ['say', false]
     ])
-    expect(parts.flatMap(part => part.steps.map(step => step.state))).toEqual(['done', 'done', 'done', 'live'])
+    expect(parts.flatMap(part => part.steps.map(step => step.state))).toEqual(['done', 'done', 'done', 'done', 'live'])
+    // The text between steps is a narration node on the main lane, never counted as a step.
+    expect(parts[2]?.steps.map(step => [step.lane, step.kind])).toEqual([[0, 'say']])
+    expect(parts[4]?.steps).toEqual([])
+  })
+
+  it('reads a failed call from its status, not from its colour', () => {
+    const parts = traceParts(group(message(toolRun(toolRow(false, 'error')))))
+
+    expect(parts[0]?.steps.map(step => step.state)).toEqual(['failed'])
   })
 
   it('puts subagents on the second lane, a dispatched one drawn finished, and a background result on the main lane', () => {

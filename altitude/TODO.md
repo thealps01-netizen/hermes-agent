@@ -62,6 +62,28 @@ what the owner saw in the running app; those items are not measured yet.
    - First check: whether Hermes knows each provider's usage and limit (the model picker shows
      usage lines per provider group; find their source and whether a limit or reset time comes with
      it). Without a real limit there is no honest percentage: show spend or tokens instead, or wait.
+9. **Status bar, routines, trace bodies** (owner-approved comp:
+   `%LOCALAPPDATA%\hermes\cache\scratch\bar-mockup\v3.html`, with numbered pins and a table that gives
+   each bar item its new place).
+   - ~~Trace bodies~~ Done. A closed thought shows its first line on its own row in the display
+     face's italic (a peek, `message-parts.tsx`, only with the trace on). Text between steps is a
+     narration on a diamond node. An opened step's command, output or error sits in one well; the
+     exit status is a dot and words; the copy button and the dismiss no longer overlap the exit
+     status or the time (times in one column 40px in, the dismiss past it, shown only when the row
+     is in reach). Hermes' calm "notice" (a guessed path that was not there) stays calm; only an
+     error takes the attention colour. A background result no longer shows the gateway's
+     "[INTERNAL NOTIFICATION …]" footer or the transcript path (`hydration.ts` stopped at the
+     footer and missed the path before it).
+   - Routines in the overview: a state dot per row (the app's state marks: scheduled, running,
+     failed or overdue, paused) and the next run; a click opens a popover with schedule, next and
+     last run, model, delivery, the last result, the switch, Run now and Open in Routines.
+   - The status bar goes in Altitude. The composer splits into a field (the whole upper area takes
+     the click) and a tool row: add, approval mode with a pending count, "Context" with a fill bar
+     and the token count (no percent and no ring, so it is never read as a plan limit), model,
+     effort, mic, send. Cache, speed and focus time go into the context popover. RAM, version,
+     plugin credits and plan usage go into a system corner at the rail's foot whose dot shows the
+     gateway's health. Terminal goes to the tab strip, Command Center to the title band. Running
+     time and the workspace are already shown elsewhere and are dropped.
 
 ## Open questions for the owner
 

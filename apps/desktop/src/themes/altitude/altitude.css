@@ -881,6 +881,12 @@
     circle[data-state='failed'] {
       fill: var(--alt-attn);
     }
+
+    /* A narration (the agent's text between steps): a small diamond on the main lane, paler. */
+    rect[data-shape='diamond'] {
+      fill: var(--alt-trace-2);
+      stroke: none;
+    }
   }
 
   /* Header: chevron, title, count; the chevron points right while the card is folded. */
@@ -940,11 +946,11 @@
     margin-block-start: 22px;
   }
 
-  /* Text written between steps: a quiet line, level with the steps' text. */
+  /* Text written between steps: a narration on its diamond node, level with the steps' text. */
   [data-trace-part='say'] {
     padding-block: 6px;
     padding-inline-start: 36px;
-    color: var(--ui-text-tertiary);
+    color: var(--ui-text-secondary);
     font-size: 13.5px;
   }
 
@@ -1041,10 +1047,56 @@
     --alt-step-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11 1h2v4h-2zm0 22h2v-4h-2zM9 5h2v4H9zm0 14h2v-4H9zm4-14h2v4h-2zm0 14h2v-4h-2zM5 9h4v2H5zm14 0h-4v2h4zM1 11h4v2H1zm22 0h-4v2h4zM5 13h4v2H5zm14 0h-4v2h4z'/></svg>");
   }
 
-  /* The thought itself, while it streams open: under the step's text, quiet. */
+  /* The thought, opened: under the step's text, quiet. */
   [data-slot='aui_thinking-disclosure'] > :not([data-slot='disclosure-row']) {
     padding-inline: 36px 10px;
     color: var(--ui-text-tertiary);
+  }
+
+  /* The thought's preview (Hermes shows it while the thought streams and keeps it after): one line on
+     the step's own row, after its title, in the display face's italic, fading out at the end. Opened by
+     the user, the whole thought sits under the row as above. */
+  [data-slot='aui_thinking-disclosure']:has(> [data-preview]) {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+
+    /* The title row keeps its own width (Hermes sizes it w-full), so the peek follows the title. */
+    > [data-slot='disclosure-row'] {
+      flex: none;
+      width: auto;
+      padding-inline-end: 0;
+    }
+
+    > [data-preview] {
+      flex: 1;
+      min-width: 0;
+      max-height: none;
+      margin: 0;
+      padding: 0 10px 0 6px;
+      overflow: hidden;
+      /* The display face's thin italic strokes read lighter than their colour, so the light looks write
+         it in full ink (--alt-peek); measured from screen pixels, secondary gave 3.1:1 on Day's card. */
+      color: var(--alt-peek, var(--ui-text-secondary));
+      font: italic var(--alt-peek-weight, 600) 15.5px/34px var(--portal-font-display);
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+      mask-image: linear-gradient(90deg, #000 82%, transparent);
+    }
+
+    /* Hermes colours the reasoning text itself (a faded tone); the peek's colour is the row's. */
+    > [data-preview] :is(div, p, ul, ol, li, blockquote, h1, h2, h3, h4) {
+      display: inline;
+      margin: 0;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      white-space: nowrap;
+    }
+
+    > [data-preview] :is(p, li) + :is(p, li)::before {
+      content: ' ';
+    }
   }
 
   [data-slot='aui_background-result'] {
@@ -1073,11 +1125,12 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* A finished step's duration sits where the running step's timer sat: the row's right edge, 10px in
-     (Hermes puts it after the title, at 10px or 12px). */
+  /* A finished step's duration: one right-hand column, 40px in from the row's edge (Hermes puts it after
+     the title). The space past it holds the step's 20px dismiss (16px in, 4px clear of the time), shown
+     only while the row is in reach, so the column never moves and nothing sits on the time. */
   [data-tool-row] [data-slot='tool-duration'] {
     position: absolute;
-    inset-inline-end: 10px;
+    inset-inline-end: 40px;
     top: 50%;
     translate: 0 -50%;
     color: var(--ui-text-tertiary);
@@ -1098,15 +1151,109 @@
     box-shadow: var(--alt-trace-lift-shadow);
   }
 
-  /* An opened step's command or output: under the step's text, a quiet well. */
-  [data-tool-row] [data-slot='tool-entry-body'] {
-    padding: 4px 10px 8px 36px;
+  [data-tool-row] [data-slot='tool-dismiss'] {
+    opacity: 0;
   }
 
-  [data-tool-row] [data-slot='tool-entry-body'] > div:has(> code) {
+  /* Hermes' slot for it sits at the row's top; centred, the × is level with the time beside it. */
+  [data-tool-row] [data-slot='disclosure-row'] > span:has(> [data-slot='tool-dismiss']) {
+    align-self: center;
+    height: auto;
+  }
+
+  [data-tool-row] [data-slot='disclosure-row']:is(:hover, :focus-within) [data-slot='tool-dismiss'] {
+    opacity: 0.8;
+  }
+
+  /* An opened step's command, output or error: one well under the step's text. Its copy button sits in
+     the well's top right; the well keeps 34px clear for it, so the exit status never sits under it. */
+  [data-tool-row] [data-slot='tool-entry-body'] {
+    padding: 2px 10px 8px 36px;
+  }
+
+  [data-tool-row] [data-slot='tool-entry-body'] > div:not([data-slot]) {
+    padding: 8px 34px 8px 12px;
     border: 0;
-    border-radius: 8px;
-    background: var(--alt-chip);
+    border-radius: 10px;
+    background: var(--alt-well);
+    box-shadow: inset 0 0 0 1px var(--alt-trace-line);
+  }
+
+  [data-tool-row] [data-slot='tool-entry-body'] > [data-slot='tooltip-trigger'] {
+    top: 8px;
+    inset-inline-end: 18px;
+  }
+
+  /* The exit status: a dot and the words, not a chip. */
+  [data-tool-row] [data-slot='tool-entry-body'] code + span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    background: none;
+    color: var(--ui-text-tertiary);
+    font-size: 12px;
+  }
+
+  [data-tool-row] [data-slot='tool-entry-body'] code + span::before {
+    content: '';
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: var(--alt-trace);
+  }
+
+  [data-tool-row][data-tool-status='error'] [data-slot='tool-entry-body'] code + span::before {
+    background: var(--alt-attn);
+  }
+
+  /* A failed call: the well takes the attention colour; the message reads as text, not a log. */
+  [data-tool-row][data-tool-status='error'] [data-slot='tool-entry-body'] > div:not([data-slot]) {
+    background: color-mix(in srgb, var(--alt-attn) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--alt-attn) 16%, transparent);
+  }
+
+  /* A failure's message (an error, or Hermes' calm notice such as a guessed path that was not there):
+     the message as text, not a log; the "Error details" label goes, the well says it. Only an error
+     takes the attention colour. */
+  [data-tool-row]:is([data-tool-status='error'], [data-tool-status='notice'], [data-tool-status='warning'])
+    [data-slot='tool-entry-body']
+    > div:not([data-slot])
+    > p:first-child {
+    display: none;
+  }
+
+  [data-tool-row]:is([data-tool-status='error'], [data-tool-status='notice'], [data-tool-status='warning'])
+    [data-slot='tool-entry-body']
+    pre {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--ui-text-secondary);
+    font: 500 13px/1.55 var(--dt-font-sans);
+    white-space: pre-wrap;
+  }
+
+  [data-tool-row][data-tool-status='error'] [data-slot='tool-entry-body'] pre {
+    color: var(--alt-attn-text);
+  }
+
+  [data-tool-row][data-tool-status='error'] [data-slot='tool-glyph'] {
+    color: var(--alt-attn-text);
+  }
+
+  /* A background result's report: under the row's text, one line per subagent. */
+  [data-slot='aui_background-result'] > div:not(:has([data-slot='disclosure-row'])) {
+    margin-top: 0;
+    padding: 0 10px 8px 36px;
+    color: var(--ui-text-secondary);
+    font-size: 13.5px;
+  }
+
+  [data-slot='aui_background-result'] > div:not(:has([data-slot='disclosure-row'])) :is(p, li) {
+    color: inherit;
+    font-size: inherit;
+    font-weight: 400;
   }
 
   /* Subagents (delegate.tsx): the same row, the agent glyph where a step's glyph sits, the model after
@@ -1161,8 +1308,10 @@
     content: '· ';
   }
 
+  /* The time in the same right-hand column as the steps' (40px in: 10px padding, 30px margin). */
   :is([data-slot='delegate-duration'], [data-delegate-card] [data-slot='activity-timer']) {
     margin-left: auto;
+    margin-right: 30px;
   }
 
   /* What it is doing now: a quiet line under the task, where the task's text starts, clear of the
