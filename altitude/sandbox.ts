@@ -189,6 +189,17 @@ async function main(): Promise<void> {
     }
   }
 
+  // The writer replaces only a provider named Mock; give a previous launch's "Local" its old name back
+  // first, so a relaunch replaces it instead of adding a second one with a dead port.
+  const forgetDemoProvider = (home: string) => {
+    const config = nodePath.join(home, 'config.yaml')
+
+    if (scenario && fs.existsSync(config)) {
+      fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(/^(\s*-\s*name:\s*)Local\s*$/gm, '$1Mock'))
+    }
+  }
+
+  forgetDemoProvider(hermesHome)
   writeMockProviderConfig(hermesHome, modelUrl, undefined, extra)
   writeEnvFile(hermesHome, 'e2e-mock-key', modelUrl)
   useDemoModel(hermesHome)
@@ -201,6 +212,7 @@ async function main(): Promise<void> {
     const profileHome = nodePath.join(profiles, name)
 
     if (fs.statSync(profileHome).isDirectory()) {
+      forgetDemoProvider(profileHome)
       writeMockProviderConfig(profileHome, modelUrl, undefined, extra)
       writeEnvFile(profileHome, 'e2e-mock-key', modelUrl)
       useDemoModel(profileHome)

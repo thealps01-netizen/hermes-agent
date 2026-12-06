@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the demo sandbox from scratch and leave it ready to record: stop the sandbox app, delete
+# Build the demo sandbox from scratch and leave it ready to record: stop every app process started from
+# this checkout (the design sandbox's too), delete
 # .altitude-demo (the demo's own generated data, nothing else), set it up (setup.sh), start the app on
 # CDP 9333 with the scenario, close the first-run screens, switch to Altitude Night and seed the chats.
 # Run from the repo root: bash altitude/demo/reset.sh
