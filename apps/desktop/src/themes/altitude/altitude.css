@@ -208,6 +208,37 @@
   padding-inline-end: 8px;
 }
 
+/* The composer in two storeys, as Hermes lays out a multi-line draft ([data-expanded]): the field on
+   its own row across the card, so the whole upper area takes the click, and the controls on a row of
+   their own under it (+ at the start, model, effort and voice at the end). Not while dictating or in
+   a voice call: those modes lay the card out themselves. */
+:root[data-shell='portal'][data-custom-skin]
+  [data-portal-composer]
+  .portal-composer-body:not([data-expanded], [data-dictating], [data-voice-active]) {
+  --composer-input-min-height: 1.375rem;
+  grid-template-areas:
+    'q q q'
+    'chips chips chips'
+    'field field field'
+    'add . tools';
+  row-gap: 2px;
+
+  .portal-composer-field {
+    min-height: 2.75rem;
+    padding: 8px 6px 2px;
+    cursor: text;
+  }
+
+  [data-slot='composer-rich-input'] {
+    padding: 4px 2px;
+  }
+
+  .portal-composer-placeholder {
+    left: 8px;
+    right: 8px;
+  }
+}
+
 /* Its shortcut keys sit inside the 24px field with room around them, not edge to edge. */
 :root[data-shell='portal'][data-custom-skin] .portal-title-band-search [data-slot='kbd'] {
   block-size: 16px;
