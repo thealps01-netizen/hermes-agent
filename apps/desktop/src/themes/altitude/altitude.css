@@ -846,6 +846,13 @@
   box-shadow: var(--alt-outer-shadow);
 }
 
+/* Editing a sent message reuses the bubble (Hermes' edit composer carries .composer-human-message), but
+   its text field and controls take the page's ink: black on Ink's black bubble. They take the bubble's. */
+:root[data-shell='portal'][data-custom-skin] .composer-human-message :is([data-slot='composer-rich-input'], button) {
+  color: inherit;
+  caret-color: currentColor;
+}
+
 /* While a turn works, the status stack above the composer (previous tasks, queued turns) is the
    composer's own glass and line, so the two read as one card instead of a grey slab on top of it.
    Hermes tucks the stack 3px inside the composer with no visible edge; with a visible edge that
