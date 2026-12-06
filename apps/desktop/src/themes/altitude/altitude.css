@@ -756,8 +756,8 @@
   font-weight: 500;
 }
 
-/* The machine row reads "This device" in sentence case; the status word shows only when it is not
-   connected (the leading dot already says connected). It stays readable to assistive tech. */
+/* The machine row reads "This device" in sentence case. Its status word ("Connected") stays shown, as in
+   Hermes: it is the button that opens the machine panel (connection, Reconnect, Restart, logs). */
 :root[data-shell='portal'][data-custom-skin] .portal-machine-name {
   letter-spacing: 0;
   text-transform: none;
@@ -765,14 +765,6 @@
   font-weight: 500;
 }
 
-:root[data-shell='portal'][data-custom-skin] [data-tone='online'] > .portal-machine-status > :not(.portal-status-dot) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='gateway-heading'] > .portal-section-action {
   opacity: 0;
