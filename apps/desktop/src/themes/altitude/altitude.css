@@ -664,9 +664,17 @@
 
 /* ── Surfaces: window, sidebar panel, stage ─────────────────────────────────── */
 /* The window (rails, title band): Hermes paints its artwork here; Altitude paints the sky. */
-:root[data-shell='portal'][data-custom-skin] :is([data-contrib-shell], [data-overlay-surface][data-page-surface], [data-slot='page-toolbar']) {
+:root[data-shell='portal'][data-custom-skin] :is([data-contrib-shell], [data-slot='page-toolbar']) {
   background: var(--alt-window);
   background-color: var(--alt-window-ground);
+}
+
+/* A page opened over the chat (Routines, Library, Settings…) starts beside the rail and under the
+   band. Painted with the window colour itself it was a second, square-cornered layer: its corner
+   showed behind the page card's rounded one, and Night's sky restarted at its edge. It stays clear,
+   so the one window behind it shows, as it does around the chat's cards. */
+:root[data-shell='portal'][data-custom-skin] [data-overlay-surface][data-page-surface] {
+  background: transparent;
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar,
