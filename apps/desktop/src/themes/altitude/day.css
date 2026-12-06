@@ -14,8 +14,8 @@
   --alt-card-hi: #ffffff;
   --alt-card-rule: rgba(27, 36, 51, 0.05);
   --alt-card-shadow: 0 1px 0 #fff inset, 0 10px 24px -14px rgba(30, 50, 80, 0.35), 0 0 0 1px rgba(27, 36, 51, 0.05);
-  /* Agent cards: the outer shadows alone (an inset edge sits under the card's painting). */
-  --alt-agent-shadow: 0 10px 24px -14px rgba(30, 50, 80, 0.35), 0 0 0 1px rgba(27, 36, 51, 0.05);
+  /* The card shadow's outer parts alone, for surfaces an inset edge would mark (altitude.css). */
+  --alt-outer-shadow: 0 10px 24px -14px rgba(30, 50, 80, 0.35), 0 0 0 1px rgba(27, 36, 51, 0.05);
   --alt-hover: rgba(255, 255, 255, 0.55);
   --alt-chip: #dce3ea;
   --alt-line: rgba(27, 36, 51, 0.08);

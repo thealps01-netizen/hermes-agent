@@ -39,7 +39,7 @@
   --portal-sidebar-agent-hover: var(--alt-hover);
   /* Outer shadows only: an inset edge sits under the card's painting (::before), which covers it along
      the sides and leaves its rounded corners showing as stray arcs. */
-  --portal-sidebar-agent-shadow: var(--alt-agent-shadow);
+  --portal-sidebar-agent-shadow: var(--alt-outer-shadow);
   --portal-sidebar-agent-texture-opacity: 0;
   --portal-sidebar-agent-radius: 12px;
   --portal-sidebar-row-selected: var(--alt-card-hi);
@@ -590,7 +590,7 @@
    card, so open and closed read apart at a glance. White text on every card. */
 :root[data-shell='portal'][data-custom-skin] .portal-sidebar [data-slot='agent-heading'] {
   isolation: isolate;
-  /* Hermes' 1px inset rule: under the painting, only its corners showed (see --alt-agent-shadow). */
+  /* Hermes' 1px inset rule: under the painting, only its corners showed (see --alt-outer-shadow). */
   --portal-agent-card-rule: transparent;
   /* The painting (::before) is the card's whole fill. Hermes' own fill under it (the sidebar's colour,
      near white in Ink) bled through the painting's anti-aliased rounded corners as a light arc. */
@@ -841,7 +841,9 @@
   color: var(--alt-bubble-ink);
   border-radius: 14px 14px 4px 14px;
   padding: 8px 14px;
-  box-shadow: var(--alt-card-shadow);
+  /* Outer shadows only: the card shadow's inset highlight is for light cards; on a dark bubble (Ink's
+     black, Night's indigo) it drew a light line along the top edge. */
+  box-shadow: var(--alt-outer-shadow);
 }
 
 /* While a turn works, the status stack above the composer (previous tasks, queued turns) is the
