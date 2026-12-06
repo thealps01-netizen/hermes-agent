@@ -8,7 +8,7 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 
 | Path | What it is |
 |---|---|
-| `apps/desktop/src/themes/altitude/` | The theme itself, built into the app (see "Built-in theme" below): `altitude.css` holds the rules both modes share (surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers dark when closed and in full colour when open, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, the run trace, separate column cards, state marks, tabs, composer, approval deck, message bubbles) and reads only `--alt-*` variables and the app's `--agent-cover`; `night.css` and `day.css` hold each mode's `--alt-*` variables (Night: violet window, navy panels, blue accent; Day: calm grey-blue surfaces, dark ink accent); `fonts.css` declares the bundled faces; `index.ts` registers the theme. |
+| `apps/desktop/src/themes/altitude/` | The theme itself, built into the app (see "Built-in theme" below): `altitude.css` holds the rules both modes share (surfaces, a softened radius scale, menus and popovers, settings cards and pick-one controls, agent cards with their painted covers dark when closed and in full colour when open, the agent page's painted hero, code inside message bubbles, the task stack and working marks while a turn runs, the run trace, separate column cards, state marks, tabs, composer, approval deck, message bubbles) and reads only `--alt-*` variables and the app's `--agent-cover`; `night.css` and `day.css` hold each mode's `--alt-*` variables (Night: violet window, navy panels, blue accent; Day: calm grey-blue surfaces, dark ink accent); `black.css` and `ink.css` hold the Slate and Ink looks' variables; `index.ts` registers the themes. |
 | `sandbox.ts` | Starts the repository's mock model server and this checkout's desktop app in isolation: own `HERMES_HOME`, Electron user data and backend, API keys stripped, no `hermes://` registration, a CDP port for probes. Command approvals stay on (`approvals.mode: manual`), unlike the e2e config it reuses, so the mock's scripted `rm -rf` waits for a click. |
 | `restart.sh` | Stops only processes whose command line names this checkout, then relaunches the sandbox. |
 | `look.sh` | Sets the sandbox's `display.skin` to `altitude` (never the owner's config) and its colour mode: `night` is dark mode, `day` light mode; then restarts it. |
@@ -45,14 +45,13 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   as the theme's `customCSS` only while Altitude is chosen; a built-in theme's CSS has no length limit, unlike a
   skin file's 32 768 characters. Hermes' own Portal look is unchanged and stays in the theme picker. Altitude is
   listed only in the redesigned shell (`skinInShell`), because its CSS styles nothing in the classic one.
-  Type: Cormorant Garamond for display (page and panel titles, agent names on their covers), Inter for every other
-  line, JetBrains Mono kept for code and the status line. Both faces are bundled under `src/fonts/` with their SIL
-  OFL licences (Cormorant Garamond 1.2 MB, Inter 0.9 MB, full character sets); a font the person picks in
-  Appearance still leads. Tests: `themes/altitude/altitude.test.ts` (the `ui-node` Vitest project keeps the
+  Type: none of its own. The themes set no typography, so the type is Hermes' (Oswald for display, Mona Sans for
+  every other line, JetBrains Mono for code), and a font the person picks in Appearance still leads. Tests: `themes/altitude/altitude.test.ts` (the `ui-node` Vitest project keeps the
   stylesheets' text, `vitest.config.ts`).
 
   Two more built-in themes use the same rules with their own variables, one look in both colour modes:
-  **Altitude · Black** (`black.css`: a #000 window, graphite panels, white ink, cruising blue for live work) and
+  **Altitude · Slate** (theme id `altitude-black`, `black.css`: Hermes' Slate palette, cool blue-grey darks, Slate's
+  blue for live work and its red for "needs you") and
   **Altitude · Ink** (`ink.css`: the rail and chat list black, the title band and the stage white). Hermes computes
   its ink tokens (`--portal-text-*`, `--ui-text-*`, the raw ink ramp, the sidebar inks) once on `:root` from
   `--ui-base`, so Ink declares them again on the black panels from a light `--ui-base`, with the panels' own

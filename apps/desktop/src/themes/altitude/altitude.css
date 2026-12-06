@@ -529,8 +529,7 @@
 }
 
 /* Effort (model-edit-submenu: data-effort-steps) is the composer's effort ladder at menu size: one
-   bar per level, rising left to right, filled up to the chosen level in the ladder's warm-to-cool
-   colours, with the chosen level's name on the heading row. The names stay the rows' accessible
+   bar per level, rising left to right, filled up to the chosen level in the ladder's colours, with the chosen level's name on the heading row. The names stay the rows' accessible
    names; only their ink is hidden. */
 :root[data-shell='portal'][data-custom-skin] [data-effort-steps] {
   position: relative;
@@ -743,10 +742,26 @@
   background: var(--alt-hover);
 }
 
-/* Working's dot is Hermes' accent, which is Ink's near-black: lost on Ink's dark column. It takes the
-   trace's blue, the colour Altitude gives running work everywhere else. */
-:root[data-shell='portal'][data-custom-skin] .portal-status-chip[data-status='working'] > span {
-  background: var(--alt-trace);
+/* The status dots in the chips and the filter menu wear the colours the chats' own marks wear, so a
+   state has one colour wherever it shows. Working: the trace's blue (Hermes' accent is Ink's near-black,
+   lost on Ink's dark column), drawn as a ring, the shape of the rows' working mark, so it stays apart
+   from unread's filled dot of the same blue. Needs input: the attention rose, not Hermes' amber, which no other
+   "needs you" mark in Altitude wears. Unread: the live blue the rows' unread dot wears, not Hermes'
+   success green, which sits outside every look's palette. */
+:root[data-shell='portal'][data-custom-skin] .portal-status-chip[data-status='working'] > span,
+:root[data-shell='portal'][data-custom-skin] [role='menu'] span[data-status='working'] {
+  border: 1.5px solid var(--alt-trace);
+  background: transparent;
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-status-chip[data-status='needs-input'] > span,
+:root[data-shell='portal'][data-custom-skin] [role='menu'] span[data-status='needs-input'] {
+  background: var(--alt-attn);
+}
+
+:root[data-shell='portal'][data-custom-skin] .portal-status-chip[data-status='unread'] > span,
+:root[data-shell='portal'][data-custom-skin] [role='menu'] span[data-status='unread'] {
+  background: var(--alt-live);
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-status-chip[aria-pressed='true'] {
@@ -1129,7 +1144,8 @@
     inset 0 1px 0 color-mix(in srgb, var(--alt-attn) 55%, transparent),
     var(--alt-composer-shadow);
 }
-/* Effort ladder: lit rungs climb from the low colour to the high one (sunrise → cruising). */
+/* Effort ladder: lit rungs climb from the low colour to the high one, a muted slate blue to the vivid
+   cruising blue. The low end is not the attention rose: rose means only "needs you". */
 :root[data-shell='portal'][data-custom-skin] .portal-effort-ladder > span[data-on] {
   background-color: color-mix(
     in oklab,

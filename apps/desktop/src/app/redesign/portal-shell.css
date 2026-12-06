@@ -2073,7 +2073,9 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
       color: var(--ui-text-primary);
     }
 
-    :root[data-shell='portal'] .portal-title-band-search:focus-visible {
+    /* Every control in the band takes the app's one focus ring; left to the browser, its buttons drew
+       a faint 1px auto outline in the page's text colour (amber in some looks). */
+    :root[data-shell='portal'] .portal-title-band :is(button, a, [role='button']):focus-visible {
       outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
       outline-offset: 2px;
     }
@@ -2139,9 +2141,9 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
       min-inline-size: 0;
       align-items: center;
       gap: 0.25rem;
-      /* The chevron's glyph sits ~2.5px inside its box: the end padding is that much less, so the hover
-         fill frames the name and the chevron evenly. */
-      padding: 0.125rem 0.21875rem 0.125rem 0.375rem;
+      /* The plus and the chevron each draw ~2.5px inside their box: both ends' padding is that much less
+         than the 6px a bare name would take, so the hover fill frames plus, name and chevron evenly. */
+      padding: 0.125rem 0.21875rem;
       border-radius: var(--portal-radius-control);
     }
 

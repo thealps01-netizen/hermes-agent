@@ -42,10 +42,10 @@ export default async ({ page, log }) => {
     const differs = (x, y) => { const a = px(x, y), z = px(1, y); return Math.max(...a.map((v, i) => Math.abs(v - z[i]))) > 40 }
     const cols = []
     for (let x = 2; x < 120; x++) for (let y = 4; y < c.height - 4; y++) if (differs(x, y)) { cols.push(x); break }
-    // The pair is the first two runs of inked columns (the arrows stand about 19px apart); stop at a
-    // gap wider than 26px, which is where the agent menu starts.
+    // The pair is the first two runs of inked columns (the arrows' glyphs stand about 15px apart); stop
+    // at a gap wider than 20px, which is where the agent menu's plus starts (about 25px on).
     let end = cols[0]
-    for (const x of cols) { if (x - end > 26) break; end = x }
+    for (const x of cols) { if (x - end > 20) break; end = x }
     return { left: cols[0], right: end + 1 }
   }, png.toString('base64'))
   const pair = (ends.left + ends.right) / 2

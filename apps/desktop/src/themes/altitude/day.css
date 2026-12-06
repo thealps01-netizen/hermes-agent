@@ -74,7 +74,7 @@
   --alt-bubble: #ffffff;
   --alt-bubble-ink: #1b2433;
   --alt-bubble-code: #eef2f6;
-  --alt-ladder-low: #c4556f;
+  --alt-ladder-low: #6c7a96;
   --alt-ladder-high: #2f7de1;
   /* Hermes' 60% ink floor reads 4.39–4.46:1 on #E6ECF1 (measured); 68% clears 4.5:1. */
   --portal-sidebar-meta: color-mix(in srgb, var(--ui-base) 68%, transparent);

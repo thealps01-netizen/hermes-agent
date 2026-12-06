@@ -44,7 +44,8 @@ const keepOpen = (event: Event) => event.preventDefault()
 
 function OptionGlyph({ option }: { option: FilterOption }) {
   if (option.dot) {
-    return <span aria-hidden className={cn('shrink-0', option.dot)} />
+    // data-status names the state, so a theme can colour the dot as it colours the chats' own marks.
+    return <span aria-hidden className={cn('shrink-0', option.dot)} data-status={option.id} />
   }
 
   return option.icon ? <Codicon aria-hidden className="text-muted-foreground" name={option.icon} size="0.8125rem" /> : null
