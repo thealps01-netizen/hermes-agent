@@ -116,6 +116,88 @@ export interface ScriptedTurn {
     name: string
     args: Record<string, unknown>
   }>
+  /** Reasoning streamed before the text, as `reasoning_content` deltas. */
+  think?: string
+  /** Tool call ids start with this instead of `call_e2e_<n>`, so a multi-step turn never repeats one. */
+  callIdPrefix?: string
+}
+
+/** One completion of an `E2E_STEPS` script; see {@link stepsTurn}. */
+interface ScriptStep {
+  think?: string
+  say?: string
+  /** `[toolName, args]` pairs, emitted together in this completion. */
+  calls?: Array<[string, Record<string, unknown>]>
+}
+
+/** The first balanced `[...]` after `marker` in `text` (strings and escapes respected), or null. */
+export function scriptAfter(text: string, marker: string): null | string {
+  const start = text.indexOf(marker)
+
+  if (start < 0 || text[start + marker.length] !== '[') {
+    return null
+  }
+
+  let depth = 0
+  let inString = false
+
+  for (let i = start + marker.length; i < text.length; i++) {
+    const c = text[i]
+
+    if (inString) {
+      if (c === '\\') {
+        i++
+      } else if (c === '"') {
+        inString = false
+      }
+    } else if (c === '"') {
+      inString = true
+    } else if (c === '[') {
+      depth++
+    } else if (c === ']' && --depth === 0) {
+      return text.slice(start + marker.length, i + 1)
+    }
+  }
+
+  return null
+}
+
+/**
+ * A scripted multi-step turn, for looking at a realistic run: `E2E_STEPS[<json array of steps>]` in the
+ * user's message, each step `{ "think"?, "say"?, "calls"?: [[tool, args], ...] }`. Completion N of the
+ * turn (N = assistant messages since the last user message) answers step N; the last step should have
+ * no calls. A subagent reads its own script from its goal or context, so a delegation's
+ * `context` can carry `E2E_STEPS[...]` for the child.
+ */
+export function stepsTurn(userText: string, messages: any[]): null | ScriptedTurn {
+  const raw = scriptAfter(userText, 'E2E_STEPS')
+
+  if (!raw) {
+    return null
+  }
+
+  let steps: ScriptStep[]
+
+  try {
+    steps = JSON.parse(raw) as ScriptStep[]
+  } catch {
+    return null
+  }
+
+  const lastUser = messages.map(message => message?.role).lastIndexOf('user')
+  const index = messages.slice(lastUser + 1).filter(message => message?.role === 'assistant').length
+  const step = steps[Math.min(index, steps.length - 1)]
+
+  if (!step) {
+    return null
+  }
+
+  return {
+    callIdPrefix: `call_steps_${Date.now().toString(36)}_${index}`,
+    text: step.say ?? '',
+    think: step.think,
+    toolCalls: (step.calls ?? []).map(([name, args]) => ({ args, name }))
+  }
 }
 
 const INTERIM_SCRIPT: ScriptedTurn[] = [
@@ -1015,6 +1097,18 @@ export function startMockServer(options: MockServerOptions = {}): Promise<MockSe
             return
           }
 
+          const stepsCall = stepsTurn(userText, messages)
+
+          if (stepsCall !== null) {
+            if (stream) {
+              streamScriptedTurn(res, model, stepsCall)
+            } else {
+              nonStreamingScriptedTurn(res, model, stepsCall)
+            }
+
+            return
+          }
+
           const directCall = directToolCallTurn(userText, messages)
 
           if (directCall !== null) {
@@ -1213,15 +1307,15 @@ function streamScriptedTurn(
 
   const hasToolCalls = turn.toolCalls && turn.toolCalls.length > 0
   const finishReason = hasToolCalls ? 'tool_calls' : 'stop'
+  const idPrefix = turn.callIdPrefix ?? `call_e2e_${_scriptIndex}`
 
-  // If there's no text to stream, go straight to the tool_calls / finish.
-  if (!turn.text) {
+  const finish = (): void => {
     if (hasToolCalls) {
       res.write(
         sseChunk(model, {
           tool_calls: turn.toolCalls!.map((tc, idx) => ({
             index: idx,
-            id: `call_e2e_${_scriptIndex}_${idx}`,
+            id: `${idPrefix}_${idx}`,
             type: 'function',
             function: { name: tc.name, arguments: JSON.stringify(tc.args) },
           })),
@@ -1233,42 +1327,27 @@ function streamScriptedTurn(
 
     res.write('data: [DONE]\n\n')
     res.end()
-
-    return
   }
 
-  // Stream the text word by word, then emit tool_calls if present.
-  const words = turn.text.split(' ')
+  // Reasoning first (if any), then the text, word by word; then tool_calls if present.
+  const chunks = [
+    ...(turn.think ?? '').split(' ').filter(Boolean).map((word, i) => ({ reasoning_content: i === 0 ? word : ' ' + word })),
+    ...(turn.text ? turn.text.split(' ') : []).map((word, i) => ({ content: i === 0 ? word : ' ' + word })),
+  ]
+
   let i = 0
 
   const sendChunk = (): void => {
-    if (i >= words.length) {
-      // All text streamed — emit tool_calls if present, then finish.
-      if (hasToolCalls) {
-        res.write(
-          sseChunk(model, {
-            tool_calls: turn.toolCalls!.map((tc, idx) => ({
-              index: idx,
-              id: `call_e2e_${_scriptIndex}_${idx}`,
-              type: 'function',
-              function: { name: tc.name, arguments: JSON.stringify(tc.args) },
-            })),
-          }, finishReason),
-        )
-      } else {
-        res.write(sseChunk(model, {}, finishReason))
-      }
-
-      res.write('data: [DONE]\n\n')
-      res.end()
+    if (i >= chunks.length) {
+      finish()
 
       return
     }
 
-    const word = i === 0 ? words[i] : ' ' + words[i]
-    res.write(sseChunk(model, { content: word }))
+    res.write(sseChunk(model, chunks[i]))
     i++
-    setTimeout(sendChunk, 20)
+    // Reasoning streams slower, so a live "Thinking" step stays on screen for a moment.
+    setTimeout(sendChunk, 'reasoning_content' in chunks[i - 1] ? 60 : 20)
   }
 
   sendChunk()
@@ -1291,7 +1370,7 @@ function nonStreamingScriptedTurn(
 
   if (hasToolCalls) {
     message.tool_calls = turn.toolCalls!.map((tc, idx) => ({
-      id: `call_e2e_${_scriptIndex}_${idx}`,
+      id: `${turn.callIdPrefix ?? `call_e2e_${_scriptIndex}`}_${idx}`,
       type: 'function',
       function: { name: tc.name, arguments: JSON.stringify(tc.args) },
     }))

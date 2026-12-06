@@ -15,8 +15,9 @@ export function readThemeSwitch(name: string, root: Element | null = globalThis.
 }
 
 /**
- * `--portal-run-trace: on` — while a turn works, its tool runs stay open as a list of steps instead of
- * folding into the one-line ticker, so a theme can draw them as a trace. Re-read on every theme repaint.
+ * `--portal-run-trace: on` — each response renders as one trace card (components/assistant-ui/thread/
+ * turn-trace.tsx) and its tool runs stay open instead of folding into the one-line ticker, so a theme
+ * can draw the turn's steps on a lane. Re-read on every theme repaint.
  */
 export const $themeRunTrace = atom(false)
 

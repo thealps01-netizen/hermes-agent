@@ -4061,6 +4061,10 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       thoughtBriefly: string
       thoughtFor: (duration: string) => string
       turnDuration: (duration: string) => string
+      traceWorking: string
+      traceWorkedFor: (duration: string) => string
+      traceSteps: (count: number) => string
+      traceSubagents: (count: number) => string
       today: (time: string) => string
       yesterday: (time: string) => string
       copy: string

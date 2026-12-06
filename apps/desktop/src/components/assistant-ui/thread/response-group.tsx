@@ -1,7 +1,11 @@
 import { ThreadPrimitive, useAuiState } from '@assistant-ui/react'
+import { useStore } from '@nanostores/react'
 import { type ComponentProps, createContext, memo, useMemo } from 'react'
 
+import { $themeRunTrace } from '@/store/theme-switches'
+
 import { contentHasVisibleText, messageContentText, PROCESS_NOTIFICATION_RE } from './content'
+import { TurnTrace } from './turn-trace'
 
 interface GroupMessage {
   role: string
@@ -72,6 +76,8 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
  */
 export const ResponseMessages = memo(
   function ResponseMessages({ components, ids }: ResponseMessagesProps) {
+    // A theme that draws each response as one trace card (turn-trace.tsx).
+    const runTrace = useStore($themeRunTrace)
     const signature = useAuiState(s =>
       JSON.stringify(
         ids.flatMap(id => {
@@ -113,11 +119,19 @@ export const ResponseMessages = memo(
     return sections.map(section =>
       section.response ? (
         <ResponseMessageIds.Provider key={section.key} value={section.assistantIds}>
-          <div className="group flex min-w-0 flex-col gap-(--scaffold-block-gap)" data-slot="aui_response-group">
-            {section.ids.map(id => (
-              <ThreadPrimitive.Unstable_MessageById components={components} key={id} messageId={id} />
-            ))}
-          </div>
+          {runTrace ? (
+            <TurnTrace ids={section.ids}>
+              {section.ids.map(id => (
+                <ThreadPrimitive.Unstable_MessageById components={components} key={id} messageId={id} />
+              ))}
+            </TurnTrace>
+          ) : (
+            <div className="group flex min-w-0 flex-col gap-(--scaffold-block-gap)" data-slot="aui_response-group">
+              {section.ids.map(id => (
+                <ThreadPrimitive.Unstable_MessageById components={components} key={id} messageId={id} />
+              ))}
+            </div>
+          )}
         </ResponseMessageIds.Provider>
       ) : (
         <ThreadPrimitive.Unstable_MessageById components={components} key={section.key} messageId={section.ids[0]!} />

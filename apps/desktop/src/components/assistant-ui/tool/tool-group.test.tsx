@@ -506,13 +506,14 @@ describe('live tool run', () => {
 })
 
 // A theme that draws runs as a trace (`--portal-run-trace: on`, store/theme-switches.ts) wants every
-// step on screen while the turn works, not the one-line window.
-describe('live tool run drawn as a trace', () => {
+// step on screen, live or settled: the turn's trace card (thread/turn-trace.tsx) folds the whole turn
+// instead of each run folding to its one-line summary.
+describe('tool run drawn as a trace', () => {
   afterEach(() => {
     window.document.documentElement.style.removeProperty('--portal-run-trace')
   })
 
-  it('keeps the steps open while live and folds back to the summary once the turn settles', async () => {
+  it('keeps the steps open while live and after the turn settles', async () => {
     window.document.documentElement.style.setProperty('--portal-run-trace', 'on')
     const message = betweenSequentialCallsMessage()
     const { container, rerender } = render(<GroupHarness message={message} />)
@@ -523,19 +524,9 @@ describe('live tool run drawn as a trace', () => {
     expect(container.querySelectorAll('[data-tool-steps] [data-tool-row]').length).toBeGreaterThan(1)
 
     rerender(<GroupHarness message={{ ...message, status: { type: 'complete', reason: 'stop' } }} />)
-    await waitFor(() => expect(container.querySelector('[data-tool-group][data-tool-group-open]')).toBeNull())
-    expect(container.querySelector('[data-tool-group][data-tool-group-live]')).toBeNull()
-  })
-
-  it('lets the user fold a live trace back to the one-line window', async () => {
-    window.document.documentElement.style.setProperty('--portal-run-trace', 'on')
-    const { container } = render(<GroupHarness message={betweenSequentialCallsMessage()} />)
-    const toggle = () => container.querySelector('[data-tool-summary] button[aria-expanded]') as HTMLButtonElement
-
-    await waitFor(() => expect(toggle()?.getAttribute('aria-expanded')).toBe('true'))
-    fireEvent.click(toggle())
-    await waitFor(() => expect(container.querySelector('[data-tool-ticker]')).not.toBeNull())
-    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    await waitFor(() => expect(container.querySelector('[data-tool-group][data-tool-group-live]')).toBeNull())
+    expect(container.querySelector('[data-tool-group][data-tool-group-open]')).not.toBeNull()
+    expect(container.querySelectorAll('[data-tool-steps] [data-tool-row]').length).toBeGreaterThan(1)
   })
 
   it('leaves the one-line window alone when no theme asks for the trace', async () => {

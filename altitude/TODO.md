@@ -5,20 +5,15 @@ what the owner saw in the running app; those items are not measured yet.
 
 ## To do
 
-1. **Run trace as code, one card per turn.** Waiting for the owner's go-ahead.
-   - The mockup (palette-mockup v18) lists every step of a turn in one card: thinking, skills,
-     searches, a delegation, the subagent's own steps on a second lane, edits, the answer. One SVG,
-     computed from the rows' positions, draws the lanes, the nodes, and the curves where the subagent
-     lane forks off and rejoins.
-   - Hermes splits a turn into separate parts: thinking block, tool groups, text between them, and a
-     delegation card with one row per subagent. A subagent's own steps live in its child session.
-   - The CSS version draws a lane piece per row and joins neighbouring cards with `:has(+ …)` rules.
-     It breaks whenever anything sits between two parts: cut ends, lines past the card, overlapping
-     pieces that darken, a curve hanging in the corner. Do not patch it further.
-   - Plan: a React component that takes the turn's parts in order and renders one card with one SVG
-     lane (a port of the mockup's `draw()`); Hermes' own look keeps today's rendering.
-   - First check: whether a finished subagent's step history reaches the parent chat, or must be
-     read from the child session.
+1. ~~Run trace as code, one card per turn~~ Done (see README "Turn trace"). The owner chose: text
+   between steps is a quiet line inside the card; a subagent shows its own steps while it runs and
+   one line once done (no extra request to read its history); a settled turn folds to its header.
+   - A finished subagent's steps do not reach the parent chat. A background delegation's row stays
+     `dispatched` after its subagents finish (nothing watches it, `delegate-model.ts`), so the card
+     draws it as finished.
+   - Open: a settled turn shows no per-step durations (Hermes keeps them only while the step runs),
+     and a background subagent's row shows its task without its result (the result arrives as the
+     separate background row under it).
 2. ~~Hover fills are not centred or aligned~~ Done. `steps/hover-sweep.mjs` hovers every control in
    the title band, rail, sidebar, tab strip, chat bar, composer and status line (and, with
    `MENU=model`, the model picker's rows) and measures the fill against the drawn content. Fixed:
@@ -36,8 +31,7 @@ what the owner saw in the running app; those items are not measured yet.
      it per chat), which widens or narrows the strip; the tabs keep their size and place.
 4. **Agent Station** from the mockup (the right column: main agent state, subagents, tokens,
    changes). Not built.
-5. **Finished trace card's header** (the summary line a settled run folds into). Not designed yet;
-   do it with item 1.
+5. ~~Finished trace card's header~~ Done with item 1: "Worked for 1:12 · 8 steps · 2 subagents".
 6. **Font size in the installer**: Cormorant Garamond and Inter add 2.1 MB. A Latin-only subset
    halves that but drops Cyrillic, Greek and Vietnamese. The owner decides.
 7. **Leaving mark is unused**: `use-leaving-mark.ts` (and its test) marks the card just deselected so

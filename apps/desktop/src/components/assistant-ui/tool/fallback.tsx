@@ -1311,10 +1311,10 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
   const rowOpen = useStore(useMemo(() => $anyToolDisclosureOpen(entryIds), [entryIds]))
   const enterRef = useEnterAnimation(messageRunning, `tool-run:${key}`)
   const representedByApproval = !recordView && approval && currentTurn && approvalActivity
-  // A theme that draws the run as a trace keeps a live run's steps open; once the user opens or closes
-  // the run themselves, their choice wins, and a settled run folds back to its summary as before.
-  const traceOpen = useStore($themeRunTrace) && live
-  const expanded = count < 2 || (persistedOpen ?? (rowOpen || traceOpen))
+  // A theme that draws the turn as a trace keeps every run's steps open, live or settled: the turn's
+  // trace card (thread/turn-trace.tsx) folds the whole turn instead, and hides this run's summary.
+  const traceOn = useStore($themeRunTrace)
+  const expanded = count < 2 || traceOn || (persistedOpen ?? rowOpen)
   const collapsed = representedByApproval && !rowOpen && !persistedOpen
   const reduced = useReducedMotion()
 

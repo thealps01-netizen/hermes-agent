@@ -830,279 +830,305 @@
 }
 
 /* ── Run trace ──────────────────────────────────────────────────────────────
-   The approved comp's trace card, drawn on Hermes' tool group (store/theme-switches.ts keeps a live
-   run open): a header with the chevron first and a quiet step count, then one 34px row per step on a
-   44px lane. A line down the lane joins the steps, each step sits on a node, and the running step gets
-   a larger node and a faint fill under its line (no border, no shadow, no halo). An opened step's
-   command sits under the step's text as a quiet well, not as a second card. A subagent (the
-   delegation card) branches off onto a second, paler lane.
-   `:not(#alt)` outranks Hermes' tool-group rules, which chain up to ten attribute selectors. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] {
-  gap: 0;
-  padding: 10px 14px 8px;
-  border: 0;
-  border-radius: 16px;
-  /* Hermes keeps a closed tool block transparent with !important (styles.css, scaffolding); the
-     trace card keeps its fill open or closed, so only !important can say so. */
-  background: var(--alt-trace-bg) !important;
-  box-shadow: inset 0 0 0 1px var(--alt-trace-line), var(--alt-trace-drop);
-  font-size: 13.5px;
-}
+   One card per response (components/assistant-ui/thread/turn-trace.tsx): a header with the chevron
+   first, the title and a quiet count; under it every step on one lane the component draws as a single
+   SVG (main lane at x 26, subagents at x 42, curves where they fork off and rejoin). The component
+   marks each part of the response: `in` (a step's part, in the card), `say` (text between steps, a
+   quiet line in the card), `tail` (the answer, outside the card). Steps sit 50px in (the lane gutter),
+   their glyph 8px further, one 34px row each; the running step gets a faint fill from the gutter to
+   the card's edge. `:not(#alt)` outranks Hermes' tool-group rules, which chain up to ten attribute
+   selectors. */
+:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-turn-trace] {
+  --conversation-tool-font-size: 13.5px;
+  --conversation-scaffold-text: var(--ui-text-primary);
+  --conversation-scaffold-meta: var(--ui-text-tertiary);
 
-/* Header: chevron, title, count. The lane shows the running state, so the header's spinner goes. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-btn {
-  gap: 8px;
-  min-height: 28px;
-  padding: 2px 8px;
-  margin-inline: -8px;
-  border-radius: 8px;
-  background: transparent;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-btn:is(:hover, :focus-visible) {
-  background: var(--alt-hover);
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-icon {
-  display: none;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-chevron {
-  order: -1;
-  inline-size: 15px;
-  block-size: 15px;
-  color: var(--ui-text-tertiary);
-  /* Hermes turns it with Tailwind's rotate-180 (the rotate property): down when open, right when closed. */
-  rotate: -90deg;
-  transition: rotate 200ms ease-out;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group][data-tool-group-open] .tool-summary-chevron {
-  rotate: none;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-btn [data-drawer-summary] {
-  color: var(--ui-text-primary);
-  font-weight: 600;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] .tool-summary-count {
-  margin-inline-start: auto;
-  color: var(--ui-text-tertiary);
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-steps] {
-  gap: 0;
-  padding: 4px 0 2px;
-  border-top: 0;
-}
-
-/* A step: 36px lane gutter (the lift starts there), then the comp's 16px inset to a 20px icon. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] {
-  position: relative;
-  min-height: 34px;
-  padding: 9px 0 9px 36px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--ui-text-primary);
-}
-
-/* The lane: from the first node down to the last, through every step between. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 11.2px;
-  width: 1.6px;
-  background: var(--alt-trace);
-  pointer-events: none;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:first-child::before {
-  top: 17px;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:last-child::before {
-  bottom: calc(100% - 17px);
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:only-child::before {
-  display: none;
-}
-
-/* The node, level with the step's line: 6.4px for a finished step, 8px for the running one. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]::after {
-  content: '';
-  position: absolute;
-  inset: 13.8px auto auto 8.8px;
-  width: 6.4px;
-  height: 6.4px;
-  border-radius: 50%;
-  background: var(--alt-trace);
-  pointer-events: none;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner)::after {
-  inset: 13px auto auto 8px;
-  width: 8px;
-  height: 8px;
-}
-
-/* Hermes frames an opened step as a small panel (a rule and padding round the line); the trace keeps
-   the line where it was. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] > div:has(> [data-slot='disclosure-row']) {
-  padding: 0;
-  border-bottom-width: 0;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] > div > [data-slot='disclosure-row'] {
-  position: relative;
-  isolation: isolate;
-  padding-inline: 16px 10px;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='tool-glyph'] {
-  inline-size: 20px;
-  margin-inline-end: 2px;
-  color: var(--ui-text-tertiary);
-}
-
-/* The step's own chevron shows when the step is in reach; the comp's rows carry none. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='disclosure-row-toggle'] .codicon-chevron-right {
-  opacity: 0;
-  transition: opacity 120ms ease-out;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='disclosure-row']:is(:hover, :focus-within) .codicon-chevron-right {
-  opacity: 1;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='activity-timer'] {
-  color: var(--ui-text-tertiary);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The running step's fill: from the lane gutter to the card's right edge, 32px tall, flat. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has(.glyph-spinner) > div > [data-slot='disclosure-row']::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -8px 0;
-  border-radius: 10px;
-  background: var(--alt-trace-lift);
-  box-shadow: var(--alt-trace-lift-shadow);
-}
-
-/* An opened step's command or output: under the step's text (44px in from the fill), a quiet well. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='tool-entry-body'] {
-  padding: 10px 10px 2px 44px;
-}
-
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row] [data-slot='tool-entry-body'] > div:has(> code) {
-  border: 0;
-  border-radius: 8px;
-  background: var(--alt-chip);
-}
-
-/* A failed step's node is the attention colour. */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) [data-tool-group] [data-tool-row]:has([data-tool-error], .text-destructive)::after {
-  background: var(--alt-attn);
-}
-
-/* Subagents (delegate.tsx), as the comp's trace draws one: each on a second, paler lane 16px right of
-   the main one (x 28) with its node level with the task, the agent glyph where a step's glyph sits,
-   the model after the task, the time in the right column; a running one lifts like a running step.
-   A delegation right after a run continues its card, the lane forking off the main one (x 12). */
-:root[data-shell='portal'][data-custom-skin]:not(#alt) {
-  [data-tool-group] {
-    --conversation-tool-font-size: 13.5px;
-    --conversation-scaffold-text: var(--ui-text-primary);
-  }
-
-  [data-tool-group] [data-slot='tool-title'] > span {
-    font-size: 13.5px;
-  }
-
-  [data-delegate-card] {
-    --conversation-tool-font-size: 13.5px;
-    --conversation-scaffold-text: var(--ui-text-secondary);
-    --conversation-scaffold-meta: var(--ui-text-tertiary);
-    position: relative;
-    gap: 0;
-    padding: 4px 14px 4px 0;
+  > [data-slot='turn-trace-card'] {
     border-radius: 16px;
-    background: var(--alt-trace-bg) !important;
+    background: var(--alt-trace-bg);
     box-shadow: inset 0 0 0 1px var(--alt-trace-line), var(--alt-trace-drop);
   }
 
-  :is([data-tool-group], [data-delegate-card]) [data-conversation-scaffold] {
+  > [data-slot='turn-trace-lanes'] {
+    stroke-width: 1.6px;
+
+    path[data-lane='0'] {
+      stroke: var(--alt-trace);
+    }
+
+    path[data-lane='1'] {
+      stroke: var(--alt-trace-2);
+    }
+
+    circle {
+      fill: var(--alt-trace);
+      stroke: var(--alt-trace);
+    }
+
+    circle[data-lane='1'] {
+      fill: var(--alt-trace-2);
+      stroke: var(--alt-trace-2);
+    }
+
+    circle[data-hollow] {
+      fill: none;
+    }
+
+    circle:is([data-state='failed'], [data-state='ask']) {
+      stroke: var(--alt-attn);
+    }
+
+    circle[data-state='failed'] {
+      fill: var(--alt-attn);
+    }
+  }
+
+  /* Header: chevron, title, count; the chevron points right while the card is folded. */
+  > [data-slot='turn-trace-head'] {
+    gap: 8px;
+    min-height: 28px;
+    margin: 12px 6px 0;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: var(--ui-text-primary);
+    font-size: 13.5px;
+  }
+
+  > [data-slot='turn-trace-head']:is(:hover, :focus-visible) {
+    background: var(--alt-hover);
+  }
+
+  [data-slot='turn-trace-chevron'] {
+    flex: none;
+    color: var(--ui-text-tertiary);
+    font-size: 15px;
+    transition: rotate 200ms ease-out;
+  }
+
+  &[data-trace-folded] [data-slot='turn-trace-chevron'] {
+    rotate: -90deg;
+  }
+
+  [data-slot='turn-trace-title'] {
+    font-weight: 600;
+  }
+
+  [data-slot='turn-trace-meta'] {
+    margin-inline-start: auto;
+    color: var(--ui-text-tertiary);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Folded: the header alone, then the answer; a message left with nothing to show goes too. */
+  &[data-trace-folded] :is([data-trace-part='in'], [data-trace-part='say']),
+  &[data-trace-folded] > :is([data-slot='aui_assistant-message-root'], [data-slot='aui_system-message-root']):not(:has([data-trace-part='tail'])) {
+    display: none;
+  }
+
+  /* The card's parts: 50px in for the lanes, 14px from the card's right edge, one row after another
+     (Hermes' gaps between a turn's parts go; the rows carry their own height). */
+  :is([data-trace-part='in'], [data-trace-part='say']) {
+    /* Hermes sizes some parts w-full; with the margins that would run past the card's right edge. */
+    inline-size: auto;
+    margin-block: 0;
+    margin-inline: 50px 14px;
+  }
+
+  [data-trace-first-tail] {
+    margin-block-start: 22px;
+  }
+
+  /* Text written between steps: a quiet line, level with the steps' text. */
+  [data-trace-part='say'] {
+    padding-block: 6px;
+    padding-inline-start: 36px;
+    color: var(--ui-text-tertiary);
+    font-size: 13.5px;
+  }
+
+  /* Hermes' frames go: the card is the frame. A run's summary goes too (the runs stay open). */
+  :is([data-tool-group], [data-delegate-card]) {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none !important;
+    box-shadow: none;
+  }
+
+  [data-tool-summary] {
+    display: none;
+  }
+
+  [data-tool-steps] {
+    gap: 0;
+    padding: 0;
+    border-top: 0;
+  }
+
+  [data-conversation-scaffold] {
     opacity: 1;
+  }
+
+  /* A step: one 34px row; glyph 8px in, then the text; the timer at the right. */
+  [data-tool-row] {
+    position: relative;
+    /* A run of one step is 36px tall in Hermes, of many 34px; the trace keeps one rhythm. */
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ui-text-primary);
+  }
+
+  [data-tool-row] > div:has(> [data-slot='disclosure-row']) {
+    padding: 0;
+    border-bottom-width: 0;
+  }
+
+  :is([data-tool-row] > div > [data-slot='disclosure-row'], [data-slot='aui_thinking-disclosure'] > [data-slot='disclosure-row'], [data-slot='aui_background-result'] [data-slot='disclosure-row']) {
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+    min-height: 34px;
+    padding-inline: 8px 10px;
+  }
+
+  [data-tool-row] [data-slot='tool-glyph'] {
+    inline-size: 20px;
+    margin-inline-end: 2px;
+    color: var(--ui-text-tertiary);
+  }
+
+  /* One gap before the title, in a run of one step or many (Hermes uses 6px and 8px). */
+  [data-tool-row] :is([data-slot='disclosure-row-toggle'], span:has(> [data-slot='tool-title'])) {
+    column-gap: 6px;
+  }
+
+  /* Thinking and a background result are steps too: a glyph where a step's glyph sits (Pixelarticons'
+     sparkle and git-merge, as the tool rows' icons are), the text level with the steps' text. */
+  :is([data-slot='aui_thinking-disclosure'], [data-slot='aui_background-result']) {
+    padding-block: 0;
+
+    [data-slot='disclosure-row-toggle'] {
+      column-gap: 8px;
+      color: var(--ui-text-primary);
+    }
+
+    [data-slot='disclosure-row-toggle']::before {
+      content: '';
+      flex: none;
+      inline-size: 20px;
+      block-size: 14px;
+      background: var(--ui-text-tertiary);
+      mask: var(--alt-step-glyph) center / 14px 14px no-repeat;
+    }
+
+    [data-slot='disclosure-row-toggle'] .codicon-chevron-right {
+      opacity: 0;
+      transition: opacity 120ms ease-out;
+    }
+
+    [data-slot='disclosure-row']:is(:hover, :focus-within) .codicon-chevron-right {
+      opacity: 1;
+    }
+  }
+
+  [data-slot='aui_thinking-disclosure'] {
+    --alt-step-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11 1h2v4h-2zm0 22h2v-4h-2zM9 5h2v4H9zm0 14h2v-4H9zm4-14h2v4h-2zm0 14h2v-4h-2zM5 9h4v2H5zm14 0h-4v2h4zM1 11h4v2H1zm22 0h-4v2h4zM5 13h4v2H5zm14 0h-4v2h4z'/></svg>");
+  }
+
+  /* The thought itself, while it streams open: under the step's text, quiet. */
+  [data-slot='aui_thinking-disclosure'] > :not([data-slot='disclosure-row']) {
+    padding-inline: 36px 10px;
+    color: var(--ui-text-tertiary);
+  }
+
+  [data-slot='aui_background-result'] {
+    --alt-step-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 2h4v2H4zm0 6h4v2H4zM2 4h2v4H2zm6 0h2v4H8zm8 10h4v2h-4zm0 6h4v2h-4zm-2-4h2v4h-2zm6 0h2v4h-2zM5 12h2v10H5zm7 0h2v2h-2zm-2-2h2v2h-2z'/></svg>");
+  }
+
+  [data-tool-row] [data-slot='tool-title'] > span {
+    font-size: 13.5px;
+    /* Hermes sets a lone step 500 and a run's steps 600; one weight down the card. */
+    font-weight: 500;
+  }
+
+  /* The step's own chevron shows when the step is in reach; the comp's rows carry none. */
+  [data-tool-row] [data-slot='disclosure-row-toggle'] .codicon-chevron-right {
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+
+  [data-tool-row] [data-slot='disclosure-row']:is(:hover, :focus-within) .codicon-chevron-right {
+    opacity: 1;
+  }
+
+  [data-slot='activity-timer'] {
+    color: var(--ui-text-tertiary);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A finished step's duration sits where the running step's timer sat: the row's right edge, 10px in
+     (Hermes puts it after the title, at 10px or 12px). */
+  [data-tool-row] [data-slot='tool-duration'] {
+    position: absolute;
+    inset-inline-end: 10px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--ui-text-tertiary);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The running step's fill: the whole row, flat. */
+  [data-tool-row]:has(.glyph-spinner) > div > [data-slot='disclosure-row']::before,
+  [data-slot='delegate-row'][data-status='live'] > [data-slot='delegate-head']::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 1px 0;
+    border-radius: 10px;
+    background: var(--alt-trace-lift);
+    box-shadow: var(--alt-trace-lift-shadow);
+  }
+
+  /* An opened step's command or output: under the step's text, a quiet well. */
+  [data-tool-row] [data-slot='tool-entry-body'] {
+    padding: 4px 10px 8px 36px;
+  }
+
+  [data-tool-row] [data-slot='tool-entry-body'] > div:has(> code) {
+    border: 0;
+    border-radius: 8px;
+    background: var(--alt-chip);
+  }
+
+  /* Subagents (delegate.tsx): the same row, the agent glyph where a step's glyph sits, the model after
+     the task, the time at the right; the text a step paler (they run on the paler lane). */
+  [data-delegate-card] {
+    --conversation-scaffold-text: var(--ui-text-secondary);
+    /* The rows' fill runs to the card's edge like a step's (Hermes caps the card's width). */
+    max-inline-size: none;
   }
 
   [data-slot='delegate-row'] {
     position: relative;
-    padding: 0 0 0 36px;
+    padding: 0;
     border: 0;
   }
 
-  /* The lane from the first node to the last, then each row's node (open; filled while running). */
-  [data-slot='delegate-row']::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 27.2px;
-    width: 1.6px;
-    background: var(--alt-trace-2);
-  }
-
-  [data-slot='delegate-row']:first-child::before {
-    top: 17px;
-  }
-
-  [data-slot='delegate-row']:last-child::before {
-    bottom: calc(100% - 17px);
-  }
-
-  [data-slot='delegate-row']::after {
-    content: '';
-    position: absolute;
-    inset: 13px auto auto 24px;
-    width: 8px;
-    height: 8px;
-    border: 1.6px solid var(--alt-trace-2);
-    border-radius: 50%;
-    box-sizing: border-box;
-    scale: 0.8;
-  }
-
-  [data-slot='delegate-row'][data-status='live']::after {
-    scale: 1;
-    background: var(--alt-trace-2);
-  }
-
-  [data-slot='delegate-row'][data-status='failed']::after {
-    border-color: var(--alt-attn);
-    background: var(--alt-attn);
-  }
-
   [data-slot='delegate-head'] {
+    position: relative;
     isolation: isolate;
     min-height: 34px;
     gap: 6px;
-    padding-left: 16px;
-  }
-
-  [data-status='live'] > [data-slot='delegate-head']::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    /* The whole row from the lane gutter on, task and activity both, the lane left clear. */
-    inset: 1px 0 1px 36px;
-    border-radius: 10px;
-    background: var(--alt-trace-lift);
-    box-shadow: var(--alt-trace-lift-shadow);
+    padding-inline: 8px 10px;
   }
 
   :is([data-slot='delegate-status'], [data-slot='delegate-meta-sep']) {
@@ -1125,7 +1151,7 @@
     display: contents;
   }
 
-  :is([data-slot='delegate-model'], [data-slot='delegate-duration'], [data-delegate-card] [data-slot='activity-timer']) {
+  :is([data-slot='delegate-model'], [data-slot='delegate-duration']) {
     color: var(--ui-text-tertiary);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
@@ -1139,39 +1165,11 @@
     margin-left: auto;
   }
 
-  /* What it is doing now: a quiet line under the task, where the task's text starts. */
+  /* What it is doing now: a quiet line under the task, where the task's text starts, clear of the
+     running fill (positioned, so it paints over the fill's shadow, not under it). */
   [data-slot='delegate-activity'] {
-    margin-top: -6px;
-    padding: 0 0 6px 42px;
-  }
-
-  /* Joined to a run, the two cards draw one outline: neither edge where they meet. */
-  [data-tool-group]:has(+ [data-delegate-card]) {
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    box-shadow: inset 1px 1px var(--alt-trace-line), inset -1px 0 var(--alt-trace-line);
-  }
-
-  [data-tool-group] + [data-delegate-card] {
-    margin-top: 0;
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
-    box-shadow: inset 1px -1px var(--alt-trace-line), inset -1px 0 var(--alt-trace-line), var(--alt-trace-drop);
-  }
-
-  [data-tool-group]:has(+ [data-delegate-card]) [data-tool-row]:last-child::before {
-    display: block;
-    bottom: -8px;
-  }
-
-  [data-tool-group] + [data-delegate-card]::before {
-    content: '';
-    position: absolute;
-    inset: -8px auto auto 11px;
-    width: 18px;
-    height: 26px;
-    background: var(--alt-trace-2);
-    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 26'><path d='M1 0v3c0 9 16 7 16 17v6' fill='none' stroke='%23000' stroke-width='1.6'/></svg>");
+    position: relative;
+    padding: 0 10px 6px 36px;
   }
 }
 

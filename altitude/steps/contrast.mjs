@@ -18,8 +18,9 @@ export default async ({ page, shot, log }) => {
     'nav item': '[data-slot="global-nav"] a, [data-slot="global-nav"] button',
     // The title band: the chat's agent and project, and the command search's label.
     'band text': '.portal-title-band-agent, .portal-title-band-place, .portal-title-band-search-label',
-    // The run trace: its summary, each step's title and time, and a delegation's goal.
-    'trace text': '[data-tool-group] [data-drawer-summary], [data-tool-group] .tool-summary-count, [data-tool-group] [data-slot="tool-title"], [data-tool-group] [data-slot="activity-timer"], [data-delegate-card] button',
+    // The turn trace: its header, each step's title and time, a subagent's goal, the quiet lines.
+    'trace text': '[data-slot="turn-trace-title"], [data-slot="turn-trace-meta"], [data-turn-trace] [data-slot="tool-title"], [data-turn-trace] [data-slot="activity-timer"], [data-turn-trace] [data-slot="tool-duration"], [data-turn-trace] [data-slot="delegate-goal"], [data-turn-trace] [data-slot="disclosure-row-toggle"]',
+    'trace quiet line': '[data-trace-part="say"] p, [data-turn-trace] [data-slot="delegate-activity"]',
     // Pages: titles, descriptions and rows, including the agent page header that sits on the hero art.
     'page title': '[data-page-surface] h1, .agent-management h1',
     'page text': '[data-page-surface] header p, .agent-management header p, .agent-management [data-slot="page-header"] *',

@@ -31,8 +31,7 @@ Electron data, backend and a mock model (see `sandbox.ts`).
 
 These need a code change in `apps/desktop`, not CSS:
 
-- One run-trace card per turn. Hermes draws each tool step as its own hairline summary row (Figma 2750:10217, which
-  replaced boxed tool calls), so one card per turn would undo that design rather than restyle it. Not built.
+- ~~One run-trace card per turn.~~ Built: see "Turn trace" below.
 
 The approval deck needs no code: Hermes' `CardStack` already promotes the next card from behind, lifts the answered
 one away and takes swipes, with reduced motion honoured. The theme only paints its surface (`tool-approval-stack`).
@@ -120,18 +119,29 @@ one away and takes swipes, with reduced motion honoured. The theme only paints i
   filled search field instead of a ruled-off one, and small muted group headings. In the model picker the star
   shows on the row in reach or on a favourite, and the current model's check takes the live colour.
 
-- **Run trace** (`store/theme-switches.ts` `$themeRunTrace`, read by `ToolRun` in
-  `components/assistant-ui/tool/fallback.tsx`). Hermes folds a working turn's tool run into a one-line ticker. A theme
-  that sets `--portal-run-trace: on` on `:root` keeps a live run's steps open instead, so every step is on screen
-  while the turn works; the run folds back to its summary when it settles, and a user who opens or closes the run
-  keeps their choice. The run also carries `data-tool-group-live` while it works. Tests: `store/theme-switches.test.tsx`
-  and the "live tool run drawn as a trace" cases in `tool-group.test.tsx`.
+- **Turn trace** (`store/theme-switches.ts` `$themeRunTrace`; `components/assistant-ui/thread/turn-trace.tsx` and
+  `trace-layout.ts`, used by `response-group.tsx`; `ToolRun` in `components/assistant-ui/tool/fallback.tsx`). Hermes
+  folds a working turn's tool calls into a one-line ticker and shows each part of a turn on its own. A theme that
+  sets `--portal-run-trace: on` on `:root` gets each response (the turn's assistant messages and background
+  results) as one card:
+  - a header: "Working" while the turn works, then "Worked for 1:12", with the number of steps and subagents;
+  - every step under it (thinking, each tool call, each subagent, a background result) on one lane, drawn as a
+    single SVG from the rows' measured positions, so the line always meets each node;
+  - subagents on a second lane that forks off the main one and rejoins it with a curve;
+  - text the agent writes between steps as a quiet line inside the card; the answer after the last step stays
+    outside it.
 
-  The Altitude themes turn it on and draw the run as a trace card: a line down the left joins the steps, each step
-  sits on a node, and the running step has a larger node and lifts off the card. A delegation right after the run
-  continues the card, and its lane branches off the main one in a paler colour with a hollow node. Hermes keeps
-  closed tool blocks transparent with `!important`, so the trace card's fill does too; its other rules use
-  `:not(#alt)` to outrank Hermes' long tool-group selectors without `!important`.
+  Tool calls stay listed, live or settled. A turn that finishes on screen folds to its header 1.4s later, a turn
+  loaded from history starts folded, and clicking the header opens or closes it. The component marks each part
+  with `data-trace-part` (`in`, `say` or `tail`) for the theme's CSS. Tests: `trace-layout.test.ts` and the "tool
+  run drawn as a trace" cases in `tool-group.test.tsx`.
+
+  The Altitude themes turn it on and style the card (`altitude.css`, section "Run trace"): each step is a 34px row
+  50px in from the card's edge, the running step gets a fill, a finished subagent's node is an open ring, and a
+  failed step's node takes the attention colour. The rules use `:not(#alt)` to outrank Hermes' long tool-group
+  selectors. To look at it: `steps/send-turn.mjs` sends a scripted turn (thinking, commands, a file read, two
+  subagents, text between steps) through the mock server's `E2E_STEPS` script in
+  `tests-js/scripts/mock-server.ts`, and `trace-run.sh` rebuilds, sends it and takes screenshots live and settled.
 - **Chat tab live mark** (`app/chat/sidebar/portal/portal-live-mark.tsx` `PortalTabLiveMark`, used by
   `app/chat/session-tile.tsx` and `app/contrib/controller.tsx`). A Portal chat tab shows the sidebar row's mark
   for the same chat while it is working, delegating, waiting on an answer, or finished but unread, and the state
