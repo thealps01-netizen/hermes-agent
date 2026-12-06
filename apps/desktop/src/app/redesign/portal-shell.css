@@ -2047,13 +2047,6 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
       color: var(--ui-text-secondary);
     }
 
-    :root[data-shell='portal'] .portal-title-band-place {
-      overflow: hidden;
-      color: var(--ui-text-primary);
-      font-weight: 600;
-      text-overflow: ellipsis;
-    }
-
     :root[data-shell='portal'] .portal-title-band-search {
       position: absolute;
       inset-block-start: 50%;
@@ -2157,25 +2150,15 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
       background-color: var(--portal-surface-control-hover);
     }
 
-    /* The agent keeps its whole name; the chat's title gives way, ending in an ellipsis. */
+    /* The agent keeps its whole name. */
     :root[data-shell='portal'] [data-slot='portal-title-band-agent'] {
       flex: none;
-    }
-
-    :root[data-shell='portal'] [data-slot='portal-title-band-title'] {
-      flex: 0 1 auto;
-      overflow: hidden;
     }
 
     :root[data-shell='portal'] .portal-title-band-chevron {
       flex: none;
       inline-size: 0.75rem;
       block-size: 0.75rem;
-      color: var(--ui-text-tertiary);
-    }
-
-    :root[data-shell='portal'] .portal-title-band-sep {
-      flex: none;
       color: var(--ui-text-tertiary);
     }
 

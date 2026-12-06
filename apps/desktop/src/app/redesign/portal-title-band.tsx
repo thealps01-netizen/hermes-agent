@@ -2,11 +2,9 @@ import { useStore } from '@nanostores/react'
 import { type ReactNode, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 
-import { SessionActionsMenu } from '@/app/chat/sidebar/session-actions-menu'
 import { useNewSessionCopy } from '@/app/chat/sidebar/simplified-new-session-copy'
 import { startSimplifiedAgentSession } from '@/app/chat/sidebar/simplified-new-session-model'
 import { useSimplifiedAgents } from '@/app/chat/sidebar/use-simplified-agents'
-import { $developerToolShown, toggleDeveloperToolPanel } from '@/app/redesign/developer-tool-panel'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
 import { $workspaceIsPage, COMMAND_CENTER_ROUTE } from '@/app/routes'
 import { $historyPosition, canGoBack, canGoForward, goBack, historyForward } from '@/app/shell/history-position'
@@ -26,9 +24,8 @@ import { ChevronDown, Search } from '@/lib/icons'
 import { openCommandPalette } from '@/store/command-palette'
 import { recordAction } from '@/store/desktop-metrics'
 import { $bindings, bindingsFor } from '@/store/keybinds'
-import { $pinnedSessionIds, pinSession, unpinSession } from '@/store/layout'
 import { $profiles, profileLabel } from '@/store/profile'
-import { $sessions, knownSessionOwner, sessionMatchesStoredId, sessionPinId } from '@/store/session'
+import { $sessions, knownSessionOwner, sessionMatchesStoredId } from '@/store/session'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 import { requestSimplifiedNewSession } from '@/store/simplified-new-session'
 import { $themeTitleBandHeight } from '@/store/theme-switches'
@@ -94,7 +91,7 @@ export function PortalTitleBand() {
       <div className="portal-title-band-lead">
         <PortalBandHistory />
         <div className="portal-title-band-trail">
-          {trail && focused && <PortalBandTrail agent={trail.agent} sessionId={focused} />}
+          {trail && <PortalBandAgent agent={trail.agent} />}
         </div>
       </div>
       <button
@@ -164,67 +161,38 @@ function PortalBandHistory() {
   )
 }
 
-/** Where the focused chat lives, as two menus: its agent (start a new chat with any agent) and its
- *  title (the chat's own actions: rename, pin, and the rest of the sidebar row's menu). */
-function PortalBandTrail({ agent, sessionId }: { agent: string; sessionId: string }) {
+/** The focused chat's agent, as a menu that starts a new chat with any agent. The chat's own title is
+ *  not repeated here: the open tab under the band shows it, and its menu is the sidebar row's. */
+function PortalBandAgent({ agent }: { agent: string }) {
   const c = useNewSessionCopy()
   const sessions = useStore($sessions)
-  const pinned = useStore($pinnedSessionIds)
   const { agents } = useSimplifiedAgents(sessions)
-  const session = sessions.find(candidate => sessionMatchesStoredId(candidate, sessionId))
-
-  if (!session) {
-    return null
-  }
-
-  const title = sessionTitle(session)
-  const pinId = sessionPinId(session)
-  const isPinned = pinned.includes(pinId)
 
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button aria-label={`${c.newSessionIn}: ${agent}`} className="portal-title-band-crumb" data-slot="portal-title-band-agent" type="button">
-            <span className="portal-title-band-agent">{agent}</span>
-            <ChevronDown aria-hidden className="portal-title-band-chevron" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-52">
-          <DropdownMenuLabel>{c.newSessionIn}</DropdownMenuLabel>
-          {agents.map(item => (
-            <DropdownMenuItem key={item.id} onSelect={() => startSimplifiedAgentSession(item)}>
-              {item.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <span aria-hidden className="portal-title-band-sep">
-        /
-      </span>
-      <SessionActionsMenu
-        align="start"
-        onPin={() => (isPinned ? unpinSession(pinId) : pinSession(pinId))}
-        pinned={isPinned}
-        profile={session.profile}
-        sessionId={sessionId}
-        sideOffset={8}
-        title={title}
-      >
-        <button className="portal-title-band-crumb" data-slot="portal-title-band-title" type="button">
-          <span className="portal-title-band-place">{title}</span>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button aria-label={`${c.newSessionIn}: ${agent}`} className="portal-title-band-crumb" data-slot="portal-title-band-agent" type="button">
+          <span className="portal-title-band-agent">{agent}</span>
           <ChevronDown aria-hidden className="portal-title-band-chevron" />
         </button>
-      </SessionActionsMenu>
-    </>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-52">
+        <DropdownMenuLabel>{c.newSessionIn}</DropdownMenuLabel>
+        {agents.map(item => (
+          <DropdownMenuItem key={item.id} onSelect={() => startSimplifiedAgentSession(item)}>
+            {item.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
-/** New chat, the terminal, Command Center and the side panel, one click each from anywhere. */
+/** New chat, the terminal and Command Center, one click each from anywhere. The side panel's toggle is
+ *  not repeated: the tab strip carries it. */
 function PortalBandTools() {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const panelShown = useStore($developerToolShown)
   const label = t.keybinds.actions
 
   return (
@@ -243,13 +211,6 @@ function PortalBandTools() {
       </BandButton>
       <BandButton label={label['nav.commandCenter']} onClick={() => void navigate(COMMAND_CENTER_ROUTE)}>
         <Codicon aria-hidden name="dashboard" />
-      </BandButton>
-      <BandButton
-        active={panelShown}
-        label={panelShown ? t.titlebar.hideRightSidebar : t.titlebar.showRightSidebar}
-        onClick={() => void toggleDeveloperToolPanel()}
-      >
-        <Codicon aria-hidden name="layout-sidebar-right" />
       </BandButton>
     </div>
   )
