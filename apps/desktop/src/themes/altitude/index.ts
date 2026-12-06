@@ -7,13 +7,10 @@
  * - Altitude · Ink: Slate side panels on a white page, one look in both modes.
  * altitude.css holds the rules and reads only --alt-* variables; night.css, day.css, black.css and
  * ink.css each set those variables. Each theme's customCSS is the rules plus its own variables, and
- * the app injects it only while that theme is chosen. fonts.css bundles the faces they all use.
+ * the app injects it only while that theme is chosen. They set no typography: the type is Hermes' own.
  */
-import './fonts.css'
-
-import { EMOJI_FALLBACK, THAI_SANS_FALLBACK } from '../font-stacks'
 import { skinToDesktopTheme } from '../skin'
-import type { DesktopTheme, DesktopThemeColors, DesktopThemeTypography } from '../types'
+import type { DesktopTheme, DesktopThemeColors } from '../types'
 
 import rules from './altitude.css?raw'
 import black from './black.css?raw'
@@ -70,20 +67,12 @@ function palette(name: string, colors: Seeds): DesktopThemeColors {
   return theme.colors
 }
 
-const typography: Partial<DesktopThemeTypography> = {
-  fontSans: `"Inter", ${THAI_SANS_FALLBACK}, system-ui, sans-serif, ${EMOJI_FALLBACK}`,
-  fontUrl: '',
-  lineHeight: '1.5',
-  letterSpacing: '0'
-}
-
 export const altitudeTheme: DesktopTheme = {
   name: 'altitude',
   label: 'Altitude',
   description: 'Night: violet sky, navy panels, cruising blue. Day: calm grey-blue, ink accent.',
   colors: palette('altitude-day', DAY_SEEDS),
   darkColors: palette('altitude', NIGHT_SEEDS),
-  typography,
   customCSS: `${rules}\n${night}\n${day}`
 }
 
@@ -95,7 +84,6 @@ export const altitudeBlackTheme: DesktopTheme = {
   description: "Slate's cool blue-grey darks; Slate blue for live work.",
   colors: blackPalette,
   darkColors: blackPalette,
-  typography,
   customCSS: `${rules}\n${black}`
 }
 
@@ -107,7 +95,6 @@ export const altitudeInkTheme: DesktopTheme = {
   description: 'Slate side panels on a white page.',
   colors: inkPalette,
   darkColors: inkPalette,
-  typography,
   customCSS: `${rules}\n${ink}`
 }
 

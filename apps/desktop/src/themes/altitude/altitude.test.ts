@@ -29,8 +29,9 @@ describe('altitude theme', () => {
     // Each mode defines the variables the shared rules read.
     expect(css.slice(nightAt, dayAt)).toContain('--alt-window:')
     expect(css.slice(dayAt)).toContain('--alt-window:')
-    expect(css).toContain("--portal-font-display: var(--dt-font-chosen, 'Cormorant Garamond')")
-    expect(altitudeTheme.typography?.fontSans).toMatch(/^"Inter"/)
+    // The type is Hermes' own: no faces, weights or tracking of Altitude's.
+    expect(css).not.toMatch(/--portal-(font|weight|tracking)-/)
+    expect(altitudeTheme.typography).toBeUndefined()
   })
 
   it('registers Black and Ink as redesign-only themes with one look in both modes', () => {

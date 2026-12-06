@@ -8,13 +8,7 @@
 
 /* ── Roles Hermes reads ─────────────────────────────────────────────────────── */
 :root[data-shell='portal'][data-custom-skin] {
-  /* Type (fonts.css): Cormorant Garamond for display (page and panel titles, agent names), Inter for
-     every other line. A font the person chose in Appearance still leads both, as in tokens/type.css.
-     The serif sets at 600 with no negative tracking: Hermes' Oswald display is 400 at -1px. */
-  --portal-font-display: var(--dt-font-chosen, 'Cormorant Garamond'), var(--dt-font-sans);
-  --portal-font-body: var(--dt-font-chosen, 'Inter'), var(--dt-font-sans);
-  --portal-weight-display: 600;
-  --portal-tracking-display: 0;
+  /* Type is Hermes' own (app/redesign/tokens/type.css): Altitude sets no faces, weights or tracking. */
   --portal-raw-accent: var(--alt-accent);
   --portal-raw-accent-on: var(--alt-accent-ink);
   --portal-surface-brand: var(--alt-accent);
@@ -132,10 +126,6 @@
 
 :root[data-shell='portal'][data-custom-skin] .portal-nav-brand {
   color: var(--ui-text-primary);
-  font-family: var(--dt-font-sans);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
   line-height: 48px;
 }
 
@@ -727,9 +717,6 @@
 
 :root[data-shell='portal'][data-custom-skin] .portal-status-chip {
   border-radius: 7px;
-  font-family: var(--dt-font-sans);
-  font-size: 12px;
-  font-weight: 500;
 }
 
 :root[data-shell='portal'][data-custom-skin] .portal-status-chip:hover {
@@ -885,14 +872,6 @@
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] :is(.portal-agent-name, .portal-agent-subtitle, button) {
   color: inherit;
-}
-
-/* An agent's name on its cover reads as the painting's title: the display serif, a size up. */
-:root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] .portal-agent-name {
-  font-family: var(--portal-font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
 }
 
 :root[data-shell='portal'][data-custom-skin] [data-slot='agent-heading'] .portal-agent-subtitle {
