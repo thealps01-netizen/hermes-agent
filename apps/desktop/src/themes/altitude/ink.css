@@ -1,11 +1,12 @@
-/* Altitude · Ink. Black side panels on a white page: the rail and the chat list are Altitude · Black,
-   the title band and the stage are white paper with graphite ink. One look in both colour modes. */
+/* Altitude · Ink. Slate side panels on a white page: the rail and the chat list are Altitude · Black (the
+   Slate palette), the title band and the stage are white paper with graphite ink. One look in both
+   colour modes. */
 :root[data-shell='portal'][data-custom-skin] {
   --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
   --alt-window-ground: #f4f4f5;
   --alt-window: #f4f4f5;
-  --alt-sheet: #0c0c0d;
-  --alt-sheet-top: #0c0c0d;
+  --alt-sheet: #0d1117;
+  --alt-sheet-top: #0d1117;
   --alt-stage: #ffffff;
   --alt-card: #f7f7f8;
   --alt-card-hi: #ffffff;
@@ -18,7 +19,7 @@
   --alt-line: rgba(20, 20, 22, 0.09);
   --alt-column-gap: 8px;
   --alt-column-shadow: 0 18px 40px -26px rgba(20, 20, 22, 0.35);
-  --alt-rail: #0c0c0d;
+  --alt-rail: #0d1117;
   --alt-field: #ffffff;
   --alt-trace: #2f7de1;
   --alt-trace-2: #9aa3b2;
@@ -41,7 +42,7 @@
   --alt-badge-shadow: 0 8px 18px -10px rgba(20, 20, 22, 0.5);
   --alt-wing: #ffffff;
   --alt-boot-wing: linear-gradient(180deg, #2a2a2e, #141416);
-  --alt-lane: #3a3a3f;
+  --alt-lane: #30363d;
   /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */
   --alt-lane-main: #55565c;
   --alt-lane-sub: #b3b5ba;
@@ -59,15 +60,15 @@
   --alt-attn: #a33a5f;
   --alt-attn-text: #9e2f5a;
   --alt-attn-halo: rgba(163, 58, 95, 0.12);
-  --alt-sel: linear-gradient(180deg, #2a2a2e, #1c1c1f);
-  --alt-sel-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.9);
-  --alt-sel-ink: #ffffff;
-  --alt-sel-ink-2: rgba(255, 255, 255, 0.86);
+  --alt-sel: linear-gradient(180deg, #21262d, #1c2128);
+  --alt-sel-shadow: inset 0 0 0 1px #30363d, 0 8px 22px -12px rgba(1, 4, 9, 0.9);
+  --alt-sel-ink: #e6edf3;
+  --alt-sel-ink-2: rgba(230, 237, 243, 0.86);
   --alt-cover-rest: 0.25;
   --alt-cover-open: 0.9;
-  --alt-cover-veil-0: rgba(0, 0, 0, 0.78);
-  --alt-cover-veil-1: rgba(0, 0, 0, 0.66);
-  --alt-cover-veil-2: rgba(0, 0, 0, 0.3);
+  --alt-cover-veil-0: rgba(9, 13, 19, 0.8);
+  --alt-cover-veil-1: rgba(9, 13, 19, 0.66);
+  --alt-cover-veil-2: rgba(9, 13, 19, 0.3);
   --alt-composer: #ffffff;
   --alt-composer-shadow: 0 1px 0 #fff inset, 0 18px 40px -20px rgba(20, 20, 22, 0.35), 0 0 0 1px rgba(20, 20, 22, 0.09);
   --alt-bubble: #141416;
@@ -77,12 +78,12 @@
   --alt-ladder-high: #2f7de1;
 }
 
-/* The black panels. Hermes computes its ink (--portal-text-*, --ui-text-*, the sidebar and nav inks,
+/* The Slate panels. Hermes computes its ink (--portal-text-*, --ui-text-*, the sidebar and nav inks,
    control strokes) from --ui-base once, on :root; inside the panels each is declared again from a
-   light --ui-base, and the --alt-* surfaces the panels read take Black's values. Menus open outside
+   light --ui-base (Slate's foreground), and the --alt-* surfaces the panels read take Black's values. Menus open outside
    the panels (portalled to <body>), so they stay on paper. */
 :root[data-shell='portal'][data-custom-skin] :is([data-slot='global-nav'], .portal-sidebar) {
-  --ui-base: #f2f2f3;
+  --ui-base: #c9d1d9;
   --portal-text-primary: var(--ui-base);
   --portal-text-secondary: color-mix(in srgb, var(--ui-base) 80%, transparent);
   --portal-text-tertiary: color-mix(in srgb, var(--ui-base) 72%, transparent);
@@ -102,8 +103,8 @@
   --portal-sidebar-press: color-mix(in srgb, var(--ui-base) 7%, transparent);
   --portal-stroke-control: color-mix(in srgb, var(--ui-base) 26%, transparent);
   --portal-stroke-field: color-mix(in srgb, var(--ui-base) 32%, transparent);
-  --portal-stroke-hairline: rgba(255, 255, 255, 0.1);
-  --portal-stroke-divider: rgba(255, 255, 255, 0.1);
+  --portal-stroke-hairline: #30363d;
+  --portal-stroke-divider: #30363d;
   /* Hermes' ink ramp (tokens/raw.css) and the sidebar inks built on it (tokens/sidebar.css), again. */
   --portal-raw-ink-2: color-mix(in srgb, var(--ui-base) 2%, transparent);
   --portal-raw-ink-3: color-mix(in srgb, var(--ui-base) 3%, transparent);
@@ -135,26 +136,26 @@
   --portal-sidebar-dot-ink: var(--ui-text-quaternary);
   --portal-sidebar-offer-title-ink: var(--ui-text-primary);
   --portal-sidebar-offer-share-ink: var(--ui-text-primary);
-  --portal-text-brand: #64c5fc;
-  --alt-card: rgba(255, 255, 255, 0.05);
-  --alt-card-hi: rgba(255, 255, 255, 0.1);
-  --alt-card-rule: rgba(255, 255, 255, 0.08);
-  --alt-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px -6px rgba(0, 0, 0, 0.6);
+  --portal-text-brand: #58a6ff;
+  --alt-card: rgba(201, 209, 217, 0.05);
+  --alt-card-hi: rgba(201, 209, 217, 0.1);
+  --alt-card-rule: rgba(201, 209, 217, 0.08);
+  --alt-card-shadow: inset 0 0 0 1px #30363d, 0 4px 14px -6px rgba(1, 4, 9, 0.6);
   /* The card shadow's outer parts alone, for surfaces an inset edge would mark (altitude.css). */
-  --alt-outer-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.6);
-  --alt-hover: rgba(255, 255, 255, 0.06);
-  --alt-chip: rgba(255, 255, 255, 0.09);
-  --alt-line: rgba(255, 255, 255, 0.1);
-  --alt-field: rgba(255, 255, 255, 0.06);
-  --alt-scrollbar: #a1a1aa;
-  --alt-accent: #f2f2f3;
-  --alt-accent-ink: #000000;
-  --alt-accent-text: #64c5fc;
-  --alt-live: #64c5fc;
-  --alt-live-text: #64c5fc;
-  --alt-attn: #fca3a4;
-  --alt-attn-text: #fca3a4;
-  --alt-attn-halo: rgba(252, 163, 164, 0.16);
+  --alt-outer-shadow: 0 4px 14px -6px rgba(1, 4, 9, 0.6);
+  --alt-hover: rgba(201, 209, 217, 0.06);
+  --alt-chip: #21262d;
+  --alt-line: #30363d;
+  --alt-field: #161b22;
+  --alt-scrollbar: #8b949e;
+  --alt-accent: #c9d1d9;
+  --alt-accent-ink: #0d1117;
+  --alt-accent-text: #58a6ff;
+  --alt-live: #58a6ff;
+  --alt-live-text: #58a6ff;
+  --alt-attn: #cf4848;
+  --alt-attn-text: #f47067;
+  --alt-attn-halo: rgba(207, 72, 72, 0.2);
   --portal-status-attention: var(--alt-attn);
   --portal-status-pending: var(--alt-attn);
   --portal-sidebar-amber: var(--alt-attn);

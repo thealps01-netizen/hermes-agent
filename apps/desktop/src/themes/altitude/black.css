@@ -1,77 +1,79 @@
-/* Altitude · Black. The Altitude rules on true black: a #000 window, graphite panels with no hue,
-   white ink; cruising blue (#64C5FC) stays for live work and the run trace, Sunrise rose (#FCA3A4)
-   for "needs you". One look in both colour modes. */
+/* Altitude · Black, in the Slate palette (apps/shared/src/theme-presets.ts, `slate`): the Altitude rules
+   on Slate's cool blue-grey darks. The window and side panels are Slate's sidebar ground (#090d13), the
+   stage its background (#0d1117), cards and the composer its card (#161b22), menus its popover
+   (#1c2128), lines its border (#30363d), ink its foreground (#c9d1d9), the user's bubble its bubble
+   blues. Slate's blue (#58a6ff) is live work, the run trace and links; its red (#cf4848) is "needs
+   you". One look in both colour modes. */
 :root[data-shell='portal'][data-custom-skin] {
   --alt-ease: cubic-bezier(0.3, 1.2, 0.4, 1);
-  --alt-window-ground: #000000;
-  --alt-window: #000000;
-  --alt-sheet: #0c0c0d;
-  --alt-sheet-top: #0c0c0d;
-  --alt-stage: #070707;
-  --alt-card: rgba(255, 255, 255, 0.05);
-  --alt-card-hi: rgba(255, 255, 255, 0.1);
-  --alt-card-rule: rgba(255, 255, 255, 0.08);
-  --alt-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px -6px rgba(0, 0, 0, 0.6);
+  --alt-window-ground: #090d13;
+  --alt-window: #090d13;
+  --alt-sheet: #0d1117;
+  --alt-sheet-top: #0d1117;
+  --alt-stage: #0d1117;
+  --alt-card: rgba(201, 209, 217, 0.05);
+  --alt-card-hi: rgba(201, 209, 217, 0.1);
+  --alt-card-rule: rgba(201, 209, 217, 0.08);
+  --alt-card-shadow: inset 0 0 0 1px #30363d, 0 4px 14px -6px rgba(1, 4, 9, 0.6);
   /* The card shadow's outer parts alone, for surfaces an inset edge would mark (altitude.css). */
-  --alt-outer-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.6);
-  --alt-hover: rgba(255, 255, 255, 0.06);
-  --alt-chip: rgba(255, 255, 255, 0.09);
-  --alt-line: rgba(255, 255, 255, 0.1);
+  --alt-outer-shadow: 0 4px 14px -6px rgba(1, 4, 9, 0.6);
+  --alt-hover: rgba(201, 209, 217, 0.06);
+  --alt-chip: #21262d;
+  --alt-line: #30363d;
   --alt-column-gap: 8px;
   --alt-column-shadow: none;
-  --alt-rail: #0c0c0d;
-  --alt-field: rgba(255, 255, 255, 0.06);
-  --alt-trace: #64c5fc;
-  --alt-trace-2: #a9b4c8;
-  --alt-trace-halo: rgba(100, 197, 252, 0.2);
-  --alt-trace-bg: #0e0e10;
+  --alt-rail: #0d1117;
+  --alt-field: #161b22;
+  --alt-trace: #58a6ff;
+  --alt-trace-2: #8b949e;
+  --alt-trace-halo: rgba(88, 166, 255, 0.22);
+  --alt-trace-bg: #161b22;
   /* An opened step's well (a command, its output, an error), set into the trace card. */
-  --alt-well: #08080a;
-  --alt-trace-line: rgba(255, 255, 255, 0.08);
+  --alt-well: #0d1117;
+  --alt-trace-line: #30363d;
   --alt-trace-drop: 0 0 #0000;
-  --alt-trace-lift: rgba(255, 255, 255, 0.07);
+  --alt-trace-lift: #1c2128;
   --alt-trace-lift-shadow: none;
-  --alt-menu: #141416;
-  --alt-menu-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 56px -18px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(255, 255, 255, 0.1);
-  --alt-menu-fill: #141416;
-  --alt-menu-lift: rgba(255, 255, 255, 0.08);
+  --alt-menu: #1c2128;
+  --alt-menu-shadow: inset 0 1px 0 rgba(201, 209, 217, 0.06), 0 28px 56px -18px rgba(1, 4, 9, 0.9), 0 0 0 1px #30363d;
+  --alt-menu-fill: #1c2128;
+  --alt-menu-lift: #2a3038;
   --alt-menu-lift-shadow: none;
   --alt-star: #e7a33e;
-  --alt-step-track: rgba(255, 255, 255, 0.2);
-  --alt-badge: linear-gradient(180deg, #1a1a1d, #000000);
-  --alt-badge-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.8);
-  --alt-wing: linear-gradient(180deg, #fee2ce, #fca3a4 55%, #e78da5);
-  --alt-lane: #3a3a3f;
+  --alt-step-track: rgba(201, 209, 217, 0.2);
+  --alt-badge: linear-gradient(180deg, #21262d, #090d13);
+  --alt-badge-shadow: 0 8px 18px -10px rgba(1, 4, 9, 0.8);
+  --alt-wing: linear-gradient(180deg, #c9e1ff, #58a6ff 55%, #3b82d6);
+  --alt-lane: #30363d;
   /* The run trace's lanes: the main agent's and a subagent's, in this look's own ink. */
-  --alt-lane-main: #a1a1a6;
-  --alt-lane-sub: #48484e;
-  --alt-selection: rgba(100, 197, 252, 0.3);
-  --alt-scrollbar: #a1a1aa;
+  --alt-lane-main: #8b949e;
+  --alt-lane-sub: #484f58;
+  --alt-selection: rgba(88, 166, 255, 0.3);
+  --alt-scrollbar: #8b949e;
   --alt-switch-knob: #ffffff;
   --alt-hero-opacity: 0.5;
-  --alt-accent: #f2f2f3;
-  --alt-accent-ink: #000000;
-  --alt-accent-text: #64c5fc;
-  --alt-live: #64c5fc;
-  --alt-live-text: #64c5fc;
-  --alt-attn: #fca3a4;
-  --alt-attn-text: #fca3a4;
-  --alt-attn-halo: rgba(252, 163, 164, 0.16);
-  --alt-sel: linear-gradient(180deg, #2a2a2e, #1c1c1f);
-  --alt-sel-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.9);
-  --alt-sel-ink: #ffffff;
-  --alt-sel-ink-2: rgba(255, 255, 255, 0.86);
+  --alt-accent: #c9d1d9;
+  --alt-accent-ink: #0d1117;
+  --alt-accent-text: #58a6ff;
+  --alt-live: #58a6ff;
+  --alt-live-text: #58a6ff;
+  --alt-attn: #cf4848;
+  --alt-attn-text: #f47067;
+  --alt-attn-halo: rgba(207, 72, 72, 0.2);
+  --alt-sel: linear-gradient(180deg, #21262d, #1c2128);
+  --alt-sel-shadow: inset 0 0 0 1px #30363d, 0 8px 22px -12px rgba(1, 4, 9, 0.9);
+  --alt-sel-ink: #e6edf3;
+  --alt-sel-ink-2: rgba(230, 237, 243, 0.86);
   --alt-cover-rest: 0.25;
   --alt-cover-open: 0.9;
-  --alt-cover-veil-0: rgba(0, 0, 0, 0.78);
-  --alt-cover-veil-1: rgba(0, 0, 0, 0.66);
-  --alt-cover-veil-2: rgba(0, 0, 0, 0.3);
-  --alt-composer: #111113;
-  --alt-composer-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 18px 40px -18px rgba(0, 0, 0, 0.9);
-  --alt-bubble: #1f1f23;
-  --alt-bubble-ink: #ffffff;
-  --alt-bubble-code: rgba(0, 0, 0, 0.4);
-  --alt-ladder-low: #fca3a4;
-  --alt-ladder-high: #64c5fc;
+  --alt-cover-veil-0: rgba(9, 13, 19, 0.8);
+  --alt-cover-veil-1: rgba(9, 13, 19, 0.66);
+  --alt-cover-veil-2: rgba(9, 13, 19, 0.3);
+  --alt-composer: #161b22;
+  --alt-composer-shadow: inset 0 0 0 1px #30363d, 0 18px 40px -18px rgba(1, 4, 9, 0.9);
+  --alt-bubble: #1e2a38;
+  --alt-bubble-ink: #e6edf3;
+  --alt-bubble-code: rgba(1, 4, 9, 0.4);
+  --alt-ladder-low: #cf4848;
+  --alt-ladder-high: #58a6ff;
 }

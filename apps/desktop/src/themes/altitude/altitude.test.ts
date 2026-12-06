@@ -44,14 +44,15 @@ describe('altitude theme', () => {
     expect(Object.keys(ALTITUDE_THEMES)).toEqual(['altitude', 'altitude-black', 'altitude-ink'])
   })
 
-  it('Ink draws black panels on a white page', () => {
+  it('Ink draws Slate panels on a white page', () => {
     const css = altitudeInkTheme.customCSS ?? ''
     const panels = css.indexOf(":root[data-shell='portal'][data-custom-skin] :is([data-slot='global-nav'], .portal-sidebar) {")
 
     expect(css).toContain('--alt-stage: #ffffff;')
     expect(panels).toBeGreaterThan(0)
-    // The panels take light ink and their own --alt-* surfaces, declared on the panels themselves.
-    expect(css.slice(panels)).toContain('--ui-base: #f2f2f3;')
+    // The panels take Slate's light ink and their own --alt-* surfaces, declared on the panels themselves.
+    expect(css).toContain('--alt-sheet: #0d1117;')
+    expect(css.slice(panels)).toContain('--ui-base: #c9d1d9;')
     expect(css.slice(panels)).toContain('--portal-sidebar-agent-fill: var(--alt-card);')
   })
 })
